@@ -19,6 +19,10 @@ from rknpu_backend.smollm import SmolLM2Runner
 
 class FakeRunner(SmolLM2Runner):
     def __init__(self, tokens, *, capacity=10):
+        # Stand-ins for the runner attributes `generate()` reads; the fake never
+        # calls `SmolLM2Runner.__init__`, so they have to be seeded here.
+        self.profile = False
+        self.profile_scope = "full"
         self.stats = RunStats()
         self.capacity = capacity
         self.valid_len = 0
