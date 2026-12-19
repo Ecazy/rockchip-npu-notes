@@ -37,6 +37,7 @@ DEFAULT_SO_PATH = Path(__file__).resolve().parent / "librk1828_raw.so"
 
 RK1828_RAW_ABI_VERSION = 0x00010000
 RK1828_RAW_SERVICE_MAGIC = 0x52415732  # "RAW2"
+RK1828_RAW_PATCH_VERSION = 0x00020001  # RTOS event/mq wait build
 
 POOL_DRAM = 0
 POOL_CBUF = 1
@@ -1707,6 +1708,8 @@ class CRawLibraryBackend:
             "active_jobs": info.active_jobs,
             "total_submits": info.total_submits,
             "total_core_resets": info.total_core_resets,
+            "patch_version": info.reserved,
+            "patch_version_hex": f"0x{info.reserved:08x}",
         }
 
     def alloc(self, pool_kind: int, bank_id: int, size: int, align: int, flags: int) -> RawBuffer:
@@ -2219,6 +2222,8 @@ class SimulatedRawBackend:
             "active_jobs": 0,
             "total_submits": self.total_submits,
             "total_core_resets": self.total_resets,
+            "patch_version": RK1828_RAW_PATCH_VERSION,
+            "patch_version_hex": f"0x{RK1828_RAW_PATCH_VERSION:08x}",
         }
 
     def alloc(self, pool_kind: int, bank_id: int, size: int, align: int, flags: int) -> RawBuffer:

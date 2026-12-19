@@ -185,12 +185,14 @@ def run_gate1(
     ) as pre_dev:
         pre_ping = pre_dev.ping()
         assert pre_ping["service_magic_hex"] == "0x52415732"
+        assert pre_ping["patch_version_hex"] == f"0x{RD.RK1828_RAW_PATCH_VERSION:08x}"
 
     with make_raw_device(
         dev_path=dev_path, live=live, diagnostic_dir=out_dir, phase_prefix="gate1"
     ) as dev:
         ping0 = dev.ping()
         assert ping0["service_magic_hex"] == f"0x{RD.RK1828_RAW_SERVICE_MAGIC:08x}"
+        assert ping0["patch_version_hex"] == f"0x{RD.RK1828_RAW_PATCH_VERSION:08x}"
         assert ping0["active_core_count"] == 4
         assert ping0["cbuf_paddr_base_hex"] == "0x1040000000"
         assert ping0["cbuf_total_bytes"] == 131072

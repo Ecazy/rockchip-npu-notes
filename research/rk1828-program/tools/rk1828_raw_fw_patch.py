@@ -9,6 +9,10 @@ disk firmware or card non-volatile flash/OTP):
      - `[0x540143660, 0x5401446f0)` (`4,240` B verified 0-xref `pwm` FinSH cave):
        `RawNpuBridge` handling `0x7107` (`MMIO32_BATCH_SUBSOC`) locally on `subsoc`
        interconnect (`FlexNoC PacketProbe`) and bridging `0x7100..0x7107` to `node2_os`.
+     - static `rt_mq` object at `0x540144600` (112 B) and 4-message pool at
+       `0x540144670` (96 B) before the 32 B raw-bridge slot at `0x5401446d0`; the
+       request thread uses native `rt_mq_recv`, and the reply hook enqueues the
+       reply pointer via native `rt_mq_send` (`0x540157480`).
      - `0x54016e2f8`: 4-byte reply-intercept trampoline for `"RAWSERV1"` (`0x5241575345525631`).
      - `0x5401ca250`: 4-byte unknown-opcode trampoline in `NNService::dispatchMessage`
        (100% stock `NNService` coexistence for `0x00..0x2305`).
@@ -18,7 +22,11 @@ disk firmware or card non-volatile flash/OTP):
        `RawNpuService` implementing `0x7100..0x7107` (`RAW_PING_INFO`, `RAW_MEM_ALLOC`,
        `RAW_MEM_FREE`, `RAW_SUBMIT`, `RAW_POLL`, `RAW_WAIT` with pre-reset live fault
        register capture + non-power-cycle per-core soft reset, `RAW_CORE_RESET`,
-       `RAW_INLINE_MEM_MMIO`).
+       `RAW_INLINE_MEM_MMIO`). Task waits use the native completion `rt_event` at
+       `*(void **)(npu_dev + 0x1b0)` with OR|CLEAR option `6` and rdtime absolute
+       deadlines (bounded sub-tick tail spin, no full extra tick), then native
+       `rknpu_tasks_wait` final cleanup/recovery with return-code checks. The
+       `RAW_PING_INFO` reserved word reports firmware patch version `0x00020001`.
      - `0x4800a6a58`: 4-byte RPC dispatch trampoline for `(sub_msg_type >> 8) == 0x71`.
   3. Recomputes both `RESC` SHA256 digests (`hdr[0x64:0x84]` and `tail[-32:]`) without
      changing `RESC` `sz_field`, `.data`, `.bss`, or `heap_begin`.
@@ -46,7 +54,9 @@ SUBSOC_CAVE_END = 0x5401446F0
 SUBSOC_REPLY_TRAMP_VA = 0x540143668
 SUBSOC_REQ_TRAMP_VA = 0x5401436A0
 SUBSOC_C_ENTRY_VA = 0x5401436E0
-SUBSOC_SLOT_VA = 0x5401446D0  # 32 B at end of subsoc cave
+SUBSOC_MQ_VA = 0x540144600  # 112 B rt_mq object before slot
+SUBSOC_MQ_POOL_VA = 0x540144670  # 4 x 24 B message pool for pointer delivery
+SUBSOC_SLOT_VA = 0x5401446D0  # 32 B raw bridge state at end of subsoc cave
 
 NODE2_BASE = 0x480080000
 NODE2_RPC_HOOK_VA = 0x4800A6A58
@@ -65,6 +75,7 @@ NODE2_C_ENTRY_VA = 0x48009A538
 NODE2_STATE_PTR_VA = 0x48009B688  # 8 B at end of node2 cave
 
 RAWSERV_TAG = 0x5241575345525631  # "RAWSERV1"
+RAWSERV_PATCH_VERSION = 0x00020001  # RTOS event-driven wait optimization build
 
 
 def enc_j(pc: int, target: int, rd: int = 0) -> int:
@@ -125,27 +136,46 @@ def split_pcrel(pc: int, target: int) -> tuple[int, int]:
 
 
 def build_subsoc_trampolines() -> tuple[bytes, bytes]:
-    """Build `subsoc_reply_tramp` @ `0x540143668` and `subsoc_req_tramp` @ `0x5401436a0`."""
+    """Build `subsoc_reply_tramp` @ `0x540143668` and `subsoc_req_tramp` @ `0x5401436a0`.
+
+    The reply hook enqueues the `s1` reply pointer into the static rt_mq object via
+    stock `rt_mq_send` (`0x540157480`) so the waiting request thread wakes immediately
+    instead of polling with `rt_thread_mdelay(1)`.
+    """
     ZERO, RA, SP, T0, T1, S0, S1, A0, A1, A2, A3, A4, S2, S3 = (
         0, 1, 2, 5, 6, 8, 9, 10, 11, 12, 13, 14, 18, 19
     )
 
     va0 = SUBSOC_REPLY_TRAMP_VA
-    hi_slot, lo_slot = split_pcrel(va0 + 0x14, SUBSOC_SLOT_VA)
-    words_rep = [
+    tag_off = 0x30 - 0x04  # tag lives at va0 + 0x30; auipc t1 at va0 + 0x04
+    hi_mq, lo_mq = split_pcrel(va0 + 0x14, SUBSOC_MQ_VA)
+    rep_bytes = bytearray()
+    rep_bytes += struct.pack(
+        "<III",
         enc_i(0x03, 0x3, S2, S1, 16),                 # +0x00: ld s2, 16(s1)
         enc_u(0x17, T1, 0),                           # +0x04: auipc t1, 0 (t1 = va0 + 4)
-        enc_i(0x03, 0x3, T0, T1, 0x28 - 0x04),        # +0x08: ld t0, 36(t1) -> @ va0 + 0x28
-        enc_b(0x1, S2, T0, va0 + 0x0C, va0 + 0x20),   # +0x0c: bne s2, t0, +0x20 (stock)
-        0x0330000F,                                   # +0x10: fence rw, rw
-        enc_u(0x17, T1, hi_slot),                     # +0x14: auipc t1, hi_slot
-        enc_s(0x23, 0x3, T1, S1, lo_slot),            # +0x18: sd s1, lo_slot(t1)
-        enc_j(va0 + 0x1C, 0x54016E2BC),               # +0x1c: j 0x54016e2bc (loop next)
-        enc_j(va0 + 0x20, 0x54016E2FC),               # +0x20: j 0x54016e2fc (stock)
-        0x00000013,                                   # +0x24: nop
-    ]
-    rep_bytes = struct.pack(f"<{len(words_rep)}I", *words_rep) + struct.pack("<Q", RAWSERV_TAG)
-    assert len(rep_bytes) == 0x30
+        enc_i(0x03, 0x3, T0, T1, tag_off),            # +0x08: ld t0, tag(t1) -> @ va0 + 0x30
+    )
+    rep_bytes += struct.pack(
+        "<I", enc_b(0x1, S2, T0, va0 + 0x0C, va0 + 0x28)  # +0x0c: bne s2, t0, stock
+    )
+    rep_bytes += struct.pack("<I", 0x0330000F)        # +0x10: fence rw, rw
+    rep_bytes += struct.pack(
+        "<II",
+        enc_u(0x17, A0, hi_mq),                       # +0x14: auipc a0, hi_mq
+        enc_i(0x13, 0x0, A0, A0, lo_mq),              # +0x18: addi a0, a0, lo_mq
+    )
+    rep_bytes += struct.pack("<HH", 0x858A, 0x4621)   # +0x1c: c.mv a1, sp; c.li a2, 8
+    rep_bytes += struct.pack(
+        "<III",
+        enc_j(va0 + 0x20, 0x540157480, rd=RA),        # +0x20: jal ra, rt_mq_send
+        enc_j(va0 + 0x24, 0x54016E2BC),               # +0x24: j 0x54016e2bc (loop next)
+        enc_j(va0 + 0x28, 0x54016E2FC),               # +0x28: j 0x54016e2fc (stock)
+    )
+    rep_bytes += struct.pack("<I", 0x00000013)        # +0x2c: nop
+    rep_bytes += struct.pack("<Q", RAWSERV_TAG)       # +0x30: tag
+    assert len(rep_bytes) == 0x38
+    rep_bytes = bytes(rep_bytes)
 
     va1 = SUBSOC_REQ_TRAMP_VA
     srliw_t0_a3_8 = (8 << 20) | (A3 << 15) | (5 << 12) | (T0 << 7) | 0x1B
@@ -229,10 +259,10 @@ static inline __attribute__((always_inline)) u64 rdtime_u64(void) {
 }
 
 struct SubsocRawSlot {
-    volatile u64 reply_ptr;
     u8 *req_buf;
     u32 npu_powered;
     u32 bridge_seq;
+    u32 mq_ready;
 };
 
 static inline __attribute__((always_inline)) void send_host_reply(
@@ -435,6 +465,18 @@ int subsoc_raw_dispatch(void *self, void *msg_item, u8 *req_body, u32 opcode) {
     }
 
     // Bridge 0x7100..0x7107 to node2_os via inter-SoC mailbox 0x5401a7e6e
+    i32 bridge_err = -62; /* -ETIME default */
+    void *mq = (void *)0x540144600ULL;
+    if (!slot->mq_ready) {
+        int (*mq_init)(void *, const char *, void *, u64, u64, u32) =
+            (int (*)(void *, const char *, void *, u64, u64, u32))0x540154030ULL;
+        int mq_rc = mq_init(mq, (const char *)0x540234760ULL, (void *)0x540144670ULL, 8ULL, 96ULL, 0U);
+        if (mq_rc != 0) {
+            bridge_err = -12;
+            goto do_bridge_fail;
+        }
+        slot->mq_ready = 1U;
+    }
     if (!slot->req_buf) {
         void *(*op_new)(u64) = (void *(*)(u64))0x5400bd7f0ULL;
         u64 raw = (u64)op_new(0x2080ULL);
@@ -478,28 +520,42 @@ int subsoc_raw_dispatch(void *self, void *msg_item, u8 *req_body, u32 opcode) {
     *(u64 *)(q + 0x20) = n2_len;
     *(u32 *)(q + 0x2c) = bseq;
 
-    slot->reply_ptr = 0;
     __asm__ volatile("fence rw, rw" ::: "memory");
+
+    int (*mq_recv)(void *, void *, u64, i32) = (int (*)(void *, void *, u64, i32))0x540157a80ULL;
+    void (*dcache_fn)(int, void *, u64) = (void (*)(int, void *, u64))0x540093150ULL;
+
+    // Drain and release any late replies queued from earlier timed-out requests.
+    u8 *stale = (u8 *)0;
+    while (mq_recv(mq, &stale, 8ULL, 0) >= 0) {
+        if (stale) {
+            stale[0x28] = 1;
+            __asm__ volatile("fence rw, rw" ::: "memory");
+            dcache_fn(1, stale, 0x80ULL);
+        }
+        stale = (u8 *)0;
+    }
 
     int (*ipc_send)(void *, u32, int, int) = (int (*)(void *, u32, int, int))0x5401a7e6eULL;
     int s_rc = ipc_send(q, (u32)n2_len, 1, 0);
     if (s_rc < 0) {
-        send_bridge_err(self, msg_item, req_body, opcode, s_rc);
-        return 0;
+        bridge_err = s_rc;
+        goto do_bridge_fail;
     }
 
-    void (*dcache_fn)(int, void *, u64) = (void (*)(int, void *, u64))0x540093150ULL;
-    void (*mdelay_fn)(i32) = (void (*)(i32))0x540160560ULL;
-    u64 t_spin_end = rdtime_u64() + 600ULL;
+    u64 deadline = rdtime_u64() + (u64)bridge_tmo_ms * 24000ULL;
     u8 *n2_rep = (u8 *)0;
-    u32 waited_ms = 0U;
+    i32 wait_err = 0;
 
     while (1) {
-        u64 rep_va = slot->reply_ptr;
-        if (rep_va != 0ULL) {
-            slot->reply_ptr = 0ULL;
-            __asm__ volatile("fence rw, rw" ::: "memory");
-            u8 *cand = (u8 *)rep_va;
+        u64 now = rdtime_u64();
+        if (now >= deadline) break;
+        u64 ticks = (deadline - now) / 480000ULL; /* 24 MHz rdtime, 50 Hz tick = 20 ms */
+        if (ticks > 0x7fffffffULL) ticks = 0x7fffffffULL;
+        u8 *cand = (u8 *)0;
+        int r_rc = mq_recv(mq, &cand, 8ULL, (i32)ticks);
+        if (r_rc >= 0) {
+            if (!cand) continue;
             if (*(u32 *)(cand + 0x2c) == bseq) {
                 n2_rep = cand;
                 break;
@@ -510,15 +566,20 @@ int subsoc_raw_dispatch(void *self, void *msg_item, u8 *req_body, u32 opcode) {
             dcache_fn(1, cand, 0x80ULL);
             continue;
         }
-        if (rdtime_u64() < t_spin_end) continue;
-        if (waited_ms >= bridge_tmo_ms) break;
-        mdelay_fn(1);
-        waited_ms++;
+        if (r_rc != -116) {
+            wait_err = -5;
+            break;
+        }
+        __asm__ volatile("fence rw, rw" ::: "memory");
     }
 
+    if (wait_err != 0) {
+        bridge_err = wait_err;
+        goto do_bridge_fail;
+    }
     if (!n2_rep) {
-        send_bridge_err(self, msg_item, req_body, opcode, -62); /* -ETIME */
-        return 0;
+        bridge_err = -62; /* -ETIME */
+        goto do_bridge_fail;
     }
 
     u64 rep_len = *(u64 *)(n2_rep + 0x20);
@@ -529,6 +590,10 @@ int subsoc_raw_dispatch(void *self, void *msg_item, u8 *req_body, u32 opcode) {
     n2_rep[0x28] = 1;
     __asm__ volatile("fence rw, rw" ::: "memory");
     dcache_fn(1, n2_rep, 0x80ULL);
+    return 0;
+
+do_bridge_fail:
+    send_bridge_err(self, msg_item, req_body, opcode, bridge_err);
     return 0;
 }
 """
@@ -731,6 +796,7 @@ long node2_raw_dispatch(u8 *req, u32 opcode) {
         *(u32 *)(out_p + 0xb0) = act;
         *(u32 *)(out_p + 0xb4) = st->total_submits;
         *(u32 *)(out_p + 0xb8) = st->total_resets;
+        *(u32 *)(out_p + 0xbc) = 0x00020001U;
     } else if (opcode == 0x7101U) {
         out_pay_len = 32ULL;
         u32 pool_kind = *(u32 *)(in_p + 0x00);
@@ -968,24 +1034,59 @@ long node2_raw_dispatch(u8 *req, u32 opcode) {
 do_wait_job:
     {
         u32 n = job_slot->task_count;
-        u64 t_start = rdtime_u64();
-        u64 budget_ticks = (u64)wait_tmo_ms * 24000ULL;
-        u64 spin_cap = (budget_ticks < 4800ULL) ? budget_ticks : 4800ULL;
+        u64 deadline = rdtime_u64() + (u64)wait_tmo_ms * 24000ULL;
+        void *ev = *(void **)((u8 *)st->npu_dev + 0x1b0ULL);
+        int (*event_recv)(void *, u32, u32, i32, u32 *) =
+            (int (*)(void *, u32, u32, i32, u32 *))0x48009d650ULL;
+        i32 wait_err = 0;
+
         while (1) {
             u32 all_done = 1U;
+            u32 pending_mask = 0U;
             for (u32 i = 0; i < n; i++) {
-                if (job_slot->tasks[i].state != 3U) { all_done = 0U; break; }
+                if (job_slot->tasks[i].state != 3U) {
+                    all_done = 0U;
+                    pending_mask |= (1U << (u32)job_slot->tasks[i].core_id);
+                }
             }
             if (all_done) {
                 job_slot->sub.timeout_ms = 50U;
-                tasks_wait(st->npu_dev, &job_slot->sub);
-                job_status = 0;
+                int tw_rc = tasks_wait(st->npu_dev, &job_slot->sub);
+                job_status = (tw_rc == 0) ? 0 : -5;
                 job_slot->in_use = 0U;
                 goto do_fill_job;
             }
-            u64 elapsed = rdtime_u64() - t_start;
-            if (elapsed >= budget_ticks) break;
-            if (elapsed >= spin_cap) mdelay_fn(1);
+            u64 now = rdtime_u64();
+            if (now >= deadline) break;
+            u64 remaining = deadline - now;
+            if (!ev) {
+                /* Degenerate missing completion event: tick-granular sleep, never full busy spin. */
+                if (remaining >= 480000ULL) {
+                    mdelay_fn(1);
+                    continue;
+                }
+            } else {
+                u64 ticks = remaining / 480000ULL; /* 24 MHz rdtime, 50 Hz RTOS tick = 20 ms */
+                if (ticks > 0ULL) {
+                    if (ticks > 0x7fffffffULL) ticks = 0x7fffffffULL;
+                    u32 recved = 0U;
+                    int er = event_recv(ev, pending_mask, 6U, (i32)ticks, &recved);
+                    __asm__ volatile("fence rw, rw" ::: "memory");
+                    if (er != 0 && er != -116) {
+                        wait_err = -5;
+                        break;
+                    }
+                    continue;
+                }
+            }
+            /* Less than one RTOS tick remains: bounded rdtime spin avoids a full extra tick. */
+            while (rdtime_u64() < deadline) {
+                u32 done_tail = 1U;
+                for (u32 i = 0; i < n; i++) {
+                    if (job_slot->tasks[i].state != 3U) { done_tail = 0U; break; }
+                }
+                if (done_tail) break;
+            }
         }
         u32 final_done = 1U;
         for (u32 i = 0; i < n; i++) {
@@ -993,8 +1094,8 @@ do_wait_job:
         }
         if (final_done) {
             job_slot->sub.timeout_ms = 50U;
-            tasks_wait(st->npu_dev, &job_slot->sub);
-            job_status = 0;
+            int tw_rc = tasks_wait(st->npu_dev, &job_slot->sub);
+            job_status = (tw_rc == 0) ? 0 : -5;
             job_slot->in_use = 0U;
             goto do_fill_job;
         }
@@ -1009,8 +1110,12 @@ do_wait_job:
             }
         }
         job_slot->sub.timeout_ms = 1U;
-        tasks_wait(st->npu_dev, &job_slot->sub);
-        job_status = -110;
+        int tw_rc = tasks_wait(st->npu_dev, &job_slot->sub);
+        if (wait_err != 0) {
+            job_status = wait_err;
+        } else {
+            job_status = (tw_rc == 2 || tw_rc == 0) ? -110 : -5;
+        }
         job_slot->in_use = 0U;
     }
 
@@ -1177,7 +1282,7 @@ def patch_subsoc_resc(resc: bytes, subsoc_c_blob: bytes) -> tuple[bytes, dict]:
     if struct.unpack_from("<I", buf, off_req)[0] != 0xA40746E3:  # bltz a4, -0x5b4
         raise ValueError(f"unexpected instruction at subsoc 0x5401ca250: {buf[off_req:off_req+4].hex()}")
 
-    max_c_bytes = SUBSOC_SLOT_VA - SUBSOC_C_ENTRY_VA
+    max_c_bytes = SUBSOC_MQ_VA - SUBSOC_C_ENTRY_VA
     if len(subsoc_c_blob) > max_c_bytes:
         raise ValueError(f"subsoc_c_blob ({len(subsoc_c_blob)} B) exceeds cave ({max_c_bytes} B)")
 

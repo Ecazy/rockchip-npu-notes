@@ -921,6 +921,7 @@ int rk1828_raw_ping(rk1828_raw_ctx_t *ctx, rk1828_raw_info_t *out_info) {
     out_info->active_jobs       = le_r32(pay + 0xB0U);
     out_info->total_submits     = le_r32(pay + 0xB4U);
     out_info->total_core_resets = le_r32(pay + 0xB8U);
+    out_info->reserved          = le_r32(pay + 0xBCU);
     return out_info->status;
 }
 

@@ -691,7 +691,7 @@ class TestRawDirectControl(unittest.TestCase):
 
     def test_p0c_firmware_cave_layout_and_relocation_preserved(self) -> None:
         subsoc_blob, _ = FWP.get_compiled_blobs()
-        cap = FWP.SUBSOC_SLOT_VA - FWP.SUBSOC_C_ENTRY_VA
+        cap = FWP.SUBSOC_MQ_VA - FWP.SUBSOC_C_ENTRY_VA
         self.assertLessEqual(len(subsoc_blob), cap)
         raw = FWP.DEFAULT_STOCK_FW_PATH.read_bytes()
         patched, summary = FWP.patch_rkfw_bytes(raw)
@@ -714,7 +714,11 @@ class TestRawDirectControl(unittest.TestCase):
             body[off(FWP.SUBSOC_C_ENTRY_VA) : off(FWP.SUBSOC_C_ENTRY_VA) + len(subsoc_blob)],
             subsoc_blob,
         )
-        self.assertLessEqual(off(FWP.SUBSOC_C_ENTRY_VA) + len(subsoc_blob), off(FWP.SUBSOC_SLOT_VA))
+        self.assertLessEqual(off(FWP.SUBSOC_C_ENTRY_VA) + len(subsoc_blob), off(FWP.SUBSOC_MQ_VA))
+        self.assertLessEqual(FWP.SUBSOC_MQ_POOL_VA + 4 * 24, FWP.SUBSOC_SLOT_VA)
+        self.assertEqual(len(rep), 0x38)
+        self.assertEqual(rep[0x30:], FWP.struct.pack("<Q", FWP.RAWSERV_TAG))
+        self.assertEqual(body[off(FWP.SUBSOC_MQ_VA):off(FWP.SUBSOC_SLOT_VA)], b"\x00" * (FWP.SUBSOC_SLOT_VA - FWP.SUBSOC_MQ_VA))
         self.assertTrue(FWP.verify_resc_digests(sub))
         self.assertEqual(summary["subsoc_os"]["c_blob_bytes"], len(subsoc_blob))
 
@@ -1236,6 +1240,512 @@ class TestRawRpcFaultInjection(unittest.TestCase):
                 self.assertEqual(doc["exception_diagnostic"]["raw_rc"], -62)
             finally:
                 RVG.run_gate2 = orig_g2
+
+
+
+class _FakeReply:
+    def __init__(self, seq: int) -> None:
+        self.seq = seq
+        self.ack = False
+
+
+class _FakeSubsocMq:
+    """Offline model of the stock RT-Thread rt_mq contract used by sub-soc bridge.
+
+    Success returns the previous interrupt level (a non-negative value, possibly
+    non-zero) and timeout returns -116, matching the firmware disassembly.
+    """
+
+    TICK_RDTIME = 480000
+
+    def __init__(self, init_rc: int = 0) -> None:
+        self.init_rc = init_rc
+        self.ready = False
+        self.queue: list[_FakeReply] = []
+        self.calls: list[int] = []
+        self.released: list[_FakeReply] = []
+        self.now = 0
+        self.on_block = None
+        self.on_poll = None
+
+    def init(self) -> int:
+        if self.init_rc != 0:
+            return self.init_rc
+        self.ready = True
+        return 0
+
+    def send_ptr(self, reply: _FakeReply) -> int:
+        if not self.ready:
+            return -22
+        self.queue.append(reply)
+        return 0x1880  # non-zero non-negative success value
+
+    def drain_recv(self):
+        if self.queue:
+            return 0x1880, self.queue.pop(0)
+        return -116, None
+
+    def recv(self, timeout_ticks: int):
+        self.calls.append(timeout_ticks)
+        if self.queue:
+            return 0x1880, self.queue.pop(0)
+        if timeout_ticks > 0:
+            if self.on_block is not None:
+                self.on_block(timeout_ticks)
+                if self.queue:
+                    return 0x1880, self.queue.pop(0)
+            self.now += timeout_ticks * self.TICK_RDTIME
+            return -116, None
+        if self.on_poll is not None:
+            self.on_poll()
+        if self.queue:
+            return 0x1880, self.queue.pop(0)
+        self.now += 1000  # bounded sub-tick poll step
+        return -116, None
+
+
+def _subsoc_wait_model(mq: _FakeSubsocMq, bseq: int, timeout_ms: int):
+    deadline = mq.now + timeout_ms * 24000
+    n2_rep = None
+    wait_err = 0
+    while True:
+        now = mq.now
+        if now >= deadline:
+            break
+        ticks = (deadline - now) // _FakeSubsocMq.TICK_RDTIME
+        if ticks > 0x7FFFFFFF:
+            ticks = 0x7FFFFFFF
+        rc, cand = mq.recv(ticks)
+        if rc >= 0:
+            if cand is None:
+                continue
+            if cand.seq == bseq:
+                n2_rep = cand
+                break
+            cand.ack = True
+            mq.released.append(cand)
+            continue
+        if rc != -116:
+            wait_err = -5
+            break
+    if wait_err != 0:
+        return None, wait_err, mq.now
+    if n2_rep is None:
+        return None, -62, mq.now
+    return n2_rep, 0, mq.now
+
+
+def _subsoc_request_model(mq: _FakeSubsocMq, bseq: int, timeout_ms: int, *, reply_on_send=None):
+    if not mq.ready:
+        rc = mq.init()
+        if rc != 0:
+            return None, -12, mq.now
+    while True:
+        rc, stale = mq.drain_recv()
+        if rc >= 0:
+            if stale is not None:
+                stale.ack = True
+                mq.released.append(stale)
+            continue
+        if rc != -116:
+            return None, -5, mq.now
+        break
+    if reply_on_send is not None:
+        reply_on_send(mq)
+    return _subsoc_wait_model(mq, bseq, timeout_ms)
+
+
+class _FakeEvent:
+    OPTION_OR_CLEAR = 6
+
+    def __init__(self) -> None:
+        self.bits = 0
+        self.calls: list[tuple[int, int, int]] = []
+        self.on_block = None
+        self.spurious_wakes = 0
+        self.error_once = 0
+
+    def send(self, bits: int) -> None:
+        self.bits |= bits & 0xFFFFFFFF
+
+    def recv(self, env, set_mask: int, option: int, timeout_ticks: int):
+        self.calls.append((set_mask, option, timeout_ticks))
+        if self.error_once != 0:
+            rc = self.error_once
+            self.error_once = 0
+            return rc, 0
+        match = self.bits & set_mask
+        if match:
+            self.bits &= ~match  # CLEAR only matched bits
+            return 0, match
+        if self.spurious_wakes > 0:
+            self.spurious_wakes -= 1
+            return 0, 0  # fake wake with no event bit
+        if timeout_ticks > 0:
+            if self.on_block is not None:
+                self.on_block(timeout_ticks)
+                match = self.bits & set_mask
+                if match:
+                    self.bits &= ~match
+                    return 0, match
+            env.now += timeout_ticks * 480000
+            return -116, 0
+        return -116, 0
+
+
+class _FakeNode2WaitEnv:
+    """Offline model of the node2 event-driven do_wait_job state machine."""
+
+    def __init__(self) -> None:
+        self.now = 0
+        self.tasks = [{"core_id": 0, "state": 0}]
+        self.event = _FakeEvent()
+        self.logs: list[tuple] = []
+        self.done_tasks_wait_rc = 0
+        self.timeout_tasks_wait_rc = 2
+        self.on_tail = None
+        self.mdelay_calls = 0
+
+    def tasks_wait(self, timeout_ms: int) -> int:
+        self.logs.append(("tasks_wait", timeout_ms))
+        if all(t["state"] == 3 for t in self.tasks):
+            return self.done_tasks_wait_rc
+        for t in self.tasks:
+            if t["state"] != 3:
+                t["state"] = 4
+        return self.timeout_tasks_wait_rc
+
+    def wait(self, timeout_ms: int):
+        deadline = self.now + timeout_ms * 24000
+        wait_err = 0
+        while True:
+            all_done = True
+            pending_mask = 0
+            for i, task in enumerate(self.tasks):
+                if task["state"] != 3:
+                    all_done = False
+                    pending_mask |= 1 << int(task["core_id"])
+            if all_done:
+                tw = self.tasks_wait(50)
+                return (0 if tw == 0 else -5), pending_mask, self.now
+            now = self.now
+            if now >= deadline:
+                break
+            remaining = deadline - now
+            if self.event is None:
+                if remaining >= 480000:
+                    self.mdelay_calls += 1
+                    self.now += 480000
+                    continue
+            else:
+                ticks = remaining // 480000
+                if ticks > 0x7FFFFFFF:
+                    ticks = 0x7FFFFFFF
+                if ticks > 0:
+                    rc, _recved = self.event.recv(self, pending_mask, 6, ticks)
+                    if rc != 0 and rc != -116:
+                        wait_err = -5
+                        break
+                    continue
+            while self.now < deadline:
+                if self.on_tail is not None:
+                    self.on_tail()
+                if all(t["state"] == 3 for t in self.tasks):
+                    break
+                self.now += 1000
+        if all(t["state"] == 3 for t in self.tasks):
+            tw = self.tasks_wait(50)
+            return (0 if tw == 0 else -5), 0, self.now
+        snaps = []
+        for i, task in enumerate(self.tasks):
+            if task["state"] != 3:
+                self.logs.append(("read_fault", task["core_id"], i))
+                snaps.append((i, task["core_id"]))
+        tw = self.tasks_wait(1)
+        if wait_err != 0:
+            status = wait_err
+        else:
+            status = -110 if tw in (0, 2) else -5
+        return status, snaps, self.now
+
+
+class TestRawWaitOptimization(unittest.TestCase):
+    def test_subsoc_trampoline_calls_native_mq_and_preserves_boundaries(self) -> None:
+        rep, req = FWP.build_subsoc_trampolines()
+        self.assertEqual(len(rep), 0x38)
+        self.assertEqual(len(req), 0x40)
+        self.assertEqual(FWP.SUBSOC_REPLY_TRAMP_VA + len(rep), FWP.SUBSOC_REQ_TRAMP_VA)
+        self.assertEqual(FWP.SUBSOC_REQ_TRAMP_VA + len(req), FWP.SUBSOC_C_ENTRY_VA)
+        self.assertEqual(FWP.SUBSOC_MQ_VA + 112, FWP.SUBSOC_MQ_POOL_VA)
+        self.assertEqual(FWP.SUBSOC_MQ_POOL_VA + 4 * 24, FWP.SUBSOC_SLOT_VA)
+        va = FWP.SUBSOC_REPLY_TRAMP_VA
+        self.assertEqual(struct.unpack_from("<I", rep, 0x20)[0], FWP.enc_j(va + 0x20, 0x540157480, rd=1))
+        self.assertEqual(struct.unpack_from("<I", rep, 0x24)[0], FWP.enc_j(va + 0x24, 0x54016E2BC))
+        self.assertEqual(struct.unpack_from("<I", rep, 0x28)[0], FWP.enc_j(va + 0x28, 0x54016E2FC))
+        self.assertEqual(rep[0x30:0x38], struct.pack("<Q", FWP.RAWSERV_TAG))
+        subsoc_blob, node2_blob = FWP.get_compiled_blobs()
+        self.assertLessEqual(len(subsoc_blob), FWP.SUBSOC_MQ_VA - FWP.SUBSOC_C_ENTRY_VA)
+        self.assertLessEqual(len(node2_blob), FWP.NODE2_STATE_PTR_VA - FWP.NODE2_C_ENTRY_VA)
+        self.assertIn("0x540154030ULL", FWP.SUBSOC_C_SRC)  # rt_mq_init
+        self.assertIn("0x540157a80ULL", FWP.SUBSOC_C_SRC)  # rt_mq_recv
+        self.assertIn("0x48009d650ULL", FWP.NODE2_C_SRC)  # rt_event_recv
+        self.assertIn("0x48008c920ULL", FWP.NODE2_C_SRC)  # native tasks_wait
+        self.assertIn("0x00020001U", FWP.NODE2_C_SRC)     # ping patch version
+
+    def test_subsoc_reply_before_wait_and_reply_after_wait(self) -> None:
+        mq = _FakeSubsocMq()
+        self.assertEqual(mq.init(), 0)
+        pre = _FakeReply(1)
+        mq.send_ptr(pre)
+        rep, rc, elapsed = _subsoc_wait_model(mq, 1, 100)
+        self.assertEqual(rc, 0)
+        self.assertIs(rep, pre)
+        self.assertEqual(elapsed, 0)
+
+        mq2 = _FakeSubsocMq()
+        self.assertEqual(mq2.init(), 0)
+        post = _FakeReply(2)
+        mq2.on_block = lambda _ticks: (mq2.send_ptr(post), post)[1]
+        rep2, rc2, elapsed2 = _subsoc_wait_model(mq2, 2, 100)
+        self.assertEqual(rc2, 0)
+        self.assertIs(rep2, post)
+        self.assertEqual(elapsed2, 0)
+        self.assertEqual(mq2.calls, [5])  # 100 ms budget -> floor 5 ticks, immediate wake
+
+    def test_subsoc_timeout_and_subtick_budget_do_not_add_full_tick(self) -> None:
+        mq = _FakeSubsocMq()
+        self.assertEqual(mq.init(), 0)
+        rep, rc, elapsed = _subsoc_wait_model(mq, 7, 25)  # 600000 rdtime = 1.25 ticks
+        self.assertIsNone(rep)
+        self.assertEqual(rc, -62)
+        self.assertEqual(mq.calls[0], 1)
+        self.assertTrue(all(c <= 1 for c in mq.calls))
+        self.assertGreaterEqual(elapsed, 600000)
+        self.assertLessEqual(elapsed, 602000)
+
+        mq2 = _FakeSubsocMq()
+        self.assertEqual(mq2.init(), 0)
+        rep2, rc2, elapsed2 = _subsoc_wait_model(mq2, 8, 5)  # 120000 rdtime < one tick
+        self.assertIsNone(rep2)
+        self.assertEqual(rc2, -62)
+        self.assertTrue(mq2.calls and all(c == 0 for c in mq2.calls))
+        self.assertGreaterEqual(elapsed2, 120000)
+        self.assertLessEqual(elapsed2, 122000)
+
+    def test_subsoc_stale_and_late_replies_do_not_pollute_next_request(self) -> None:
+        mq = _FakeSubsocMq()
+        self.assertEqual(mq.init(), 0)
+        # Simulate a timed-out request whose late reply arrives afterwards.
+        rep, rc, _ = _subsoc_request_model(mq, 1, 5)
+        self.assertIsNone(rep)
+        self.assertEqual(rc, -62)
+        late = _FakeReply(1)
+        old_mismatch = _FakeReply(3)
+        mq.send_ptr(late)
+        mq.send_ptr(old_mismatch)
+        own = _FakeReply(2)
+        rep2, rc2, _ = _subsoc_request_model(
+            mq, 2, 100, reply_on_send=lambda q: q.send_ptr(own)
+        )
+        self.assertEqual(rc2, 0)
+        self.assertIs(rep2, own)
+        self.assertTrue(late.ack and old_mismatch.ack)
+        self.assertIn(late, mq.released)
+        self.assertIn(old_mismatch, mq.released)
+
+        # A mismatched reply delivered during the wait is released and does not
+        # satisfy the request; the matching reply is still awaited.
+        mq_mid = _FakeSubsocMq()
+        self.assertEqual(mq_mid.init(), 0)
+        mid_mismatch = _FakeReply(9)
+        mid_own = _FakeReply(10)
+        delivered = [mid_mismatch, mid_own]
+        mq_mid.on_block = lambda _ticks: mq_mid.send_ptr(delivered.pop(0))
+        rep_mid, rc_mid, _ = _subsoc_wait_model(mq_mid, 10, 100)
+        self.assertEqual(rc_mid, 0)
+        self.assertIs(rep_mid, mid_own)
+        self.assertTrue(mid_mismatch.ack)
+        self.assertIn(mid_mismatch, mq_mid.released)
+        self.assertFalse(mid_own.ack)
+
+        # Repeated sequential requests with reply arriving after wait starts.
+        mq3 = _FakeSubsocMq()
+        self.assertEqual(mq3.init(), 0)
+        for seq in range(1, 31):
+            target = _FakeReply(seq)
+            mq3.on_block = lambda _ticks, seq=seq, target=target: (mq3.send_ptr(target), target)[1]
+            mq3.now = 0
+            rep_n, rc_n, _ = _subsoc_request_model(mq3, seq, 100)
+            self.assertEqual(rc_n, 0)
+            self.assertIs(rep_n, target)
+            self.assertEqual(len(mq3.queue), 0)
+
+    def test_subsoc_mq_init_failure_is_fail_closed_and_retriable(self) -> None:
+        mq = _FakeSubsocMq(init_rc=-22)
+        rep, rc, _ = _subsoc_request_model(mq, 1, 100)
+        self.assertIsNone(rep)
+        self.assertEqual(rc, -12)
+        self.assertFalse(mq.ready)
+        mq.init_rc = 0
+        target = _FakeReply(1)
+        mq.on_block = lambda _ticks: (mq.send_ptr(target), target)[1]
+        rep2, rc2, _ = _subsoc_request_model(mq, 1, 100)
+        self.assertEqual(rc2, 0)
+        self.assertIs(rep2, target)
+        self.assertTrue(mq.ready)
+
+    def test_node2_normal_event_wake_and_partial_multicore_completion(self) -> None:
+        env = _FakeNode2WaitEnv()
+        env.tasks = [
+            {"core_id": 0, "state": 3},
+            {"core_id": 1, "state": 0},
+            {"core_id": 2, "state": 0},
+            {"core_id": 3, "state": 0},
+        ]
+        # Other task's residual completion bit must not be consumed or wake us.
+        env.event.bits = 0x1
+        wakes = [0]
+
+        def _on_block(_ticks):
+            wakes[0] += 1
+            if wakes[0] == 1:
+                env.tasks[1]["state"] = 3
+                env.event.send(0x2)  # partial completion only
+            else:
+                env.tasks[2]["state"] = 3
+                env.tasks[3]["state"] = 3
+                env.event.send(0xC)
+
+        env.event.on_block = _on_block
+        status, _mask, elapsed = env.wait(200)
+        self.assertEqual(status, 0)
+        self.assertEqual(elapsed, 0)
+        self.assertEqual(wakes[0], 2)
+        self.assertEqual(env.event.bits & 0x1, 0x1)  # untouched foreign residual bit
+        self.assertEqual(env.logs, [("tasks_wait", 50)])
+        self.assertTrue(all(m[1] == 6 for m in env.event.calls))
+        # First wait mask 0b1110, second mask 0b1100 (completed task 1 excluded).
+        self.assertEqual(env.event.calls[0][0], 0xE)
+        self.assertEqual(env.event.calls[1][0], 0xC)
+
+    def test_node2_fake_wake_residual_and_event_error_are_negative_controls(self) -> None:
+        env = _FakeNode2WaitEnv()
+        env.event.spurious_wakes = 2
+        env.event.bits = 0x1  # stale bit for our pending mask (state not done)
+        env.event.on_block = lambda _ticks: (env.tasks[0].__setitem__("state", 3), env.event.send(0x1))
+        status, _mask, _elapsed = env.wait(100)
+        self.assertEqual(status, 0)
+        # stale bit + 2 fake wakes + final real wake
+        self.assertGreaterEqual(len(env.event.calls), 4)
+        self.assertLessEqual(len(env.event.calls), 5)
+
+        env_err = _FakeNode2WaitEnv()
+        env_err.event.error_once = -255
+        status_e, snaps, _ = env_err.wait(100)
+        self.assertEqual(status_e, -5)
+        self.assertEqual(snaps, [(0, 0)])
+        self.assertEqual([x[0] for x in env_err.logs], ["read_fault", "tasks_wait"])
+        self.assertEqual(env_err.logs[-1], ("tasks_wait", 1))
+
+    def test_node2_real_timeout_fault_snapshot_before_tasks_wait_and_subtick_budget(self) -> None:
+        env = _FakeNode2WaitEnv()
+        env.tasks = [{"core_id": 0, "state": 0}, {"core_id": 2, "state": 0}]
+        status, snaps, elapsed = env.wait(25)  # 600000 rdtime = 1.25 ticks
+        self.assertEqual(status, -110)
+        self.assertEqual(snaps, [(0, 0), (1, 2)])
+        ordering = [x[0] for x in env.logs]
+        self.assertEqual(ordering, ["read_fault", "read_fault", "tasks_wait"])
+        self.assertEqual(env.logs[-1], ("tasks_wait", 1))
+        # Exactly one 1-tick wait, then bounded sub-tick spin; no 2-tick wait.
+        self.assertEqual([c[2] for c in env.event.calls], [1])
+        self.assertGreaterEqual(elapsed, 600000)
+        self.assertLessEqual(elapsed, 602000)
+
+        env2 = _FakeNode2WaitEnv()
+        status2, snaps2, elapsed2 = env2.wait(5)  # 120000 rdtime < one tick
+        self.assertEqual(status2, -110)
+        self.assertEqual(len(snaps2), 1)
+        self.assertEqual(env2.event.calls, [])  # no blocking event wait for sub-tick budget
+        self.assertEqual(env2.logs[-1], ("tasks_wait", 1))
+        self.assertGreaterEqual(elapsed2, 120000)
+        self.assertLessEqual(elapsed2, 122000)
+
+    def test_node2_tasks_wait_return_checks_and_missing_event_fallback(self) -> None:
+        env = _FakeNode2WaitEnv()
+        env.tasks[0]["state"] = 3
+        env.done_tasks_wait_rc = 0
+        status, _mask, _ = env.wait(20)
+        self.assertEqual(status, 0)
+        env.done_tasks_wait_rc = 1
+        status_fail, _mask, _ = env.wait(20)
+        self.assertEqual(status_fail, -5)
+
+        env_timeout = _FakeNode2WaitEnv()
+        env_timeout.timeout_tasks_wait_rc = 3
+        status_t, snaps_t, _ = env_timeout.wait(5)
+        self.assertEqual(status_t, -5)
+        self.assertEqual(len(snaps_t), 1)
+        self.assertEqual(env_timeout.logs[-1], ("tasks_wait", 1))
+
+        env_missing = _FakeNode2WaitEnv()
+        env_missing.event = None
+        status_m, snaps_m, elapsed_m = env_missing.wait(5)
+        self.assertEqual(status_m, -110)
+        self.assertEqual(len(snaps_m), 1)
+        self.assertEqual(env_missing.mdelay_calls, 0)  # sub-tick budget uses bounded spin
+        self.assertLessEqual(elapsed_m, 122000)
+        env_missing2 = _FakeNode2WaitEnv()
+        env_missing2.event = None
+        status_m2, _snaps_m2, elapsed_m2 = env_missing2.wait(50)
+        self.assertEqual(status_m2, -110)
+        self.assertGreater(env_missing2.mdelay_calls, 0)
+        self.assertGreaterEqual(elapsed_m2, 50 * 24000 - 1000)
+
+    def test_node2_event_mask_uses_physical_core_id_not_task_index(self) -> None:
+        # Single task at task index 0 submitted to Core 1/2/3: ISR sends 1 << core_id,
+        # so the wait mask must be 0x2/0x4/0x8 rather than 0x1.
+        for cid, bit in ((1, 0x2), (2, 0x4), (3, 0x8)):
+            with self.subTest(core_id=cid):
+                env = _FakeNode2WaitEnv()
+                env.tasks = [{"core_id": cid, "state": 0}]
+                env.event.on_block = lambda _ticks, cid=cid, bit=bit: (
+                    env.tasks[0].__setitem__("state", 3),
+                    env.event.send(bit),
+                )
+                status, _snaps, elapsed = env.wait(25)
+                self.assertEqual(status, 0)
+                self.assertLess(elapsed, 600000)
+                self.assertEqual(env.event.calls[0][0], bit)
+                self.assertEqual(env.logs, [("tasks_wait", 50)])
+
+        # Non-contiguous [1, 3] multi-core job: task indices 0,1 -> bits 0x2|0x8 = 0xA.
+        env = _FakeNode2WaitEnv()
+        env.tasks = [{"core_id": 1, "state": 0}, {"core_id": 3, "state": 0}]
+        env.event.on_block = lambda _ticks: (
+            env.tasks[0].__setitem__("state", 3),
+            env.event.send(0x2),
+        )
+        status, _snaps, _elapsed = env.wait(100)
+        self.assertEqual(status, -110)
+        self.assertEqual(env.event.calls[0][0], 0xA)
+
+    def test_node2_consecutive_waits_and_ping_patch_version(self) -> None:
+        env = _FakeNode2WaitEnv()
+        for it in range(1, 51):
+            env.tasks = [{"core_id": 0, "state": 0}]
+            env.event.bits = 0
+            env.event.calls = []
+            env.event.on_block = lambda _ticks: (
+                env.tasks[0].__setitem__("state", 3),
+                env.event.send(0x1),
+            )
+            status, _mask, _ = env.wait(100)
+            self.assertEqual(status, 0, f"iteration {it}")
+            self.assertEqual(env.event.bits, 0)
+        with RD.RawNpuDevice(backend=RD.SimulatedRawBackend()) as dev:
+            ping = dev.ping()
+            self.assertEqual(ping["patch_version_hex"], f"0x{RD.RK1828_RAW_PATCH_VERSION:08x}")
+            self.assertEqual(ping["patch_version"], 0x00020001)
 
 
 if __name__ == "__main__":

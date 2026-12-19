@@ -15,6 +15,7 @@ extern "C" {
 
 #define RK1828_RAW_ABI_VERSION          0x00010000U
 #define RK1828_RAW_SERVICE_MAGIC        0x52415732U  /* "RAW2" */
+#define RK1828_RAW_PATCH_VERSION        0x00020001U  /* RTOS event/mq wait build */
 
 #define RK1828_RAW_OP_PING_INFO         0x7100U
 #define RK1828_RAW_OP_MEM_ALLOC         0x7101U
@@ -62,7 +63,7 @@ typedef struct {
     uint32_t active_jobs;
     uint32_t total_submits;
     uint32_t total_core_resets;
-    uint32_t reserved;
+    uint32_t reserved; /* legacy name; firmware now reports RK1828_RAW_PATCH_VERSION */
 } rk1828_raw_info_t;
 
 typedef struct {
