@@ -43,6 +43,9 @@ directly transferable, adaptable, or currently not adaptable. Its load-bearing c
 datapath algebra and the measurement/acceptance methodology transfer, while the command-generation
 and submission stack does not — the RK1828 has no host-side regcmd path at all.
 
+See also [RK1828 logical architecture](rk1828-architecture.md) for the control, execution and
+memory block diagram, with unconfirmed physical topology explicitly marked.
+
 [porting-patterns.md](porting-patterns.md) is the cross-chip sheet. It states what the RK3588 and
 RK3576 pair establishes about porting to a third part:
 

@@ -1,0 +1,34 @@
+#!/usr/bin/env bpftrace
+/* RK1828 rkep block-DMA trace -- READ-ONLY (kprobes print, nothing is written to the card).
+ *
+ * Purpose: capture the exact {chn, both addresses, size} tuple of every host<->card block
+ * DMA during one vendor baseline run, so the card-side placement of command image / const /
+ * internal arena / io buffers is OBSERVED instead of inferred.
+ *
+ * Why these two probe points and not rkep_ep_dma_xfer: that wrapper is 'static' and got
+ * inlined -- it is absent from /proc/kallsyms (checked), so a kprobe on it fails to attach
+ * and kills the whole script.  The two wired_* functions are real symbols in [pcie_rkep].
+ *
+ * Argument positions come from pcie-dw-dmatest.c:335/341:
+ *   frombus_block(obj, chn, local_paddr, bus_paddr, size)  -> arg1=chn arg2=local arg3=bus
+ *   tobus_block  (obj, chn, bus_paddr, local_paddr, size)  -> arg1=chn arg2=bus   arg3=local
+ *
+ * TRAP (to verify, not assumed): the wrapper bodies are inverted -- tobus_block() calls
+ * rk_pcie_local_dma_frombus_block() and vice versa.  So do not read the probe name as a
+ * direction guarantee; decide the direction from which address lands in the reachable
+ * window (0x4_00000000..0x4_ffffffff, specs/pcie-rkep-ioctl.md 12.1/14.2).
+ */
+
+BEGIN { printf("TRACE_START\n"); }
+
+kprobe:pcie_dw_wired_dma_tobus_block
+{
+  printf("DW_TO   chn=%u bus=0x%llx local=0x%llx size=%u\n", arg1, arg2, arg3, arg4);
+}
+
+kprobe:pcie_dw_wired_dma_frombus_block
+{
+  printf("DW_FROM chn=%u local=0x%llx bus=0x%llx size=%u\n", arg1, arg2, arg3, arg4);
+}
+
+END { printf("TRACE_END\n"); }

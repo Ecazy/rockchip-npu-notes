@@ -1,0 +1,47 @@
+{
+ "s0_config_audit_identical": true,
+ "s0_plancheck_self_check": "pass",
+ "s0_plancheck_matches_frozen_s0_replay": true,
+ "s0_footprint": "ACCEPT",
+ "s0_emulator_status": "ok",
+ "vendor_512_source_device_execution": false,
+ "vendor_512_declaration": {
+  "internal_size": 1441792,
+  "weight_size": 147968,
+  "command_size": 127488
+ },
+ "vendor_512_tensor_contract": {
+  "input": {
+   "name": "x",
+   "shape": [
+    1,
+    512,
+    128
+   ],
+   "layout": 0,
+   "qtype": "float16",
+   "plan_size": 131072
+  },
+  "output": {
+   "name": "z",
+   "shape": [
+    1,
+    512,
+    576
+   ],
+   "layout": 0,
+   "qtype": "float16",
+   "plan_size": 589824
+  }
+ },
+ "vendor_512_simulated_fp16_strict": {
+  "n": 294912,
+  "reference_absmax": 0.905340199067723,
+  "p99_abs": 0.00011507031529617966,
+  "p99_budget": 0.0009053401990677231,
+  "p99_ratio": 0.0001271017407762007,
+  "tail_gt_1pct": 0,
+  "ok": true
+ },
+ "no_device_calls": true
+}

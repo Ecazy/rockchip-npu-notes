@@ -1,0 +1,64 @@
+{
+ "window": 3,
+ "purpose": "S2 window3 diag",
+ "status": "frozen before the single diagnostic device call",
+ "diagnostic": {
+  "container": "diag_189/s2_diag.rknn",
+  "container_sha256": "0f2a045d3295fd4785c11fbd091956a05fb92eea1e38cea3fd5fa4b809e8b53c",
+  "plan": "diag_189/plan.json",
+  "plan_sha256": "faf11fa97d714629d256665f2e2fa9d3f9e2ac413ccbd14b2d797c1845177aca",
+  "shell_sha256": "9de73708955da1511e977b8fe6b557143871999b61a5131f10269d50d28e6aac",
+  "weight": "weights/W1.weight",
+  "input": "data/X1.bin",
+  "input_fill_hex": "0xA5",
+  "calls": 1,
+  "emitter_flags": "--code-sub 0xa7a8 --replace-code-region --vector --bounded-poll --runtime-branch --mailbox-sub 0x0 --sub-base 0x898 --diagnose --shared-diagnose --no-verify",
+  "note": "--gate-closed-record is refused by the emitter together with --diagnose; all descriptor/pointer/kick configuration words are unchanged (config_audit.json)"
+ },
+ "decode": {
+  "tool": "tools/rk1828_decode_scratch.py",
+  "output_npy": "device3/diag_call/output.npy",
+  "scratch_json": "device3/diag_call/scratch.json",
+  "fields": ["stage", "reason", "polls", "iters", "raw_first", "raw_gate", "csr_last", "mark", "poll_raw0..5", "poll_it0..5"]
+ },
+ "decision_mapping": {
+  "poll1_or_load": "bounded-poll reason=2 and stage in {1,2}: load/readiness stage; do NOT run main_176; offline check load w4/w5/RDMA w8 against vendor 280-row load",
+  "gemm_pass1": "reason=2 and stage == 3: first 189-row gemm pass; run main_176 positive 2x2 + negative in the same locked window",
+  "gemm_pass2_or_3": "reason=2 and stage in {4,5}: 2nd/3rd gemm pass; do NOT run main_176; offline check x_base_add/out_base_add/w11",
+  "reorder_or_copyout": "reason=2 and stage >= 6: reorder/copyout stage (stage 6 waits reorder, 7..11 wait copy chunks); do NOT run main_176; offline check copyout addends/chunk words",
+  "completed_all_polls": "reason=4: all polls returned idle; no hang; report and stop",
+  "fault_sample": "reason=1: non-busy fault sample; report raw/ring and stop",
+  "unknown": "any other reason/stage; report and stop"
+ },
+ "poll_stage_meaning": {
+  "1": "readiness poll before load kick",
+  "2": "after load kick, before gemm pass0 kick (waits load)",
+  "3": "waits gemm pass0 (189 rows)",
+  "4": "waits gemm pass1 (189 rows)",
+  "5": "waits gemm pass2 (150 rows)",
+  "6": "waits reorder",
+  "7": "waits copy0",
+  "8": "waits copy1",
+  "9": "waits copy2",
+  "10": "waits copy3",
+  "11": "waits copy4 (final poll)"
+ },
+ "fallback_176": {
+  "container": "main_176/s2.rknn",
+  "container_sha256": "0f59ac69307d2489fe0426a169b3d01c45157e649684ebd7ebfafe61007c64a6",
+  "weight": "weights/W1.weight",
+  "negative_weight": "weights/W2.weight",
+  "inputs": ["data/X1.bin", "data/X2.bin"],
+  "negative_input": "data/X3.bin",
+  "refs": {"X1": "refs/ref_W1_X1.npy", "X2": "refs/ref_W1_X2.npy", "X3_w2": "refs/ref_W2_X3.npy", "X3_w1": "refs/ref_W1_X3.npy"},
+  "calls": 5,
+  "input_fill_hex": "0xA5",
+  "rule": "positive W1 x X1/X2, each twice; negative W2 x X3 once; same strict/bitwise criteria as window 2"
+ },
+ "health": "health pre at window start; health mid before fallback if fallback runs; health post at window end",
+ "csr_known_layout": {
+  "bit31": "busy (mask 0x80000300; busy value 0x80000000)",
+  "bits8_9": "fault bits in mask 0x300",
+  "other": "no certified per-engine CSR 0x7d0 bit layout in repo; enable_mask table is a different register"
+ }
+}

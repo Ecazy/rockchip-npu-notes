@@ -1,0 +1,1139 @@
+{
+ "scope": "MatMul only; first-pass geometry (M_pass, K, N) from 172 parseable vendor MatMul tables",
+ "scanned_containers_with_matmul_first_table": 172,
+ "unique_first_pass_shapes": 48,
+ "shapes": {
+  "16,64,64": [
+   {
+    "path": "tmp/compiler-probe/containers/R16.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "32,64,64": [
+   {
+    "path": "tmp/compiler-probe/containers/R32.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "48,64,64": [
+   {
+    "path": "tmp/compiler-probe/containers/R48.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "64,64,64": [
+   {
+    "path": "tmp/oracle-map/M64/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "68,64,64": [
+   {
+    "path": "tmp/config-sem/cache/M68.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "84,1536,576": [
+   {
+    "path": "results/2026-12-10-gemm-envelope/84x576x1536/model.rknn",
+    "n": 8,
+    "w8": "0x18001000",
+    "w9": "0x08080000"
+   }
+  ],
+  "85,1536,576": [
+   {
+    "path": "results/2026-12-10-gemm-envelope/85x576x1536/model.rknn",
+    "n": 8,
+    "w8": "0x18001000",
+    "w9": "0x08080000"
+   },
+   {
+    "path": "results/2026-12-10-gemm-envelope/170x576x1536/model.rknn",
+    "n": 8,
+    "w8": "0x18001000",
+    "w9": "0x08080000"
+   }
+  ],
+  "96,16,64": [
+   {
+    "path": "tmp/config-sem/cache/K16.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,32,64": [
+   {
+    "path": "tmp/config-sem/cache/K32.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,32,96": [
+   {
+    "path": "tmp/oracle-map/K32/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,48,64": [
+   {
+    "path": "tmp/config-sem/cache/K48.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,32": [
+   {
+    "path": "tmp/oracle-map/N32/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,64": [
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/oracle-96x64x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/V1-96x64-entry200.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/V2-96x64-zeroed.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec4/containers/E4-M-entry-read.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec4/containers/E4-K1-repro.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec4/containers/E4-S3-rev.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-confirm-writes/containers/C1-ack.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-confirm-writes/containers/C3-skip.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-confirm-writes/containers/C1-control.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-mailbox-base/containers/M1-base-record.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-postpoll-bisect/containers/V26-stop-before-26.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-postpoll-bisect/containers/V24-stop-before-24.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-postpoll-bisect/containers/V13-stop-before-13.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-postpoll-bisect/containers/V19-stop-before-19.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-postpoll-bisect/containers/V01-stop-before-01.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-postpoll-bisect/containers/V22-stop-before-22.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-postpoll-bisect/containers/VG-gate-probe.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec3/containers/R1-archived-bytes-trust-header.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec3/containers/K2-anchor-measured-bounded-reads.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec3/containers/K3-anchor-measured-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec3/containers/K1-anchor-measured-bounded.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-entry-exec3/containers/K4-anchor-measured-burst-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-completion-gate/containers/N-ng-uncond.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-completion-gate/containers/A-ack-gated.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-poll-predicate/containers/P1-after-mask-bit31.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-12-poll-predicate/containers/P1-before-vendor-mask.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec3/R1-archived-bytes-trust-header.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec3/K2-anchor-measured-bounded-reads.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec3/K3-anchor-measured-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec3/K1-anchor-measured-bounded.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec3/K4-anchor-measured-burst-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/poll-predicate/P1-after-mask-bit31.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/poll-predicate/P1-before-vendor-mask.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/E4-M-entry-read.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/E4-S2-noprefill.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/E4-S1-csr-seq.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/E4-K1-repro.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/E4-S3-rev.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro/R1-archived-bytes-trust-header.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro/K2-anchor-measured-bounded-reads.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro/K3-anchor-measured-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro/K1-anchor-measured-bounded.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro/K4-anchor-measured-burst-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro2/R1-archived-bytes-trust-header.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro2/K2-anchor-measured-bounded-reads.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro2/K3-anchor-measured-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro2/K1-anchor-measured-bounded.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec4/repro2/K4-anchor-measured-burst-csrtrace.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/E2d-anchor-fixed-bounded-polls.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/E2c-anchor-fixed.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/emit-bounded.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/E2b-bounded-polls.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/rebuild/E6-probe-poll2-zero-exit.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/rebuild/E1-entry-a7a8.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/rebuild/E1neg-zero-program.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/rebuild/E4-probe-pre-poll.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/rebuild/E2-2088-entry-a7a8.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/rebuild/E5-probe-post-poll.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec2/rebuild/E3-2088-hang-to-stub.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle-map/N64/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/mailbox-base/run1-bug-exhibit.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/mailbox-base/C1-control.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/oracle-96x64x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/V1-96x64-entry200.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/V2-96x64-zeroed.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E0z-V1-zeroed-gap.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E6-probe-poll2-zero-exit.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E1-entry-a7a8.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E0-V1-baseline.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E1neg-zero-program.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E4-probe-pre-poll.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E2-2088-entry-a7a8.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E5-probe-post-poll.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/E3-2088-hang-to-stub.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/rebuild/E6-probe-poll2-zero-exit.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/rebuild/E1-entry-a7a8.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/rebuild/E1neg-zero-program.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/rebuild/E4-probe-pre-poll.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/rebuild/E2-2088-entry-a7a8.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/rebuild/E5-probe-post-poll.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/entry-exec/rebuild/E3-2088-hang-to-stub.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/completion-gate/C-control.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,72": [
+   {
+    "path": "tmp/compiler-probe/containers/N72.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,80": [
+   {
+    "path": "tmp/compiler-probe/containers/N80.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,88": [
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/oracle-96x64x88.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/oracle-96x64x88.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,96": [
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/oracle-96x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/V3-96x96-entry200.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-13-mmio-word-layer/containers/R1_w9_42to28.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-13-kick-crossgeo/containers/Y2_gemm_kick_13to24.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle-map/N96/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/oracle-96x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/V3-96x96-entry200.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,104": [
+   {
+    "path": "tmp/compiler-probe/containers/N104.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,112": [
+   {
+    "path": "tmp/compiler-probe/containers/N112.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,128": [
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/oracle-96x64x128.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle-map/N128/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/oracle-96x64x128.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,192": [
+   {
+    "path": "tmp/oracle-map/N192/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,64,256": [
+   {
+    "path": "tmp/oracle-map/N256/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,96,32": [
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/oracle-96x96x32.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/oracle-96x96x32.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,96,64": [
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/oracle-96x96x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/K96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/oracle-96x96x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,128,64": [
+   {
+    "path": "tmp/config-sem/cache/K128.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,128,96": [
+   {
+    "path": "tmp/oracle-map/K128/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "96,192,64": [
+   {
+    "path": "tmp/config-sem/cache/K192.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "96,256,64": [
+   {
+    "path": "tmp/config-sem/cache/K256.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "96,576,64": [
+   {
+    "path": "tmp/config-sem/cache/K576.rknn",
+    "n": 4,
+    "w8": "0x18000800",
+    "w9": "0x04040000"
+   }
+  ],
+  "100,64,64": [
+   {
+    "path": "tmp/config-sem/cache/M100.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/M100b.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/compiler-probe/containers/R100.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "101,64,64": [
+   {
+    "path": "tmp/config-sem/cache/M101.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "103,64,64": [
+   {
+    "path": "tmp/config-sem/cache/M103.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "104,64,64": [
+   {
+    "path": "tmp/config-sem/cache/M104.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "108,64,64": [
+   {
+    "path": "tmp/config-sem/cache/M108.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/tmp/model_build/check.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "128,64,64": [
+   {
+    "path": "results/2026-12-10-operator-lowering/MatMul-128x64/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/cont-fix-96x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/cont-96x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/relay-96x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/cont-96x64x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/relay-emit-96x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/smoke-MatMulBT.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/smoke-MatMulT.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/Gemm-128x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/MatMulT-128x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/smoke-Gemm.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/config-sem/cache/MatMulBT-128x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/compiler-probe/oracle-repro-128x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle-map/repro-128x64-2.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle-map/repro-128x64-1.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle-map/M128/model.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle/mm128x64-1.1.0.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/oracle/mm128x64-1.2.0.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/cont-fix-96x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/cont-96x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/relay-96x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/cont-96x64x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/relay-emit-96x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "128,64,96": [
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/cont-96x64x96-n96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "results/2026-12-11-oracle-fix96/containers/oracle-128x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/cont-96x64x96-n96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   },
+   {
+    "path": "tmp/fix96/oracle-128x64x96.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "192,64,64": [
+   {
+    "path": "tmp/compiler-probe/containers/R192.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "256,64,64": [
+   {
+    "path": "results/2026-12-12-lane-formulas/containers/oracle-256x64x64.rknn",
+    "n": 1,
+    "w8": "0x18000200",
+    "w9": "0x01010000"
+   }
+  ],
+  "280,64,64": [
+   {
+    "path": "tmp/oracle-map/M280/model.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "280,64,280": [
+   {
+    "path": "results/2026-12-05-numeric-convention/attnprobe/pD_einsum_full/vendor/model_pD_einsum_full.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   },
+   {
+    "path": "results/2026-12-05-numeric-convention/attnprobe/pD_einsum_full/own/model.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "280,576,576": [
+   {
+    "path": "results/2026-12-10-operator-lowering/MatMul-280x576/model.rknn",
+    "n": 10,
+    "w8": "0x18001400",
+    "w9": "0x0a0a0000"
+   },
+   {
+    "path": "results/2026-12-10-gemm-envelope/280x576x576/model.rknn",
+    "n": 10,
+    "w8": "0x18001400",
+    "w9": "0x0a0a0000"
+   }
+  ],
+  "280,576,1536": [
+   {
+    "path": "results/2026-12-10-gemm-envelope/280x1536x576/model.rknn",
+    "n": 10,
+    "w8": "0x18001400",
+    "w9": "0x0a0a0000"
+   }
+  ],
+  "320,64,64": [
+   {
+    "path": "tmp/compiler-probe/containers/R320.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "384,64,64": [
+   {
+    "path": "results/2026-12-12-lane-formulas/containers/oracle-384x64x64.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "512,64,64": [
+   {
+    "path": "tmp/compiler-probe/containers/R512.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "512,64,192": [
+   {
+    "path": "results/2026-12-10-gemm-envelope/512x192x64/model.rknn",
+    "n": 2,
+    "w8": "0x18000400",
+    "w9": "0x02020000"
+   }
+  ],
+  "512,128,576": [
+   {
+    "path": "results/2026-12-10-gemm-envelope/512x576x128/model.rknn",
+    "n": 4,
+    "w8": "0x18000800",
+    "w9": "0x04040000"
+   }
+  ],
+  "768,64,64": [
+   {
+    "path": "tmp/compiler-probe/containers/R768.rknn",
+    "n": 3,
+    "w8": "0x18000600",
+    "w9": "0x03030000"
+   }
+  ]
+ },
+ "notes": [
+  "The 2227 unparsed .rknn files are non-MatMul/legacy/broken containers; the exact target triples are absent from the parsed set.",
+  "S1=(100,64,64) is present in tmp/compiler-probe/containers/R100.rknn and tmp/config-sem/cache/M100.rknn/M100b.rknn; it is contaminated and rejected."
+ ]
+}

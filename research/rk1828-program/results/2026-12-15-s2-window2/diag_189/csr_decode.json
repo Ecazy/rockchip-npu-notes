@@ -1,0 +1,16 @@
+{
+ "raw": "0x80200042",
+ "bits_set": [
+  1,
+  6,
+  21,
+  31
+ ],
+ "known_layout": {
+  "bit31": "busy (mask 0x80000300 with busy 0x80000000)",
+  "bits8_9": "fault bits in mask 0x300; both 0 here",
+  "other_bits": "no certified per-engine CSR bit layout in repo"
+ },
+ "enable_mask_note": "repo root RKNPU-STATUS/guide unit-enable table (bit0=OP_EN, bit2=CNA, bit3=DPU, bit4=DPU_RDMA, bit5=PPU, bit6=PPU_RDMA, bit1 unknown) is PC_OPERATION_ENABLE/enable_mask (RK3588), not CSR 0x7d0; not applied as engine-busy mapping",
+ "conclusion": "masked busy=true (bit31=1), no 0x300 fault bits; cannot map bit21/6/1 to a named engine from repo-known layout"
+}

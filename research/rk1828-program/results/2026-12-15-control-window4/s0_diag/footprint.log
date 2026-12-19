@@ -1,0 +1,3 @@
+$ /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/.venv/bin/python tools/rk1828_footprint_check.py --plan results/2026-12-15-control-window4/s0_diag/plan.json --model results/2026-12-15-control-window4/s0_diag/s0_diag.rknn --json results/2026-12-15-control-window4/s0_diag/footprint.json
+budgets: {'internal': 98304, 'weight': 25088, 'tensor': 49152, 'io_addr0': 49152, 'io_addr1': 49152, 'io_addr2': 49152}
+ACCEPT: every store fits its allocation

@@ -14,7 +14,7 @@ three invariants that make it safe, so the capability is a reusable rule, not a 
 Only these four descriptor fields may differ (each appears twice in the fbs):
   plan_size, stride[0], output_shape[1], output_orig[1]   -- align-desc DESC-TABLE.md
 """
-import argparse, json, subprocess, sys
+import argparse, json, subprocess, sys, tempfile
 from pathlib import Path
 
 BASE = Path("/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program")
@@ -31,6 +31,10 @@ def program_region(model: Path) -> bytes:
 
 
 def emulate(model: Path, out: Path) -> list:
+    """Emulate `model` and return its MMIO write stream.
+
+    `out` is a scratch path owned by the caller: the emulator dump is a recomputable by-product,
+    so it must never land next to the archived container it was derived from."""
     r = subprocess.run([PY, str(BASE / "tools/rk1828_emulate.py"), "--model", str(model),
                         "--out", str(out)], capture_output=True, text=True)
     if r.returncode:
@@ -80,9 +84,11 @@ def main() -> int:
     rec["program_bytes"] = [len(pn), len(pw)]
     rec["program_identical"] = pn == pw
 
-    # 2. write streams identical
-    wn = emulate(n / "model.rknn", n / "emu-check.json")
-    ww = emulate(w / "model.rknn", w / "emu-check.json")
+    # 2. write streams identical -- both dumps go to a scratch dir, so checking the archived pair
+    #    reads the archive and never writes into it
+    with tempfile.TemporaryDirectory(prefix="rk1828-widen-check-") as scratch:
+        wn = emulate(n / "model.rknn", Path(scratch) / "emu-narrow.json")
+        ww = emulate(w / "model.rknn", Path(scratch) / "emu-wide.json")
     rec["writes"] = [len(wn), len(ww)]
     rec["streams_identical"] = wn == ww
 

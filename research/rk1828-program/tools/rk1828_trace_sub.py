@@ -37,6 +37,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rk1828_command_scan as base   # noqa: E402
 import rk1828_emulate as emu         # noqa: E402
+from rk1828_io_slots import io_counts, io_slot_values
 
 BOOT_MAGIC = b"NNRV"
 
@@ -59,6 +60,13 @@ def main() -> int:
     ap.add_argument("--entry", default="0xa110")
     ap.add_argument("--out", required=True)
     ap.add_argument("--budget", type=int, default=2_000_000)
+    ap.add_argument("--slots", default="",
+                    help="runtime fields as exec_params-relative OFFSET=VALUE pairs")
+    ap.add_argument('--io-count', type=int, help='explicit context size for a nonstandard container')
+    ap.add_argument('--dev-0x04', type=lambda value: int(value, 0), help='explicit DDMA handshake register model')
+    ap.add_argument("--zero", default=None,
+                    help="SUB_START:SUB_END sub-container byte range to zero before the run "
+                         "(provenance experiment: a value that changes depends on that range)")
     ap.add_argument("--csr-seq", default=None,
                     help="comma list of CSR 0x7d0 returns to inject, e.g. "
                          "'0x80000000,0x80000000,0'. Default: idle (0) on every poll -- that "
@@ -71,6 +79,9 @@ def main() -> int:
     # (sp = 0x2f0b0 for this container); the runtime arena is larger than the file, so
     # pad with zeros or every `sw ra, ...(sp)` is silently dropped and `ret` jumps to 0.
     image = bytearray(blob[sub:]) + bytearray(0x40000)   # index == sub offset
+    if a.zero:
+        zs, ze = (int(x, 0) for x in a.zero.split(":"))
+        image[zs:ze] = bytes(ze - zs)
     start, end, entry = (int(x, 0) for x in (a.start, a.end, a.entry))
 
     tmpdir = tempfile.mkdtemp()
@@ -92,6 +103,22 @@ def main() -> int:
                   ep + 0x88: 0x02220000,      # io_addr[0]
                   ep + 0x90: 0x03330000,      # io_addr[1]
                   ep + 0x10: 0x04440000})     # internal_addr[core 0]
+    slots = {"const_addr": ep + 0x08, "io_addr0": ep + 0x88,
+             "io_addr1": ep + 0x90, "internal_addr": ep + 0x10}
+    count = a.io_count if a.io_count is not None else sum(io_counts(blob))
+    for index, value in io_slot_values(count, 'sub').items():
+        if index >= 2:
+            address = ep + 0x88 + index * 8
+            slots['io_addr%d' % index] = address
+            e.dev[address] = value
+    if a.dev_0x04 is not None:
+        e.dev[4] = a.dev_0x04
+    for item in filter(None, a.slots.split(",")):
+        offset, value = (int(part, 0) for part in item.split("="))
+        if ep + offset not in slots.values():
+            raise SystemExit("unsupported runtime address slot: 0x%x" % offset)
+        e.dev[ep + offset] = value
+    e.runtime_slots = set(slots.values())
 
     prev, same = None, 0
     while e.steps < a.budget:
@@ -111,34 +138,23 @@ def main() -> int:
         e.status = ("ok(top_return)" if e.last_transfer == "ret"
                     else "error(zero_pc_without_ret:%s)" % e.last_transfer)
 
-    # Provenance post-pass: for this container exec_params lives in the low device window,
-    # where Emu does not set taint, so a scalar write's value arrives as a plain constant.
-    # Recover "slot + addend" by decomposing against the injected sentinels (they are
-    # 0x01110000 apart, so decomposition is unique for addends below that range).
-    mask = 0x3FFFFFFF
-    # Only the four address fields are usable as sentinels: core_mask (1) and core_id (0)
-    # would match almost any small constant and produce bogus provenance.
-    sent = {"const_addr": ep + 0x08, "io_addr0": ep + 0x88, "io_addr1": ep + 0x90,
-            "internal_addr": ep + 0x10}
-    base_val = {k: e.dev[v] for k, v in sent.items()}
+    slot_names = {address: name for name, address in slots.items()}
     for t in e.trace:
-        if t["kind"] != "w" or "value" not in t:
+        if t["kind"] != "w" or "src" not in t:
             continue
-        v = t["value"]
-        for k, b in base_val.items():
-            for bv, tag in ((b, k), (b & mask, k + "&mask")):
-                d = v - bv
-                if -0x200000 < d < 0x200000:
-                    t["src"] = {"slot": tag, "addend": d}
-                    break
-            if "src" in t:
-                break
+        source = t["src"]
+        if source["slot"] not in slot_names:
+            raise SystemExit("unregistered runtime slot: 0x%x" % source["slot"])
+        t["src"] = {"slot": slot_names[source["slot"]],
+                    "addend": emu.sx32(source["addend"])}
     mmio = [t for t in e.trace if t["kind"] == "w" and 0xFFF00000 <= t["addr"] < 0xFFF20000]
     low = [t for t in e.trace if t["kind"] == "w" and t["addr"] < 0x1000]
     rec = {"model": os.path.abspath(a.model), "header": hdr,
            "code": {"start": hex(start), "end": hex(end), "entry": hex(entry)},
            "insns": len(insns), "undecodable": unknown,
            "steps": e.steps, "polls": e.polls, "status": e.status,
+           "vector_model": {"e32_m8_vlmax": emu.VLMAX_E32M8,
+                            "other_types": "scaled by SEW and LMUL; alignment and timing unmodelled"},
            "stopped_at": hex(e.pc),
            "counts": {"mmio_writes": len(mmio), "low_writes": len(low),
                       "reads": sum(1 for t in e.trace if t["kind"] == "r"),

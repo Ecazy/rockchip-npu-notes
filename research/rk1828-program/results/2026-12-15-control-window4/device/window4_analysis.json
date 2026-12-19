@@ -1,0 +1,279 @@
+{
+ "source": "offline analysis of captured raw outputs; no device calls",
+ "original_result": "device/window4_result.json",
+ "original_result_sha256": "5dbd8d469fa64b7f7c9237e8794ffe5e42884c72f6f8805618f85edaf1d9a2c9",
+ "analysis_bug": {
+  "where": "frozen run_window4.py:201 used cfg['expected_polls'] instead of protocol['s0_diag_interpretation']['expected_polls']",
+  "effect": "after both raw calls completed, S0 parser raised KeyError('expected_polls'); original window4_result.json kept its raw error and marked window_complete=false",
+  "raw_data_intact": true,
+  "no_rerun": true
+ },
+ "lock_text_while_held": "pid=36450 purpose=control window4 s0diag+vendor512 at=2026-12-15T10:14:17",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "device_node_exists": true,
+ "protocol_sha256": "87f98095ccb4274a2b2b481a1dfa13f6d224e51c6781641185e18e6243e25459",
+ "health": {
+  "pre": {
+   "tag": "pre",
+   "checksum": "0x15ad8318e64ce586",
+   "exit_code": 0,
+   "ok": true,
+   "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/health-pre.log",
+   "wall_s": 1.117,
+   "oracle": "0x15ad8318e64ce586",
+   "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+   "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+   "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "mid": {
+   "tag": "mid",
+   "checksum": "0x15ad8318e64ce586",
+   "exit_code": 0,
+   "ok": true,
+   "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/health-mid.log",
+   "wall_s": 1.117,
+   "oracle": "0x15ad8318e64ce586",
+   "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+   "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+   "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "post": {
+   "tag": "post",
+   "checksum": "0x15ad8318e64ce586",
+   "exit_code": 0,
+   "ok": true,
+   "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/health-post.log",
+   "wall_s": 1.117,
+   "oracle": "0x15ad8318e64ce586",
+   "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+   "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+   "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "all_ok": true
+ },
+ "s0_diag": {
+  "container": "s0_diag/s0_diag.rknn",
+  "container_sha256": "198ac0ff28711dcfa443784458b37a64904bf98b22588db5b7e2c94e870f7561",
+  "plan_sha256": "5bead10b3be0f66e9502bec447735643a29670d3dce5899c33b75aabb6decc64",
+  "shell_sha256": "4730473032addcccf998d3266bfee8d8a9692d3687ac1bbea22abbe629b37f77",
+  "weight_sha256": "fadea2d64c2b585f88f28cfef35b5171bbed57d7cfe535e2bbaa1b5b0d2e785e",
+  "input_sha256": "aa4c4fe13d28c214f9e5755c44568c74276404af9df68aee8a1395fbe0a88064",
+  "runner": {
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 0.847
+  },
+  "native": {
+   "api_run_ret": 0,
+   "input_fill": 165,
+   "elapsed_us": 487,
+   "n_input": 1,
+   "n_output": 1
+  },
+  "meta_ok": true,
+  "output_sha256": "ad05b5bfa2ecd1c115aa248a8b291bb0d4e71b1d933cd74d6cbb3abcd65e00db",
+  "output_bytes": 36864,
+  "sentinel_byte_count": 18483,
+  "sentinel_not_all": true,
+  "input_after_matches_source": true,
+  "decoded": {
+   "words": {
+    "stage": 5,
+    "reason": 4,
+    "polls": 5,
+    "iters": 17,
+    "raw_first": 2147483648,
+    "raw_gate": 5,
+    "io0": 937984,
+    "io1": 991232,
+    "const": 806912,
+    "internal": 835584,
+    "ep78": 0,
+    "ep80": 1,
+    "dev04": 196711,
+    "csr_last": 2148532485,
+    "mark": 2779096485,
+    "zero": 5,
+    "poll_raw0": 0,
+    "poll_raw1": 2147483904,
+    "poll_raw2": 2148532484,
+    "poll_raw3": 2148532485,
+    "poll_raw4": 2148532485,
+    "poll_raw5": 0,
+    "poll_it0": 0,
+    "poll_it1": 14,
+    "poll_it2": 1,
+    "poll_it3": 1,
+    "poll_it4": 1,
+    "poll_it5": 0
+   },
+   "words_hex": {
+    "stage": "0x00000005",
+    "reason": "0x00000004",
+    "polls": "0x00000005",
+    "iters": "0x00000011",
+    "raw_first": "0x80000000",
+    "raw_gate": "0x00000005",
+    "io0": "0x000e5000",
+    "io1": "0x000f2000",
+    "const": "0x000c5000",
+    "internal": "0x000cc000",
+    "ep78": "0x00000000",
+    "ep80": "0x00000001",
+    "dev04": "0x00030067",
+    "csr_last": "0x80100105",
+    "mark": "0xa5a5a5a5",
+    "zero": "0x00000005",
+    "poll_raw0": "0x00000000",
+    "poll_raw1": "0x80000100",
+    "poll_raw2": "0x80100104",
+    "poll_raw3": "0x80100105",
+    "poll_raw4": "0x80100105",
+    "poll_raw5": "0x00000000",
+    "poll_it0": "0x00000000",
+    "poll_it1": "0x0000000e",
+    "poll_it2": "0x00000001",
+    "poll_it3": "0x00000001",
+    "poll_it4": "0x00000001",
+    "poll_it5": "0x00000000"
+   },
+   "scratch_redecoded_matches": true,
+   "mark_ok": true,
+   "ring": [
+    {
+     "slot": 0,
+     "raw": 0,
+     "raw_hex": "0x00000000",
+     "iters": 0
+    },
+    {
+     "slot": 1,
+     "raw": 2147483904,
+     "raw_hex": "0x80000100",
+     "iters": 14
+    },
+    {
+     "slot": 2,
+     "raw": 2148532484,
+     "raw_hex": "0x80100104",
+     "iters": 1
+    },
+    {
+     "slot": 3,
+     "raw": 2148532485,
+     "raw_hex": "0x80100105",
+     "iters": 1
+    },
+    {
+     "slot": 4,
+     "raw": 2148532485,
+     "raw_hex": "0x80100105",
+     "iters": 1
+    },
+    {
+     "slot": 5,
+     "raw": 0,
+     "raw_hex": "0x00000000",
+     "iters": 0
+    }
+   ],
+   "poll_samples_by_stage": {
+    "1": {
+     "ring_slot": 0,
+     "raw": 0,
+     "raw_hex": "0x00000000",
+     "iters": 0,
+     "busy_masked": "0x00000000",
+     "is_busy_only": false,
+     "meaning": "readiness poll before load kick"
+    },
+    "2": {
+     "ring_slot": 1,
+     "raw": 2147483904,
+     "raw_hex": "0x80000100",
+     "iters": 14,
+     "busy_masked": "0x80000100",
+     "is_busy_only": false,
+     "meaning": "waits load"
+    },
+    "3": {
+     "ring_slot": 2,
+     "raw": 2148532484,
+     "raw_hex": "0x80100104",
+     "iters": 1,
+     "busy_masked": "0x80000100",
+     "is_busy_only": false,
+     "meaning": "waits gemm"
+    },
+    "4": {
+     "ring_slot": 3,
+     "raw": 2148532485,
+     "raw_hex": "0x80100105",
+     "iters": 1,
+     "busy_masked": "0x80000100",
+     "is_busy_only": false,
+     "meaning": "waits reorder"
+    },
+    "5": {
+     "ring_slot": 4,
+     "raw": 2148532485,
+     "raw_hex": "0x80100105",
+     "iters": 1,
+     "busy_masked": "0x80000100",
+     "is_busy_only": false,
+     "meaning": "waits copyout"
+    }
+   },
+   "reason4_is_not_success": true,
+   "control_parsed": true,
+   "interpretation": "report_path_reached_all_5_polls: reason=4 is the fixed diagnostic epilogue write, NOT numeric success/idle; poll4(reorder) and poll5(copyout) raw are non-busy samples 0x80100105 with iters=1"
+  }
+ },
+ "vendor_512": {
+  "container": "vendor_512/model.rknn",
+  "container_sha256": "b2ac5e66e6ef16edd06a46c8c4ff6b5902e1c44bb22d6275bd40e16ce15664e2",
+  "weight_sha256": "0560cd9bd05e39ab645a2263fe77fb558fa9064028997927c5b72f0932e307fe",
+  "input_sha256": "f48819e00b0c64e20fe36843d99f224c78bed4e45bef59e0636ae8dc10e83f88",
+  "reference_sha256": "966190d7ef0f9463ea5669890f48f99781adaf241b94ee7331a1730dae1aac9e",
+  "runner": {
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 0.847
+  },
+  "native": {
+   "api_run_ret": 0,
+   "input_fill": 165,
+   "elapsed_us": 960,
+   "n_input": 1,
+   "n_output": 1
+  },
+  "meta_ok": true,
+  "output_sha256": "492bb89cd12986450abc715abac6a8a82c4614a25583e7685f0d036bc1656b80",
+  "output_bytes": 589824,
+  "sentinel_byte_count": 3845,
+  "sentinel_not_all": true,
+  "input_after_matches_source": true,
+  "finite": true,
+  "strict_vs_ref_recomputed": {
+   "n": 294912,
+   "reference_absmax": 0.905340199067723,
+   "p99_abs": 0.00011507031529617966,
+   "p99_budget": 0.0009053401990677231,
+   "p99_ratio": 0.0001271017407762007,
+   "tail_gt_1pct": 0,
+   "ok": true
+  },
+  "max_abs_vs_ref": 0.00024411411141045392,
+  "hardware_accepted": true,
+  "numeric_informational_ok": true
+ },
+ "checks": {
+  "health_pre_mid_post": true,
+  "s0_diag_control_parsed": true,
+  "vendor_512_hardware_accepted": true,
+  "no_runner_failure": true,
+  "vendor_512_numeric_informational": true
+ },
+ "window_complete_corrected": true,
+ "scope_note": "S0 diag raw poll values are from the diagnostic build of the frozen S0 main config (window 1 numeric PASS); they are non-busy fault-bit samples, not idle, and reason=4 is a fixed epilogue write. Vendor 512 run confirms the original vendor container executes and matches the CPU reference; no S2/S1 variant was run."
+}

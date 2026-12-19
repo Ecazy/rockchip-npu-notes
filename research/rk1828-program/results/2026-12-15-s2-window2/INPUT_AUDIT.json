@@ -1,0 +1,260 @@
+{
+ "command": "strace -f -e trace=openat -s 300 -o logs/strace.log .venv/bin/python make_s2_artifacts.py",
+ "tool_source_hashes": [
+  {
+   "path": "tools/rk1828_desc_rules.py",
+   "bytes": 5030,
+   "sha256": "e70ee0e07e30331e71420d2d161ed9dc05b56e05c0c381def52ec6ad5a4b0d45"
+  },
+  {
+   "path": "tools/rk1828_desc_rules.json",
+   "bytes": 36217,
+   "sha256": "ab980d76ce343081c3e49d37ef9a0cc3f77677213d5a8922d177f755c8d7be98"
+  },
+  {
+   "path": "tools/rk1828_weight_pack.py",
+   "bytes": 2107,
+   "sha256": "1af31654a74ef5f6ebbbafe433765597b64f9921177607d6a6dfee720821b7a1"
+  },
+  {
+   "path": "tools/rk1828_min_container_matmul.py",
+   "bytes": 7082,
+   "sha256": "422eb5d6be8c2c5562535997272d4e458a1014752f763860b814004e0fe372ea"
+  },
+  {
+   "path": "tools/rk1828_shell_build.py",
+   "bytes": 20977,
+   "sha256": "0befde5e5236424f628c9ebb5a9725752cc63c7634df9aef550bd895a7750f28"
+  },
+  {
+   "path": "tools/rk1828_emit_minconv.py",
+   "bytes": 165195,
+   "sha256": "145061a051f44dfd5c1eec68b6dd77c7dd1748d30ee7ee83616016049487ec55"
+  },
+  {
+   "path": "tools/rk1828_footprint_check.py",
+   "bytes": 4342,
+   "sha256": "d6ac33e474a858455c4341afe96c3702b5e155b025801e81d73bc7b9b6074904"
+  },
+  {
+   "path": "tools/rk1828_emulate.py",
+   "bytes": 44741,
+   "sha256": "c765c9040c518cac9623fd884cb8b06ab35312de7aa300be57fa3f0521aee966"
+  },
+  {
+   "path": "tools/rk1828_command_scan.py",
+   "bytes": 13309,
+   "sha256": "ca1a87121f83dce8ef6d7d49362eb52ebf11e5559d31395e91da3a82d026b5e4"
+  },
+  {
+   "path": "tools/rk1828_io_slots.py",
+   "bytes": 3381,
+   "sha256": "888b8a1c1b34493fc841f0f7c2da9207ffd0c434c2350ee7e4d2a7837befe44a"
+  },
+  {
+   "path": "tools/rk1828_container_assemble.py",
+   "bytes": 6133,
+   "sha256": "ce7cfda8830fe3df82cb0c5eec07f502f8edd12c063671ce1e0beaedcadfd6ce"
+  }
+ ],
+ "venv_note": "Python runtime, numpy, capstone, flatbuffers and rknn.fbs schema extensions are loaded from .venv/lib/python3.12/site-packages; they are toolchain libraries, not vendor model/container data.",
+ "strace_log": {
+  "path": "logs/strace.log",
+  "bytes": 1063802,
+  "sha256": "9282a5d4a074f38ba83a5e86a55ac6a2ed982ad256bea0d4c722a7d5885b9628"
+ },
+ "policy": "allowed reads: frozen prereg.json, generator script, tools/, generated artifacts; venv/runtime excluded; no vendor .rknn/.weight or results evidence",
+ "forbidden_reads": [],
+ "groups": {
+  "prereg": [
+   {
+    "path": "results/2026-12-14-generate-prereg/prereg.json",
+    "opens": 2,
+    "bytes": 71703,
+    "sha256": "a675226744f861bad0a27e91babef6def004a27c0b307d5e7c24d62849df06d9"
+   }
+  ],
+  "generator": [
+   {
+    "path": "results/2026-12-15-s2-window2/make_s2_artifacts.py",
+    "opens": 2,
+    "bytes": 22887,
+    "sha256": "acf323d8c6076ce1f13cdf38b7bcff33f736ca7929fc03f5820be814b08b3d99"
+   }
+  ],
+  "tools": [
+   {
+    "path": "tools/__pycache__/rk1828_command_scan.cpython-312.pyc",
+    "opens": 8,
+    "bytes": 19341,
+    "sha256": "367264ce9c1cfeb80ddd1851f3e08b9a13c74faa5df9ba7cb2b5ca406dea96cb"
+   },
+   {
+    "path": "tools/__pycache__/rk1828_container_assemble.cpython-312.pyc",
+    "opens": 12,
+    "bytes": 8650,
+    "sha256": "c6814a0ce24022ea3e1dc763e5c8a0562e6f536ee69f36bb7b60ec52d1034807"
+   },
+   {
+    "path": "tools/__pycache__/rk1828_desc_rules.cpython-312.pyc",
+    "opens": 1,
+    "bytes": 7762,
+    "sha256": "c13df4a88cb40ff4c55b9057725fa5d2e9148928dbedc98ee58ae644f275570a"
+   },
+   {
+    "path": "tools/__pycache__/rk1828_emulate.cpython-312.pyc",
+    "opens": 8,
+    "bytes": 55977,
+    "sha256": "072b52ac7aa2b0fe04ef8034a294024614cdab617cfc3fec76f586211a579111"
+   },
+   {
+    "path": "tools/__pycache__/rk1828_io_slots.cpython-312.pyc",
+    "opens": 8,
+    "bytes": 4608,
+    "sha256": "7c63ded114b6d9712604efaf72bf616dbc08f0d3c1b6258961ef3e933bf76f45"
+   },
+   {
+    "path": "tools/__pycache__/rk1828_shell_build.cpython-312.pyc",
+    "opens": 8,
+    "bytes": 30138,
+    "sha256": "78e0f50c1d06a5c56b39f56167397136983e5eb7a0dee0eb051caab4afd81d05"
+   },
+   {
+    "path": "tools/__pycache__/rk1828_weight_pack.cpython-312.pyc",
+    "opens": 1,
+    "bytes": 4003,
+    "sha256": "ee13c20b7cee1f86f7fb245ebcbd74dfe4f7695c8e7e53853fe273a2adea3f54"
+   },
+   {
+    "path": "tools/rk1828_desc_rules.json",
+    "opens": 1,
+    "bytes": 36217,
+    "sha256": "ab980d76ce343081c3e49d37ef9a0cc3f77677213d5a8922d177f755c8d7be98"
+   },
+   {
+    "path": "tools/rk1828_emit_minconv.py",
+    "opens": 16,
+    "bytes": 165195,
+    "sha256": "145061a051f44dfd5c1eec68b6dd77c7dd1748d30ee7ee83616016049487ec55"
+   },
+   {
+    "path": "tools/rk1828_footprint_check.py",
+    "opens": 8,
+    "bytes": 4342,
+    "sha256": "d6ac33e474a858455c4341afe96c3702b5e155b025801e81d73bc7b9b6074904"
+   },
+   {
+    "path": "tools/rk1828_min_container_matmul.py",
+    "opens": 8,
+    "bytes": 7082,
+    "sha256": "422eb5d6be8c2c5562535997272d4e458a1014752f763860b814004e0fe372ea"
+   }
+  ],
+  "generated_artifacts": [
+   {
+    "path": "results/2026-12-15-s2-window2/compact_176/plan.json",
+    "opens": 4,
+    "bytes": 13062,
+    "sha256": "efe724cfe4094fd71ee1dd969b76b646792618a77f9bb5e607b66d48eee45dc0"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/compact_176/s2.rknn",
+    "opens": 2,
+    "bytes": 129176,
+    "sha256": "0491484cf3479542aab377681885d6c0945b050a5c46d465593e5f631a9843e6"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/compact_176/s2_replay.rknn",
+    "opens": 1,
+    "bytes": 129176,
+    "sha256": "167949900ad870b4608ed899547518dfa6bb649ae217e06403dea0f49cb7f2f3"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/compact_176/shell.rknn",
+    "opens": 4,
+    "bytes": 129176,
+    "sha256": "d53eace635d73a8f63b04b0a9abb1afe4e3c8797490fdee9f21259bd671a7b5b"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/compact_189/plan.json",
+    "opens": 4,
+    "bytes": 13060,
+    "sha256": "ec22bfc72839e36ffe651c32d00526996e134be23f4a5b172bf0b695651006b3"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/compact_189/s2.rknn",
+    "opens": 2,
+    "bytes": 129176,
+    "sha256": "96f198d7ea31505966560de68ef235def4aef1742f81c91190b788fb545bee24"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/compact_189/s2_replay.rknn",
+    "opens": 1,
+    "bytes": 129176,
+    "sha256": "ce79fa3f0bea47ed6b74120fb5ec9e55d756bdb0c385472c0ac7ee0d745afff6"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/compact_189/shell.rknn",
+    "opens": 4,
+    "bytes": 129176,
+    "sha256": "d53eace635d73a8f63b04b0a9abb1afe4e3c8797490fdee9f21259bd671a7b5b"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_176/plan.json",
+    "opens": 4,
+    "bytes": 13062,
+    "sha256": "0c9aa44eb8203d86750808fa1fefc8a2c9565c4555d48a339c51dc8cff547533"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_176/s2.rknn",
+    "opens": 2,
+    "bytes": 129176,
+    "sha256": "0f59ac69307d2489fe0426a169b3d01c45157e649684ebd7ebfafe61007c64a6"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_176/s2_replay.rknn",
+    "opens": 1,
+    "bytes": 129176,
+    "sha256": "c6c9a687c727c9d88c133adf74e70857ce167f91ec371a5c9114cca9e7df4998"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_176/shell.rknn",
+    "opens": 4,
+    "bytes": 129176,
+    "sha256": "9de73708955da1511e977b8fe6b557143871999b61a5131f10269d50d28e6aac"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_189/plan.json",
+    "opens": 4,
+    "bytes": 13060,
+    "sha256": "faf11fa97d714629d256665f2e2fa9d3f9e2ac413ccbd14b2d797c1845177aca"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_189/s2.rknn",
+    "opens": 2,
+    "bytes": 129176,
+    "sha256": "0c51b562d3bce957dc4fd18116d258d800e040c83e0e4e53789ae4235b64420f"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_189/s2_replay.rknn",
+    "opens": 1,
+    "bytes": 129176,
+    "sha256": "88a427e0bf278939588096f8ed85eb28f9014f7c8f1ac56c72b209ab92c7f371"
+   },
+   {
+    "path": "results/2026-12-15-s2-window2/main_189/shell.rknn",
+    "opens": 4,
+    "bytes": 129176,
+    "sha256": "9de73708955da1511e977b8fe6b557143871999b61a5131f10269d50d28e6aac"
+   }
+  ],
+  "other": []
+ },
+ "summary": {
+  "prereg": 1,
+  "generator": 1,
+  "tools": 11,
+  "generated_artifacts": 16,
+  "other": 0
+ }
+}

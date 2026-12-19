@@ -1,0 +1,5 @@
+DRY_RUN model=results/2026-12-15-s2-window2/main_189/s2.rknn model_bytes=129176 weight=results/2026-12-15-s2-window2/weights/W1.weight weight_bytes=995840 core_mask=0x1 stages=1 input_fill=0xa5
+DRY_RUN api_calls=0 reason=load_and_model_init_program_the_npu
+ATTR input[0] dtype=deferred layout=deferred shape=deferred aligned_size=deferred core_id=deferred query=rknn3_query(RKNN3_QUERY_INPUT_ATTR,index=0) file=results/2026-12-15-s2-window2/data/X1.bin file_bytes=912384
+ATTR output[*] dtype=deferred layout=deferred shape=deferred aligned_size=deferred core_id=deferred query=rknn3_query(RKNN3_QUERY_OUTPUT_ATTR,index=i) for i in [0,n_output) with n_output=rknn3_query(RKNN3_QUERY_IN_OUT_NUM).n_output
+DRY_RUN out_dir=/tmp/opencode/s2dryrun would_write=input-after-<i>.bin,output-<i>.bin,native.json

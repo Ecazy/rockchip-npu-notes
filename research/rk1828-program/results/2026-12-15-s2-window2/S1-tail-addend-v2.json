@@ -1,0 +1,34 @@
+{
+ "status": "FROZEN_IN_V2_FOR_LATER_S1_WINDOW (not executed)",
+ "source": "results/2026-12-14-generate-prereg/prereg.json:tail_addend_candidates (3-point fit)",
+ "scope": "K=N=64 4-row load tail; S1=92; N=64 only; no extrapolation to other N",
+ "src_formula": "(M-4)*32",
+ "dst_formula": "2*O - 512 = 4*N*(M-2)",
+ "evidence_M": [
+  68,
+  100,
+  108
+ ],
+ "observations": {
+  "M68": {
+   "src": 2048,
+   "dst": 16896
+  },
+  "M100": {
+   "src": 3072,
+   "dst": 25088
+  },
+  "M108": {
+   "src": 3328,
+   "dst": 27136
+  }
+ },
+ "S1": {
+  "M": 92,
+  "src": 2816,
+  "dst": 23040,
+  "O": 11776,
+  "internal": 24064
+ },
+ "note": "E4 (M=116/196) not needed unless S1 window shows this 3-point fit is insufficient"
+}

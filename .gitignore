@@ -24,8 +24,8 @@ docs/CODEX-REVIEWER-LOOP.md
 tmp/
 /research/rk1828-program/tools/**/*.so
 /.rk1828-*.lock
-/rt_output0.npy
-/research/rk1828-program/rt_output0.npy
+/*.npy
+/research/rk1828-program/*.npy
 
 # Workspace builds and exported documentation packages.
 /build*/
@@ -55,3 +55,5 @@ CTestTestfile.cmake
 
 # local pre-migration backup (not part of the deliverable)
 .backup/
+
+/tools/

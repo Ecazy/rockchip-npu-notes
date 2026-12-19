@@ -1,0 +1,3860 @@
+{
+ "status": "OFFLINE PRE-REGISTRATION v1.1; no device; no vendor compiler run on S0/S1/S2",
+ "revision": "v1.1 (supersedes v1 draft; v1 was never committed)",
+ "blind_rule": {
+  "S0": {
+   "shape": [
+    192,
+    128,
+    96
+   ],
+   "exact_present": false,
+   "paths": []
+  },
+  "S1_draft_100": {
+   "shape": [
+    100,
+    64,
+    64
+   ],
+   "exact_present": true,
+   "paths": [
+    {
+     "path": "tmp/config-sem/cache/M100.rknn",
+     "n": 1,
+     "w8": "0x18000200",
+     "w9": "0x01010000"
+    },
+    {
+     "path": "tmp/config-sem/cache/M100b.rknn",
+     "n": 1,
+     "w8": "0x18000200",
+     "w9": "0x01010000"
+    },
+    {
+     "path": "tmp/compiler-probe/containers/R100.rknn",
+     "n": 1,
+     "w8": "0x18000200",
+     "w9": "0x01010000"
+    }
+   ]
+  },
+  "S1_92": {
+   "shape": [
+    92,
+    64,
+    64
+   ],
+   "exact_present": false,
+   "paths": []
+  },
+  "S2": {
+   "shape": [
+    528,
+    864,
+    576
+   ],
+   "exact_present": false,
+   "paths": []
+  },
+  "M192_seen_any": {
+   "M_present_in_any_shape": true,
+   "shapes": [
+    [
+     192,
+     64,
+     64
+    ]
+   ]
+  },
+  "M92_seen_any": {
+   "M_present_in_any_shape": false,
+   "shapes": []
+  },
+  "M528_seen_any": {
+   "M_present_in_any_shape": false,
+   "shapes": []
+  },
+  "note": "exact triple is the blind unit; S0 is a new combination, S1=100 is rejected, S1=92 is unseen"
+ },
+ "shapes": {
+  "S0": {
+   "name": "S0",
+   "M": 192,
+   "K": 128,
+   "N": 96,
+   "pad4": 192,
+   "pad16": 192,
+   "tail": false,
+   "A": 49152,
+   "x": 49152,
+   "O": 36864,
+   "internal": 98304,
+   "internal_compact": 86016,
+   "weight_payload": 24576,
+   "weight_size": 25088,
+   "plan_in": 49152,
+   "plan_out": 36864,
+   "n_if_single": 2,
+   "split_B": 163840,
+   "split_Mmax": 1280,
+   "passes": [
+    192
+   ]
+  },
+  "S1": {
+   "name": "S1",
+   "M": 92,
+   "K": 64,
+   "N": 64,
+   "pad4": 92,
+   "pad16": 96,
+   "tail": true,
+   "A": 12288,
+   "x": 11776,
+   "O": 11776,
+   "internal": 24064,
+   "internal_compact": 24064,
+   "weight_payload": 8192,
+   "weight_size": 8704,
+   "plan_in": 12288,
+   "plan_out": 11776,
+   "n_if_single": 1,
+   "split_B": 163840,
+   "split_Mmax": 2560,
+   "passes": [
+    92
+   ]
+  },
+  "S2": {
+   "name": "S2",
+   "M": 528,
+   "K": 864,
+   "N": 576,
+   "pad4": 528,
+   "pad16": 528,
+   "tail": false,
+   "A": 912384,
+   "x": 912384,
+   "O": 608256,
+   "internal": 1824768,
+   "internal_compact": 1520640,
+   "weight_payload": 995328,
+   "weight_size": 995840,
+   "plan_in": 912384,
+   "plan_out": 608256,
+   "n_if_single": 28,
+   "split_B": 163840,
+   "split_Mmax": 189,
+   "passes": [
+    189,
+    189,
+    150
+   ],
+   "fallback_passes": [
+    176,
+    176,
+    176
+   ]
+  }
+ },
+ "selfcheck": {
+  "internal_3_of_3": true,
+  "weight_3_of_3": true,
+  "split_280x1536_85_85_85_25": true,
+  "reorder_3_of_3": true,
+  "gemm_w11_3_of_3": true,
+  "weight_chain_7_of_7": true,
+  "constant_evidence_0_mismatch": true,
+  "tail_fit_3_of_3": true
+ },
+ "split_recompute": {
+  "rows": [
+   {
+    "K": 1536,
+    "M": 280,
+    "observed": [
+     85,
+     85,
+     85,
+     25
+    ],
+    "source": "MatMul-280x1536 and layer0 down",
+    "B": 131072,
+    "M_max": 85,
+    "predicted": [
+     85,
+     85,
+     85,
+     25
+    ],
+    "match": true
+   },
+   {
+    "K": 576,
+    "M": 280,
+    "observed": [
+     280
+    ],
+    "source": "MatMul-280x576 (single pass)",
+    "B": 163840,
+    "M_max": 284,
+    "predicted": [
+     280
+    ],
+    "match": true
+   },
+   {
+    "K": 64,
+    "M": 128,
+    "observed": [
+     128
+    ],
+    "source": "MatMul-128x64 (single pass)",
+    "B": 163840,
+    "M_max": 2560,
+    "predicted": [
+     128
+    ],
+    "match": true
+   },
+   {
+    "K": 128,
+    "M": 512,
+    "observed": [
+     512
+    ],
+    "source": "512x576x128 (single pass; no split)",
+    "B": 163840,
+    "M_max": 1280,
+    "predicted": [
+     512
+    ],
+    "match": true
+   },
+   {
+    "K": 1536,
+    "M": 85,
+    "observed": [
+     85
+    ],
+    "source": "85x576x1536 (single pass)",
+    "B": 131072,
+    "M_max": 85,
+    "predicted": [
+     85
+    ],
+    "match": true
+   },
+   {
+    "K": 864,
+    "M": 528,
+    "observed": null,
+    "source": "NO MatMul vendor sample; K=864 exists only in Add-128x864",
+    "predicted": [
+     189,
+     189,
+     150
+    ],
+    "B": 163840,
+    "M_max": 189,
+    "match": "extrapolation"
+   }
+  ],
+  "c1714_limits": [
+   {
+    "K": 576,
+    "B": 163840,
+    "M_max_formula": 284,
+    "M_max_observed": 284,
+    "match": true
+   },
+   {
+    "K": 1024,
+    "B": 163840,
+    "M_max_formula": 160,
+    "M_max_observed": 160,
+    "match": true
+   },
+   {
+    "K": 2048,
+    "B": 131072,
+    "M_max_formula": 64,
+    "M_max_observed": 64,
+    "match": true
+   },
+   {
+    "K": 4096,
+    "B": 65536,
+    "M_max_formula": 16,
+    "M_max_observed": 16,
+    "match": true
+   },
+   {
+    "K": 5120,
+    "B": 32768,
+    "M_max_formula": 6,
+    "M_max_observed": 6,
+    "match": true
+   }
+  ],
+  "uncovered": [
+   "C-1714 is a compiler resource-budget policy, not a hardware physical limit",
+   "FP16 and 16-aligned K in the registered discrete range only; no extrapolation beyond",
+   "K-axis splitting is not certified",
+   "K=864 is a model extrapolation; the Add-128x864 container is not MatMul evidence"
+  ]
+ },
+ "vendor_formula_checks": [
+  {
+   "container": "MatMul-128x64",
+   "internal_declared": 32768,
+   "A_plus_O": 32768,
+   "weight_declared": 8704,
+   "512_plus_2KN": 8704,
+   "ok": true
+  },
+  {
+   "container": "MatMul-280x576",
+   "internal_declared": 654336,
+   "A_plus_O": 654336,
+   "weight_declared": 664064,
+   "512_plus_2KN": 664064,
+   "ok": true
+  },
+  {
+   "container": "MatMul-280x1536",
+   "internal_declared": 1744896,
+   "A_plus_O": 1744896,
+   "weight_declared": 4719104,
+   "512_plus_2KN": 4719104,
+   "ok": true
+  },
+  {
+   "container": "MatMul-280x1536 split C-1714",
+   "B": 131072,
+   "Mmax": 85,
+   "passes": [
+    85,
+    85,
+    85,
+    25
+   ],
+   "expected": [
+    85,
+    85,
+    85,
+    25
+   ],
+   "ok": true
+  }
+ ],
+ "layer0_weight_chain": [
+  {
+   "const_offset": 512,
+   "label": "R 64x64",
+   "K": 64,
+   "N": 64,
+   "payload": 8192,
+   "next_const": 8704,
+   "next_equals_off_plus_payload": true
+  },
+  {
+   "const_offset": 8704,
+   "label": "down 1536x576",
+   "K": 1536,
+   "N": 576,
+   "payload": 1769472,
+   "next_const": 1778176,
+   "next_equals_off_plus_payload": true
+  },
+  {
+   "const_offset": 1778176,
+   "label": "gate 576x1536",
+   "K": 576,
+   "N": 1536,
+   "payload": 1769472,
+   "next_const": 3547648,
+   "next_equals_off_plus_payload": true
+  },
+  {
+   "const_offset": 3547648,
+   "label": "k 576x192",
+   "K": 576,
+   "N": 192,
+   "payload": 221184,
+   "next_const": 3768832,
+   "next_equals_off_plus_payload": true
+  },
+  {
+   "const_offset": 3768832,
+   "label": "o 576x576",
+   "K": 576,
+   "N": 576,
+   "payload": 663552,
+   "next_const": 4432384,
+   "next_equals_off_plus_payload": true
+  },
+  {
+   "const_offset": 4432384,
+   "label": "q 576x576",
+   "K": 576,
+   "N": 576,
+   "payload": 663552,
+   "next_const": 5095936,
+   "next_equals_off_plus_payload": true
+  },
+  {
+   "const_offset": 5095936,
+   "label": "up 576x1536",
+   "K": 576,
+   "N": 1536,
+   "payload": 1769472,
+   "next_const": 6865408,
+   "next_equals_off_plus_payload": true
+  },
+  {
+   "const_offset": 6865408,
+   "label": "v 576x192",
+   "K": 576,
+   "N": 192,
+   "payload": 221184,
+   "next_const": null,
+   "next_equals_off_plus_payload": null
+  }
+ ],
+ "copyout_chunks": {
+  "S0": [
+   {
+    "io_addend": 0,
+    "elements": 18432,
+    "w5_dup": "0x47ff47ff",
+    "rdma_w6": "0x47ff"
+   }
+  ],
+  "S1": [
+   {
+    "io_addend": 0,
+    "elements": 5888,
+    "w5_dup": "0x16ff16ff",
+    "rdma_w6": "0x16ff"
+   }
+  ],
+  "S2": [
+   {
+    "io_addend": 0,
+    "elements": 65536,
+    "w5_dup": "0xffffffff",
+    "rdma_w6": "0xffff"
+   },
+   {
+    "io_addend": 131072,
+    "elements": 65536,
+    "w5_dup": "0xffffffff",
+    "rdma_w6": "0xffff"
+   },
+   {
+    "io_addend": 262144,
+    "elements": 65536,
+    "w5_dup": "0xffffffff",
+    "rdma_w6": "0xffff"
+   },
+   {
+    "io_addend": 393216,
+    "elements": 65536,
+    "w5_dup": "0xffffffff",
+    "rdma_w6": "0xffff"
+   },
+   {
+    "io_addend": 524288,
+    "elements": 41984,
+    "w5_dup": "0xa3ffa3ff",
+    "rdma_w6": "0xa3ff"
+   }
+  ]
+ },
+ "derived_words": {
+  "S0": {
+   "load": {
+    "dma2d_w4": "0x00bf0000",
+    "dma2d_w5": "0x003f003f",
+    "dma2d_w6": "0x000000bf",
+    "dma2d_w10": "0x000000c0",
+    "rdma_w4": "0x00bf0000",
+    "rdma_w6": "0x0000003f",
+    "rdma_w7": "0x00000007",
+    "rdma_w8": "0xfffffa08"
+   },
+   "cna_core": {
+    "CNA_w3": "0x0000005f",
+    "CNA_w4": "0x00bf0000",
+    "CNA_w5": "0x00bf007f",
+    "CNA_w6": "0x000000bf",
+    "CNA_w8": "0x18000400",
+    "CNA_w9": "0x02020000",
+    "CNA_w15": "0x00000c00",
+    "CNA_w16": "0x00000300",
+    "CORE_w1": "0x000000bf",
+    "CORE_w2": "0x0000007f",
+    "n": "0x00000002"
+   },
+   "gemm": {
+    "gemm_w4": "0x000000bf",
+    "gemm_w5": "0x005f005f",
+    "gemm_w6": "0x000000bf",
+    "gemm_w10": "0x000000c0",
+    "gemm_w11": "0x00000000"
+   },
+   "reorder": {
+    "reorder_w4": "0x00050007",
+    "reorder_w5": "0x000700bf",
+    "reorder_w6": "0x00170005",
+    "reorder_w9": "0x0000002a",
+    "reorder_w10": "0x00000006",
+    "reorder_w11": "0x00000000",
+    "R_panels": "0x00000006"
+   },
+   "copyout": [
+    {
+     "io_addend": 0,
+     "elements": 18432,
+     "w5_dup": "0x47ff47ff",
+     "rdma_w6": "0x47ff"
+    }
+   ]
+  },
+  "S1": {
+   "load": {
+    "dma2d_w4": "0x005b0000",
+    "dma2d_w5": "0x001f001f",
+    "dma2d_w6": "0x0000005b",
+    "dma2d_w10": "0x0000005c",
+    "rdma_w4": "0x005b0000",
+    "rdma_w6": "0x0000001f",
+    "rdma_w7": "0x00000003",
+    "rdma_w8": "0xfffffe94"
+   },
+   "cna_core": {
+    "CNA_w3": "0x0000003f",
+    "CNA_w4": "0x005b0000",
+    "CNA_w5": "0x005b003f",
+    "CNA_w6": "0x0000005b",
+    "CNA_w8": "0x18000200",
+    "CNA_w9": "0x01010000",
+    "CNA_w15": "0x000005c0",
+    "CNA_w16": "0x00000170",
+    "CORE_w1": "0x0000005b",
+    "CORE_w2": "0x0000003f",
+    "n": "0x00000001"
+   },
+   "gemm": {
+    "gemm_w4": "0x0000005b",
+    "gemm_w5": "0x003f003f",
+    "gemm_w6": "0x0000005b",
+    "gemm_w10": "0x0000005c",
+    "gemm_w11": "0x00000000"
+   },
+   "reorder": {
+    "reorder_w4": "0x00030007",
+    "reorder_w5": "0x0007005b",
+    "reorder_w6": "0x000b0003",
+    "reorder_w9": "0x0000001c",
+    "reorder_w10": "0x00000004",
+    "reorder_w11": "0x00000000",
+    "R_panels": "0x00000004"
+   },
+   "copyout": [
+    {
+     "io_addend": 0,
+     "elements": 5888,
+     "w5_dup": "0x16ff16ff",
+     "rdma_w6": "0x16ff"
+    }
+   ],
+   "tail_descriptor_constants": {
+    "class": "0x40804411",
+    "mode": "0x38318c63",
+    "w4": "0x00030003",
+    "w5": "0x00070007",
+    "w6": "0x00000003",
+    "w9": "0x0000000c",
+    "w10": "0x00000004"
+   }
+  },
+  "S2": {
+   "load": {
+    "dma2d_w4": "0x020f0000",
+    "dma2d_w5": "0x01af01af",
+    "dma2d_w6": "0x0000020f",
+    "dma2d_w10": "0x00000210",
+    "rdma_w4": "0x020f0000",
+    "rdma_w6": "0x000001af",
+    "rdma_w7": "0x00000035",
+    "rdma_w8": "0xffff90d6"
+   },
+   "passes": [
+    {
+     "pass": 0,
+     "M_pass": 189,
+     "cum_rows": 0,
+     "x_base_add": 912384,
+     "out_base_add": 0,
+     "cna_core": {
+      "CNA_w3": "0x0000023f",
+      "CNA_w4": "0x00bc0000",
+      "CNA_w5": "0x00bc035f",
+      "CNA_w6": "0x000000bc",
+      "CNA_w8": "0x18001400",
+      "CNA_w9": "0x0a0a0000",
+      "CNA_w15": "0x00002100",
+      "CNA_w16": "0x00000840",
+      "CORE_w1": "0x000000bc",
+      "CORE_w2": "0x0000035f",
+      "n": "0x0000000a"
+     },
+     "gemm": {
+      "gemm_w4": "0x000000bc",
+      "gemm_w5": "0x023f023f",
+      "gemm_w6": "0x000000bc",
+      "gemm_w10": "0x00000210",
+      "gemm_w11": "0x00000153"
+     }
+    },
+    {
+     "pass": 1,
+     "M_pass": 189,
+     "cum_rows": 189,
+     "x_base_add": 918432,
+     "out_base_add": 6048,
+     "cna_core": {
+      "CNA_w3": "0x0000023f",
+      "CNA_w4": "0x00bc0000",
+      "CNA_w5": "0x00bc035f",
+      "CNA_w6": "0x000000bc",
+      "CNA_w8": "0x18001400",
+      "CNA_w9": "0x0a0a0000",
+      "CNA_w15": "0x00002100",
+      "CNA_w16": "0x00000840",
+      "CORE_w1": "0x000000bc",
+      "CORE_w2": "0x0000035f",
+      "n": "0x0000000a"
+     },
+     "gemm": {
+      "gemm_w4": "0x000000bc",
+      "gemm_w5": "0x023f023f",
+      "gemm_w6": "0x000000bc",
+      "gemm_w10": "0x00000210",
+      "gemm_w11": "0x00000153"
+     }
+    },
+    {
+     "pass": 2,
+     "M_pass": 150,
+     "cum_rows": 378,
+     "x_base_add": 924480,
+     "out_base_add": 12096,
+     "cna_core": {
+      "CNA_w3": "0x0000023f",
+      "CNA_w4": "0x00950000",
+      "CNA_w5": "0x0095035f",
+      "CNA_w6": "0x00000095",
+      "CNA_w8": "0x18001000",
+      "CNA_w9": "0x08080000",
+      "CNA_w15": "0x00002100",
+      "CNA_w16": "0x00000840",
+      "CORE_w1": "0x00000095",
+      "CORE_w2": "0x0000035f",
+      "n": "0x00000008"
+     },
+     "gemm": {
+      "gemm_w4": "0x00000095",
+      "gemm_w5": "0x023f023f",
+      "gemm_w6": "0x00000095",
+      "gemm_w10": "0x00000210",
+      "gemm_w11": "0x0000017a"
+     }
+    }
+   ],
+   "reorder": {
+    "reorder_w4": "0x00230007",
+    "reorder_w5": "0x0007020f",
+    "reorder_w6": "0x00410023",
+    "reorder_w9": "0x000000fc",
+    "reorder_w10": "0x00000024",
+    "reorder_w11": "0x00000000",
+    "R_panels": "0x00000024"
+   },
+   "copyout": [
+    {
+     "io_addend": 0,
+     "elements": 65536,
+     "w5_dup": "0xffffffff",
+     "rdma_w6": "0xffff"
+    },
+    {
+     "io_addend": 131072,
+     "elements": 65536,
+     "w5_dup": "0xffffffff",
+     "rdma_w6": "0xffff"
+    },
+    {
+     "io_addend": 262144,
+     "elements": 65536,
+     "w5_dup": "0xffffffff",
+     "rdma_w6": "0xffff"
+    },
+    {
+     "io_addend": 393216,
+     "elements": 65536,
+     "w5_dup": "0xffffffff",
+     "rdma_w6": "0xffff"
+    },
+    {
+     "io_addend": 524288,
+     "elements": 41984,
+     "w5_dup": "0xa3ffa3ff",
+     "rdma_w6": "0xa3ff"
+    }
+   ],
+   "fallback_passes": [
+    176,
+    176,
+    176
+   ]
+  }
+ },
+ "reorder_formula_check": [
+  {
+   "container": "MatMul-128x64",
+   "w4": "0x30007",
+   "w5": "0x7007f",
+   "w6": "0xf0003",
+   "w9": "0x1c",
+   "w10": "0x4",
+   "w11": "0x0",
+   "formula_ok": true
+  },
+  {
+   "container": "MatMul-280x576",
+   "w4": "0x230007",
+   "w5": "0x70117",
+   "w6": "0x220023",
+   "w9": "0xfc",
+   "w10": "0x24",
+   "w11": "0x0",
+   "formula_ok": true
+  },
+  {
+   "container": "MatMul-280x1536",
+   "w4": "0x5f0007",
+   "w5": "0x70117",
+   "w6": "0x22005f",
+   "w9": "0x2a0",
+   "w10": "0x60",
+   "w11": "0x0",
+   "formula_ok": true
+  }
+ ],
+ "gemm_w11_check": [
+  {
+   "M_pass": 85,
+   "w11": "0xc3",
+   "Mfull-Mpass": "0xc3",
+   "ok": true
+  },
+  {
+   "M_pass": 85,
+   "w11": "0xc3",
+   "Mfull-Mpass": "0xc3",
+   "ok": true
+  },
+  {
+   "M_pass": 25,
+   "w11": "0xff",
+   "Mfull-Mpass": "0xff",
+   "ok": true
+  }
+ ],
+ "constants": {
+  "0x00002222/0x01010201": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x00002222",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "engine class word",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     1
+    ],
+    "value": "0x01010201",
+    "c_ids": [
+     "G1",
+     "C-1780",
+     "C-1781",
+     "C-1789 J2"
+    ],
+    "level": "(A) value/(C) bits",
+    "note": "CNA gemm mode; bit meaning (C)",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     2
+    ],
+    "value": "0x0000ffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "MatMul family; ReduceMean uses 0x8 -> fail-closed outside MatMul",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     7,
+     10,
+     11,
+     13,
+     14,
+     28,
+     29,
+     30,
+     31
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16/G9",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "template; w10 gemm-family 0 (G9)",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     12
+    ],
+    "value": "0x10000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constants",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     27
+    ],
+    "value": "0x00070000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   }
+  ],
+  "0x10200200/0x00000000": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x10200200",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "CORE class word",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     3
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   }
+  ],
+  "0x40802290/0xf8000000": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x40802290",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "engine class word",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     1
+    ],
+    "value": "0xf8000000",
+    "c_ids": [
+     "G1a",
+     "C-1782 E8",
+     "C-1783 S1",
+     "C-1787 G3",
+     "C-1789 J2"
+    ],
+    "level": "(A) value/(C) bits",
+    "note": "mode word",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     12
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     16
+    ],
+    "value": "0x0090001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough hi",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     17
+    ],
+    "value": "0x0000001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     20
+    ],
+    "value": "0x0000301f",
+    "c_ids": [
+     "G16",
+     "C-1780",
+     "G12"
+    ],
+    "level": "(B)",
+    "note": "plain MatMul/default ALU operand",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     21,
+     22
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constants",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     24
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     25
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     26
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     27
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     28
+    ],
+    "value": "0x000f0500",
+    "c_ids": [
+     "G16",
+     "C-1780",
+     "C-1788 H3"
+    ],
+    "level": "(B); w28 (A-惰性)",
+    "note": "template constant; w28 exception inactive",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     2
+    ],
+    "value": "0xfbfffbff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     3,
+     7,
+     8,
+     9,
+     13,
+     14,
+     15,
+     18,
+     19,
+     23,
+     30,
+     31
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template zeros",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   },
+   {
+    "lanes": [
+     29
+    ],
+    "value": "0xffffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant (gemm class)",
+    "scope": "plain MatMul (no additive/const operand); MatMul CNA family"
+   }
+  ],
+  "0x40802211/0xf8000000": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x40802211",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "engine class word",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     1
+    ],
+    "value": "0xf8000000",
+    "c_ids": [
+     "G1a",
+     "C-1782 E8",
+     "C-1783 S1",
+     "C-1787 G3",
+     "C-1789 J2"
+    ],
+    "level": "(A) value/(C) bits",
+    "note": "mode word",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     12
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     16
+    ],
+    "value": "0x0090001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough hi",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     17
+    ],
+    "value": "0x0000001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     20
+    ],
+    "value": "0x0000301f",
+    "c_ids": [
+     "G16",
+     "C-1780",
+     "G12"
+    ],
+    "level": "(B)",
+    "note": "plain MatMul/default ALU operand",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     21,
+     22
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constants",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     24
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     25
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     26
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     27
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     28
+    ],
+    "value": "0x000f0500",
+    "c_ids": [
+     "G16",
+     "C-1780",
+     "C-1788 H3"
+    ],
+    "level": "(B); w28 (A-惰性)",
+    "note": "template constant; w28 exception inactive",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     2,
+     3,
+     4,
+     6,
+     7,
+     8,
+     9,
+     11,
+     13,
+     14,
+     15,
+     18,
+     19,
+     23,
+     29,
+     30,
+     31
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template zeros",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     10
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "simple 1-D copy; internal/ALU copies use M",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   }
+  ],
+  "0x40804411/0xf8000000": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x40804411",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "engine class word",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     1
+    ],
+    "value": "0xf8000000",
+    "c_ids": [
+     "G1a",
+     "C-1782 E8",
+     "C-1783 S1",
+     "C-1787 G3",
+     "C-1789 J2"
+    ],
+    "level": "(A) value/(C) bits",
+    "note": "mode word",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     12
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     16
+    ],
+    "value": "0x0090001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough hi",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     17
+    ],
+    "value": "0x0000001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     20
+    ],
+    "value": "0x0000301f",
+    "c_ids": [
+     "G16",
+     "C-1780",
+     "G12"
+    ],
+    "level": "(B)",
+    "note": "plain MatMul/default ALU operand",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     21,
+     22
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constants",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     24
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     25
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     26
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     27
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template constant",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     28
+    ],
+    "value": "0x000f0500",
+    "c_ids": [
+     "G16",
+     "C-1780",
+     "C-1788 H3"
+    ],
+    "level": "(B); w28 (A-惰性)",
+    "note": "template constant; w28 exception inactive",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     2,
+     3,
+     7,
+     8,
+     9,
+     11,
+     13,
+     14,
+     15,
+     18,
+     19,
+     23,
+     29,
+     30,
+     31
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template zeros",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   }
+  ],
+  "0x40804411/0x18339ce7": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x40804411",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "engine class word",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     1
+    ],
+    "value": "0x18339ce7",
+    "c_ids": [
+     "G1d",
+     "C-1789 J1-C",
+     "C-1790 K2",
+     "C-1791 L1/L2/L3"
+    ],
+    "level": "(A)",
+    "note": "internal block reorder mode",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     2,
+     3,
+     7,
+     8,
+     11,
+     13,
+     14,
+     15,
+     18,
+     19,
+     23,
+     29,
+     30,
+     31
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template zeros",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     12
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     16
+    ],
+    "value": "0x0090001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough hi",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     17
+    ],
+    "value": "0x0000001f",
+    "c_ids": [
+     "G11",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "ALU passthrough",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     20
+    ],
+    "value": "0x0000301f",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     21,
+     22
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     24
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     25
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     26
+    ],
+    "value": "0x80000000",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     27
+    ],
+    "value": "0x7fffffff",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   },
+   {
+    "lanes": [
+     28
+    ],
+    "value": "0x000f0500",
+    "c_ids": [
+     "G16",
+     "C-1780",
+     "C-1788 H3"
+    ],
+    "level": "(B); w28 (A-惰性)",
+    "note": "template",
+    "scope": "internal block reorder 18339ce7 of plain MatMul"
+   }
+  ],
+  "0x00440005/0x00000800": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x00440005",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "RDMA class",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     1
+    ],
+    "value": "0x00000800",
+    "c_ids": [
+     "G1c/G1g",
+     "C-1781 §3.3"
+    ],
+    "level": "(B)",
+    "note": "default 2-D/1-D move selector",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     2
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     3
+    ],
+    "value": "0x00000800",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   },
+   {
+    "lanes": [
+     5,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template zeros",
+    "scope": "linear load f8000000 (io -> internal) of plain MatMul"
+   }
+  ],
+  "0x00220005/0x00000800": [
+   {
+    "lanes": [
+     0
+    ],
+    "value": "0x00220005",
+    "c_ids": [
+     "G0",
+     "C-1780",
+     "C-1781"
+    ],
+    "level": "(B)",
+    "note": "RDMA copy class",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     1
+    ],
+    "value": "0x00000800",
+    "c_ids": [
+     "G1c/G1g",
+     "C-1781 §3.3"
+    ],
+    "level": "(B)",
+    "note": "default 1-D copy selector",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     2
+    ],
+    "value": "0x00000001",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "simple 1-D copy; chained copies differ -> fail-closed",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     3
+    ],
+    "value": "0x00000800",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   },
+   {
+    "lanes": [
+     4,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "template zeros",
+    "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1"
+   }
+  ],
+  "0x00000000/0x00000000": [
+   {
+    "lanes": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "value": "0",
+    "c_ids": [
+     "G16",
+     "C-1780"
+    ],
+    "level": "(B)",
+    "note": "FLAG all-zero",
+    "scope": "FLAG of the same submissions"
+   }
+  ]
+ },
+ "constants_observed_in": [
+  "MatMul-128x64",
+  "MatMul-280x576",
+  "MatMul-280x1536",
+  "K128-96x128x96",
+  "N192-96x64x192",
+  "cont-96x64x96-n96",
+  "512x576x128",
+  "280x1536x576",
+  "85x576x1536"
+ ],
+ "constant_evidence": {
+  "0x40804411/0xf8000000": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  },
+  "0x00000000/0x00000000": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  },
+  "0x00440005/0x00000800": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  },
+  "0x00002222/0x01010201": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  },
+  "0x40802290/0xf8000000": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  },
+  "0x40804411/0x18339ce7": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  },
+  "0x40802211/0xf8000000": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  },
+  "0x00220005/0x00000800": {
+   "geometries": [
+    {
+     "M": 128,
+     "K": 64,
+     "N": 64,
+     "container": "MatMul-128x64"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 576,
+     "container": "MatMul-280x576"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 280,
+     "K": 1536,
+     "N": 1536,
+     "container": "MatMul-280x1536"
+    },
+    {
+     "M": 96,
+     "K": 128,
+     "N": 96,
+     "container": "K128-96x128x96"
+    },
+    {
+     "M": 96,
+     "K": 64,
+     "N": 192,
+     "container": "N192-96x64x192"
+    },
+    {
+     "M": 128,
+     "K": 64,
+     "N": 96,
+     "container": "cont-96x64x96-n96"
+    },
+    {
+     "M": 512,
+     "K": 128,
+     "N": 576,
+     "container": "512x576x128"
+    },
+    {
+     "M": 280,
+     "K": 576,
+     "N": 1536,
+     "container": "280x1536x576"
+    },
+    {
+     "M": 85,
+     "K": 1536,
+     "N": 576,
+     "container": "85x576x1536"
+    }
+   ],
+   "M_values": [
+    85,
+    96,
+    128,
+    280,
+    512
+   ],
+   "K_values": [
+    64,
+    128,
+    576,
+    1536
+   ],
+   "N_values": [
+    64,
+    96,
+    192,
+    576,
+    1536
+   ],
+   "M_varies": true,
+   "K_varies": true,
+   "N_varies": true,
+   "admitted": true
+  }
+ },
+ "role_exceptions": [
+  {
+   "cls": "0x220005",
+   "mode": "0x800",
+   "lane": 2,
+   "examples": [
+    {
+     "submission": 5,
+     "node": null,
+     "cls": "0x220005",
+     "mode": "0x800",
+     "lane": 2,
+     "got": "0x40000008",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 116,
+     "node": null,
+     "cls": "0x220005",
+     "mode": "0x800",
+     "lane": 2,
+     "got": "0x80000008",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 117,
+     "node": null,
+     "cls": "0x220005",
+     "mode": "0x800",
+     "lane": 2,
+     "got": "0x80000008",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 152,
+     "node": null,
+     "cls": "0x220005",
+     "mode": "0x800",
+     "lane": 2,
+     "got": "0x80000008",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 153,
+     "node": null,
+     "cls": "0x220005",
+     "mode": "0x800",
+     "lane": 2,
+     "got": "0x80000008",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 173,
+     "node": null,
+     "cls": "0x220005",
+     "mode": "0x800",
+     "lane": 2,
+     "got": "0x40000008",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    }
+   ],
+   "count": 6
+  },
+  {
+   "cls": "0x2222",
+   "mode": "0x1010201",
+   "lane": 2,
+   "examples": [
+    {
+     "submission": 134,
+     "node": "node 1/41 ReduceMean",
+     "cls": "0x2222",
+     "mode": "0x1010201",
+     "lane": 2,
+     "got": "0x8",
+     "expected": "0xffff",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 135,
+     "node": "node 1/41 ReduceMean",
+     "cls": "0x2222",
+     "mode": "0x1010201",
+     "lane": 2,
+     "got": "0x8",
+     "expected": "0xffff",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    }
+   ],
+   "count": 2
+  },
+  {
+   "cls": "0x40802211",
+   "mode": "0xf8000000",
+   "lane": 10,
+   "examples": [
+    {
+     "submission": 4,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x118",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 11,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x118",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 39,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x118",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 40,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x118",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 60,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x118",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 61,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x118",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 70,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x120",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 116,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 10,
+     "got": "0x118",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    }
+   ],
+   "count": 13
+  },
+  {
+   "cls": "0x40802211",
+   "mode": "0xf8000000",
+   "lane": 16,
+   "examples": [
+    {
+     "submission": 10,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 16,
+     "got": "0x90001a",
+     "expected": "0x90001f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G11",
+      "C-1781"
+     ]
+    },
+    {
+     "submission": 11,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 16,
+     "got": "0x90001a",
+     "expected": "0x90001f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G11",
+      "C-1781"
+     ]
+    },
+    {
+     "submission": 178,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 16,
+     "got": "0x90001a",
+     "expected": "0x90001f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G11",
+      "C-1781"
+     ]
+    },
+    {
+     "submission": 179,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 16,
+     "got": "0x90001a",
+     "expected": "0x90001f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G11",
+      "C-1781"
+     ]
+    }
+   ],
+   "count": 4
+  },
+  {
+   "cls": "0x40802211",
+   "mode": "0xf8000000",
+   "lane": 17,
+   "examples": [
+    {
+     "submission": 10,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 17,
+     "got": "0x218",
+     "expected": "0x1f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G11",
+      "C-1781"
+     ]
+    },
+    {
+     "submission": 178,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 17,
+     "got": "0x218",
+     "expected": "0x1f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G11",
+      "C-1781"
+     ]
+    }
+   ],
+   "count": 2
+  },
+  {
+   "cls": "0x40802211",
+   "mode": "0xf8000000",
+   "lane": 20,
+   "examples": [
+    {
+     "submission": 10,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x325a",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 11,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x325a",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 116,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x4303c",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 117,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x4303c",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 152,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x325a",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 153,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x325a",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 178,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x325a",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 179,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x325a",
+     "expected": "0x301f",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    }
+   ],
+   "count": 8
+  },
+  {
+   "cls": "0x40802211",
+   "mode": "0xf8000000",
+   "lane": 21,
+   "examples": [
+    {
+     "submission": 10,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x801",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 11,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x801",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 116,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x800",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 117,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x800",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 152,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x801",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 153,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x801",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 178,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x801",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 179,
+     "node": null,
+     "cls": "0x40802211",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x801",
+     "expected": "0x1",
+     "scope": "simple 1-D io copyout: source internal, dest io_addr1, RDMA 0x220005 w2=1",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    }
+   ],
+   "count": 8
+  },
+  {
+   "cls": "0x40802290",
+   "mode": "0xf8000000",
+   "lane": 20,
+   "examples": [
+    {
+     "submission": 172,
+     "node": "node 38 MatMul o",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x2303c",
+     "expected": "0x301f",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 181,
+     "node": "node 46/47 gate|up",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x325a",
+     "expected": "0x301f",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 182,
+     "node": "node 51 down pass 85",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x2303c",
+     "expected": "0x301f",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 183,
+     "node": "node 51 down pass 85",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x2303c",
+     "expected": "0x301f",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    },
+    {
+     "submission": 185,
+     "node": "node 51 down pass 25",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 20,
+     "got": "0x2303c",
+     "expected": "0x301f",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780",
+      "G12"
+     ]
+    }
+   ],
+   "count": 5
+  },
+  {
+   "cls": "0x40802290",
+   "mode": "0xf8000000",
+   "lane": 21,
+   "examples": [
+    {
+     "submission": 172,
+     "node": "node 38 MatMul o",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x800",
+     "expected": "0x1",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 181,
+     "node": "node 46/47 gate|up",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x801",
+     "expected": "0x1",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 182,
+     "node": "node 51 down pass 85",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x800",
+     "expected": "0x1",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 183,
+     "node": "node 51 down pass 85",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x800",
+     "expected": "0x1",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    },
+    {
+     "submission": 185,
+     "node": "node 51 down pass 25",
+     "cls": "0x40802290",
+     "mode": "0xf8000000",
+     "lane": 21,
+     "got": "0x800",
+     "expected": "0x1",
+     "scope": "plain MatMul (no additive/const operand); MatMul CNA family",
+     "c_ids": [
+      "G16",
+      "C-1780"
+     ]
+    }
+   ],
+   "count": 5
+  }
+ ],
+ "layer0_positive_non_square": [
+  {
+   "submission": 186,
+   "node": "down reorder/copy",
+   "cls": "0x40804411",
+   "mode": "0x18339ce7",
+   "ok": true
+  },
+  {
+   "submission": 186,
+   "node": "down reorder/copy",
+   "cls": "0x0",
+   "mode": "0x0",
+   "ok": true
+  },
+  {
+   "submission": 186,
+   "node": "down reorder/copy",
+   "cls": "0x440005",
+   "mode": "0x800",
+   "ok": true
+  },
+  {
+   "submission": 187,
+   "node": "down reorder/copy",
+   "cls": "0x40802211",
+   "mode": "0xf8000000",
+   "ok": true
+  },
+  {
+   "submission": 187,
+   "node": "down reorder/copy",
+   "cls": "0x0",
+   "mode": "0x0",
+   "ok": true
+  },
+  {
+   "submission": 187,
+   "node": "down reorder/copy",
+   "cls": "0x220005",
+   "mode": "0x800",
+   "ok": true
+  }
+ ],
+ "fail_closed_conditions": [
+  "CNA 0x2222/0x1010201 w2=0xffff only for the MatMul family; layer0 ReduceMean uses 0x8 -> fail-closed outside MatMul.",
+  "gemm 0x40802290/f8000000 w20/w21=0x301f/1 only for plain MatMul; layer0 o/gate/down (const/add operand) use 0x2303c/0x800 or 0x325a/0x801 -> fail-closed if a const operand is present.",
+  "copy 0x40802211/0x220005 w10=1, w16=0x90001f, w17=0x1f, w20=0x301f, w21=1, RDMA w2=1 only for simple io 1-D copyout; layer0 internal/ALU/chained copies differ -> fail-closed if the copy role is not io_addr1 + RDMA 0x220005 w2=1.",
+  "load f8000000 / reorder 18339ce7 descriptors are role-specific; other dma2d modes (0x927bdef, 0x38318c63) have different parameter words -> fail-closed.",
+  "tail 0x38318c63 constants are for the K=N=64 4-row load tail only (M=68/100/108); the 84x576x1536 copy-tail has different words -> do not reuse."
+ ],
+ "tail_constants": {
+  "class": "0x40804411",
+  "mode": "0x38318c63",
+  "w4": "0x00030003",
+  "w5": "0x00070007",
+  "w6": "0x00000003",
+  "w9": "0x0000000c",
+  "w10": "0x00000004",
+  "c_ids": [
+   "G1e",
+   "C-1789 J3"
+  ],
+  "level": "(B) field model/(C) function",
+  "evidence": "vendor tail containers M=68,100,108 (identical words); mode never on device",
+  "coverage": "M varies {68,100,108}; K=N=64 fixed, same as S1. S1 changes M only.",
+  "pointer_addends": "not constant; see tail_addend_candidates"
+ },
+ "tail_addend_candidates": {
+  "status": "PRELIMINARY; to be frozen in v2 before the S1 window",
+  "evidence": "M=68/100/108 tail submissions, extracted with tools/rk1828_compiler_probe.trace_container",
+  "src_formula": "(M-4)*32",
+  "dst_formula": "2*O - 512 = 4*N*(M-2), N=64",
+  "fit_3_of_3": true,
+  "S1": {
+   "M": 92,
+   "src": 2816,
+   "dst": 23040,
+   "O": 11776,
+   "internal": 24064
+  },
+  "note": "S1 dst=23040 < 2O=23552 <= internal=24064; fits both main and compact layouts. E4 not needed unless v2 recheck contradicts the 3-point fit."
+ },
+ "layout": {
+  "main": {
+   "rule": "out [0,O); x at A; reorder dst at O; copyout source O; internal = A + max(x,O)",
+   "S0": {
+    "out": [
+     0,
+     36864
+    ],
+    "x": [
+     49152,
+     98304
+    ],
+    "reorder_dst": [
+     36864,
+     73728
+    ],
+    "copyout_src": 36864,
+    "internal": 98304
+   },
+   "S1": {
+    "out": [
+     0,
+     11776
+    ],
+    "x": [
+     12288,
+     24064
+    ],
+    "reorder_dst": [
+     11776,
+     23552
+    ],
+    "copyout_src": 11776,
+    "internal": 24064
+   },
+   "S2": {
+    "out": [
+     0,
+     608256
+    ],
+    "x": [
+     912384,
+     1824768
+    ],
+    "reorder_dst": [
+     608256,
+     1216512
+    ],
+    "copyout_src_base": 608256,
+    "internal": 1824768,
+    "passes": [
+     {
+      "p": 0,
+      "x_base_add": 912384,
+      "out_base_add": 0
+     },
+     {
+      "p": 1,
+      "x_base_add": 918432,
+      "out_base_add": 6048
+     },
+     {
+      "p": 2,
+      "x_base_add": 924480,
+      "out_base_add": 12096
+     }
+    ]
+   },
+   "note": "matches the vendor square layout (x at A); for K>N this is why internal grows to A+x"
+  },
+  "compact_fallback": {
+   "rule": "out [0,O); x at O; scratch [O,O+A); reorder dst O; copyout source O; internal = O + max(A,O)",
+   "S0_internal": 86016,
+   "S1_internal": 24064,
+   "S2_internal": 1520640,
+   "note": "only if the main layout fails numerically; it keeps the smaller A+O total but deviates from the vendor x base"
+  }
+ },
+ "budget_and_failure_attribution": {
+  "metric": "C-1143 strict only: p99 <= 0.1% and #err>1% == 0; conditional 0.3%/tail 0.02% is informational, never used to pass",
+  "budget": "4 device windows; <=6 config variants per shape; negative control in the same window",
+  "S0_expected": "aligned single-pass; if fails, suspect (B) constants/formulas or layout, not tail/split",
+  "S2_expected": "main split 189/189/150 (C-1714); residual risks: 189-row pass acceptance and 32 B/row panel stride at M_pass=189; fallback 176/176/176 (C-1715 supports non-vendor splits) only if main fails and the cause is pass size",
+  "S1_expected": "tail descriptor known; 3-point addend fit pending v2 freeze; E4 only if the fit is insufficient",
+  "stop_rule": "same failure 3x with no narrowing => stop and re-audit"
+ },
+ "device_window_order": [
+  "Window 1: S0 only, positive 2x2 + negative control; hand an evidence package and wait for judgment.",
+  "Window 2: S2 after S0 passes and is judged; main 189/189/150; 176/176/176 only as the pre-registered fallback if the main fails and the cause is pass size.",
+  "Window 3: S1 after S2 is judged; tail addend fit must be frozen in v2 before this window."
+ ],
+ "offline_prerequisites": {
+  "v1.1": [
+   "constant re-check on non-square MatMul containers (done; 0 mismatches)",
+   "layout main/compact swapped to vendor-relative main (done)",
+   "strict-only acceptance (done)",
+   "tail addends extracted from M=68/100/108 (done; preliminary fit, not frozen)"
+  ],
+  "v2": [
+   "freeze the S2 189-pass panel-stride/fallback recheck before the S2 window",
+   "freeze the S1 tail addend fit before the S1 window",
+   "E4 (M=116/196) only if the v2 tail fit is insufficient; after S0 window and before S1 window; not now"
+  ]
+ }
+}

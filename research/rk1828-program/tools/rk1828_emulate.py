@@ -52,7 +52,9 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rk1828_command_scan as scan  # noqa: E402
+from rk1828_io_slots import io_counts, io_slot_values
 
+VLMAX_E32M8 = 32
 MMIO_LO, MMIO_HI = 0xFFF00000, 0xFFF20000
 CSR_DONE = 0x7D0
 BOOT_MAGIC = b"NNRV"
@@ -87,6 +89,49 @@ def sx32(v):
     return v - 0x100000000 if v & 0x80000000 else v
 
 
+class VectorRegisters:
+    def __init__(self, machine):
+        self.machine = machine
+        self.register_bytes = VLMAX_E32M8 * 4 // 8
+        self.data = bytearray(32 * self.register_bytes)
+
+    def region(self, name, count, element_bits):
+        index = int(name.removeprefix("v"))
+        start = index * self.register_bytes
+        end = start + count * (element_bits // 8)
+        if not 0 <= index < 32 or count < 0 or end > len(self.data):
+            raise ValueError("vector register group out of bounds")
+        return start, end
+
+    def read(self, name, count=None, element_bits=None):
+        count = self.machine.vl if count is None else count
+        bits = self.machine.element_bits if element_bits is None else element_bits
+        start, end = self.region(name, count, bits)
+        width = bits // 8
+        return [int.from_bytes(self.data[offset:offset + width], "little")
+                for offset in range(start, end, width)]
+
+    def write(self, name, values, element_bits=None):
+        bits = self.machine.element_bits if element_bits is None else element_bits
+        start, _ = self.region(name, len(values), bits)
+        width = bits // 8
+        mask = (1 << bits) - 1
+        for index, value in enumerate(values):
+            offset = start + index * width
+            self.data[offset:offset + width] = (value & mask).to_bytes(width, "little")
+
+    def get(self, name, default=None):
+        return self.read(name)
+
+    def __setitem__(self, name, values):
+        self.write(name, values)
+
+    def copy_register(self, destination, source):
+        start, end = self.region(source, self.register_bytes, 8)
+        target, target_end = self.region(destination, self.register_bytes, 8)
+        self.data[target:target_end] = self.data[start:end]
+
+
 class Emu:
     def __init__(self, image: bytes, entry: int, budget: int, decoded: dict):
         self.dec = decoded
@@ -95,12 +140,15 @@ class Emu:
         self.pc = entry
         self.budget = budget
         self.vl = 0
+        self.element_bits = 32
         self.mask = []
-        self.vregs = {}
+        self.vregs = VectorRegisters(self)
         # provenance: reg index -> (slot_addr, addend, mask_flag).  Set when a register
         # receives a value loaded from the runtime slot area, so a later store can be
         # replayed as "slot + addend" instead of guessing from the numeric value.
         self.taint = {}
+        self.runtime_slots = set()
+        self.memory_taint = {}
         # modelled device/RAM window values: exec_params fields are runtime-filled, so we
         # substitute distinguishable sentinels to recover slot provenance downstream
         # exec_params is runtime-filled; sentinels let us recover "slot + addend" provenance.
@@ -169,6 +217,10 @@ class Emu:
                 ev["src"] = {"slot": taint[0], "addend": taint[1], "mask": taint[2]}
             self.trace.append(ev)
             return
+        for slot in range(addr - 3, addr + size):
+            self.memory_taint.pop(slot, None)
+        if size == 4 and taint is not None:
+            self.memory_taint[addr] = taint
         for b, buf in self.mem_segments:
             if b <= addr and addr + size <= b + len(buf):
                 buf[addr - b:addr - b + size] = value.to_bytes(size, "little")
@@ -216,6 +268,26 @@ class Emu:
     def get(self, name):
         return self.x[self.reg(name)]
 
+    def set_vector_length(self, operands, immediate=False):
+        element_bits = int(operands[2].removeprefix("e"))
+        groups = {"mf8": (1, 8), "mf4": (1, 4), "mf2": (1, 2),
+                  "m1": (1, 1), "m2": (2, 1), "m4": (4, 1), "m8": (8, 1)}
+        numerator, denominator = groups[operands[3]]
+        if element_bits not in (8, 16, 32, 64):
+            raise ValueError("unsupported vector element width")
+        maximum = VLMAX_E32M8 * 32 * numerator // (8 * element_bits * denominator)
+        if maximum == 0:
+            raise ValueError("unsupported vector type")
+        if immediate:
+            requested = int(operands[1], 0)
+        elif operands[1] != "zero":
+            requested = self.get(operands[1])
+        else:
+            requested = maximum if operands[0] != "zero" else self.vl
+        self.vl = min(requested, maximum)
+        self.element_bits = element_bits
+        self.setreg(operands[0], self.vl)
+
     # --- execution ----------------------------------------------------------
     def step(self) -> bool:
         pc = self.pc
@@ -238,7 +310,7 @@ class Emu:
             elif mn == "li":
                 self.setreg(ops[0], int(ops[1], 0))
             elif mn == "mv":
-                self.setreg(ops[0], self.get(ops[1]))
+                self.setreg(ops[0], self.get(ops[1]), self.taint.get(self.reg(ops[1])))
             elif mn == "nop":
                 pass
             elif mn == "addi":
@@ -290,7 +362,7 @@ class Emu:
             elif mn == "and":
                 t = self.taint.get(self.reg(ops[1]))
                 mask = self.get(ops[2])
-                if t and mask == self.MASK28:
+                if t and mask in (self.MASK28, 0x3FFFFFFF):
                     tt = (t[0], t[1], True)          # address masking, provenance kept
                 else:
                     tt = None
@@ -333,7 +405,8 @@ class Emu:
                 rd = ops[0]
                 off, base = split_mem(ops[1])
                 addr = (self.get(base) + off) & 0xFFFFFFFF
-                taint = (addr, 0, False) if self.SLOT_LO <= addr <= self.SLOT_HI else None
+                taint = ((addr, 0, False) if addr in self.runtime_slots or
+                         self.SLOT_LO <= addr <= self.SLOT_HI else self.memory_taint.get(addr))
                 self.setreg(rd, self.load(addr), taint)
             elif mn in ("lh", "lhu"):
                 rd = ops[0]
@@ -426,15 +499,15 @@ class Emu:
                 self.status = "wfi"
                 return False
             elif mn == "vsetvli":
-                self.vl = self.get(ops[1])
+                self.set_vector_length(ops)
             elif mn == "vsetivli":
-                self.vl = int(ops[1], 0)
+                self.set_vector_length(ops, immediate=True)
             elif mn == "vle32.v":
                 addr = self.get(ops[1].strip("()"))
-                self.vregs[ops[0]] = [self.load(addr + 4 * i) for i in range(self.vl)]
+                self.vregs.write(ops[0], [self.load(addr + 4 * i) for i in range(self.vl)], 32)
             elif mn == "vse32.v":
                 addr = self.get(ops[1].strip("()"))
-                words = self.vregs.get(ops[0], [0] * self.vl)
+                words = self.vregs.read(ops[0], element_bits=32)
                 if MMIO_LO <= addr < MMIO_HI:
                     self.trace.append({"kind": "v", "addr": addr, "words": words})
                 else:
@@ -470,11 +543,14 @@ class Emu:
                 k = self.get(ops[2])
                 self.vregs[ops[0]] = ([k] + src)[:max(self.vl, 1)]
             elif mn == "vmv1r.v":
-                self.vregs[ops[0]] = list(self.vregs.get(ops[1], [0] * self.vl))
+                self.vregs.copy_register(ops[0], ops[1])
             elif mn == "vmv.x.s":
-                self.setreg(ops[0], (self.vregs.get(ops[1], [0]) or [0])[0])
+                value = self.vregs.read(ops[1], count=1)[0]
+                sign = 1 << (self.element_bits - 1)
+                self.setreg(ops[0], (value ^ sign) - sign)
             elif mn == "vmv.s.x":
-                self.vregs[ops[0]] = [self.get(ops[1])] + [0] * (max(self.vl, 1) - 1)
+                if self.vl:
+                    self.vregs.write(ops[0], [self.get(ops[1])])
             elif mn in ("vadd.vx", "vsub.vx", "vmul.vx", "vand.vx", "vor.vx", "vxor.vx",
                         "vsll.vx", "vsrl.vx", "vsra.vx", "vmin.vx", "vmax.vx"):
                 src = self.vregs.get(ops[1], [0] * self.vl)
@@ -496,10 +572,10 @@ class Emu:
                 words = []
                 for i in range(self.vl):
                     words.append(self.load(addr + i) & 0xFF)
-                self.vregs[ops[0]] = words
+                self.vregs.write(ops[0], words, 8)
             elif mn in ("vse8.v",):
                 addr = self.get(ops[1].strip("()"))
-                words = self.vregs.get(ops[0], [0] * self.vl)
+                words = self.vregs.read(ops[0], element_bits=8)
                 if MMIO_LO <= addr < MMIO_HI:
                     self.trace.append({"kind": "v8", "addr": addr, "words": words})
                 else:
@@ -511,10 +587,10 @@ class Emu:
             elif mn == "vle16.v":
                 # 16-bit element load: the SiLU/LUT path uses it to read a 256-entry table.
                 addr = self.get(ops[1].strip("()"))
-                self.vregs[ops[0]] = [self.load16(addr + 2 * i) for i in range(self.vl)]
+                self.vregs.write(ops[0], [self.load16(addr + 2 * i) for i in range(self.vl)], 16)
             elif mn == "vse16.v":
                 addr = self.get(ops[1].strip("()"))
-                words = self.vregs.get(ops[0], [0] * self.vl)
+                words = self.vregs.read(ops[0], element_bits=16)
                 if MMIO_LO <= addr < MMIO_HI:
                     self.trace.append({"kind": "v16", "addr": addr, "words": words})
                 else:
@@ -559,9 +635,13 @@ def boot_params(blob: bytes):
             "entry_file": pos + w[2], "exec_params_file": pos + w[6]}
 
 
-def exec_params_slots(exec_params: int) -> dict:
+def exec_params_slots(exec_params: int, io_count=2) -> dict:
     """The runtime-prefilled slots as file offsets -> sentinel value."""
-    return {exec_params + off: val for off, val in EXEC_PARAMS_SENTINELS}
+    slots = {exec_params + off: val for off, val in EXEC_PARAMS_SENTINELS}
+    for index, value in io_slot_values(io_count).items():
+        if index >= 2:
+            slots[exec_params + 0x88 + index * 8] = value
+    return slots
 
 
 def container_geometry(blob: bytes) -> dict:
@@ -587,15 +667,16 @@ def container_geometry(blob: bytes) -> dict:
     if entry < net or entry >= end or entry % 4:
         raise ValueError("boot entry 0x%x outside the command image [0x%x,0x%x)"
                          % (entry, net, end))
-    last = max(off for off, _ in EXEC_PARAMS_SENTINELS) + 4
-    if ep + last > len(blob):
+    input_count, output_count = io_counts(blob)
+    slots = exec_params_slots(ep, input_count + output_count)
+    if max(slots) + 4 > len(blob):
         raise ValueError("exec_params 0x%x runs past the file" % ep)
     return {"source": "container", "reason": None,
             "network_offset": net, "command_size": cmd,
             "header_offset": hdr["offset"], "version": hdr["version"],
             "exec_type": hdr["exec_type"], "entry": entry,
             "code": [entry, end], "exec_params": ep,
-            "slots": exec_params_slots(ep)}
+            "slots": slots, "io_count": input_count + output_count}
 
 
 FROZEN_SLOTS = exec_params_slots(LEGACY_EXEC_PARAMS)
@@ -691,7 +772,9 @@ def assumptions(slots: dict, csr_seq, undecodable: int, image_pad: int) -> dict:
             "identical to the exec_params sentinels above"
             if set(slots) == set(FROZEN_SLOTS) else
             {hex(a): hex(v) for a, v in sorted(FROZEN_SLOTS.items())}),
-        "vectors": "vle32.v / vse32.v use the length of the last vset(v)li",
+        "vectors": "vset(v)li uses measured e32/m8 VLMAX=32, scaled by SEW/LMUL; "
+                   "groups alias a shared 32-register byte array; loads/stores use the selected "
+                   "length; timing and alignment faults unmodelled",
         "mmio": "writes in 0xFFF00000..0xFFF20000 are recorded then dropped; MMIO reads "
                 "return 0",
         "past_image_end": ("stores dropped, loads return 0 (no runtime arena modelled)"

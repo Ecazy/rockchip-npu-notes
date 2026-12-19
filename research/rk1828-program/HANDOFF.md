@@ -1,5 +1,66 @@
 # HANDOFF
 
+> **2026-12-11 最新：Attention捕获失败已停止；位级exp归属与三提供者仅离线（C-1756–C-1759）**。本轮只2次调用、4份前后健康正常、全双锁；grown控制完整通过，八捕获/42复制变体在poll202（owner新kick200=原PV第三头kick161）busy超预算，47.076ms返回diagnostic，reason2/raw_last0x80000005/200000次。不是旧闲置poll误分类；context捕获未执行，最终Y失败，原`ok=false`不改。**没有再跑设备变体，无已知健康丢失或掉电，无需复位。** 原队列已关闭，不续跑旧capture模型。
+>
+> **关键新证据：原Softmax是位级近似exp，不是严格数学exp**。RDMA原字直接解出bias FP32 0x466f127f=15300.6240234375、slope FP16 0x65c5=1477，`RNE(FP32(x*slope+bias))`截至uint16并将位模式视作FP16；725760个物理exp半字全匹配，shift也逐字匹配FP16减max。数学Softmax原max_abs0.0120912284>0.00390625明确失败；描述符目标模式的新独立CPU归一化max_abs0.00048828125仅作信息性分析，不改旧判据/完整层严格门。单中断样本的QK未mask门、K转置权重打包及V288 padding为阳性信息，不能当完整attention五类双次准入。复算 `results/2026-12-11-attention-abi/audit.py`，L0冻结 `attention-interruption-and-affine-exp.json`。
+>
+> **当前代码绑定13/16，但硬件准入仍只有上一轮范围**。新 `rk1828_attention_providers.py`/`specs/layer0-attention-profiles.json`用12原语覆盖103次提交，显式QK双输入、query-major/key288物理score/P、K pad/pack和Softmax/V workspace；`--score-profiles`后可产生175提交的十三宏前缀，仅离线。`attention_numeric_contract`将数学Softmax严格门标false、PV/integrated attention标incomplete；`hardware_ready=false`/完整计划null。局部8315904B未上机，不称完整arena。三MLP提供者仍缺；不能把本轮说成13宏硬件验收完成。996项完整回归无失败（5 skipped，996个唯一测试ID），日志本轮`unittest.log`。
+>
+> **下一安全动作已有具体候选，未上机**：`results/2026-12-11-pv-rematerialize/prepare.py`生成`candidate.rknn`与`candidate-build.json`（self_check pass），仅让每个PV任务显式物化四个active组，228个kick的全部建模状态与失败计划相同。第一PV段本来包含观察完成后的RDMA恢复前缀，必须保留，不能整段替换丢掉它；该离线错误已修正。待新窗口写新driver/门，再先单调用验证：完整层/PV通过则只准入该变体；同poll再失败则拒绝继承状态假设，不盲试。目标模式参考必须从原字解码、数学误差分列，不放宽旧门。原失败原因尚未唯一确定，配置等价不是硬件内部状态等价。
+
+> **2026-12-11 最新：Native Rotary/GQA 与 IR 八宏前缀（C-1751–C-1755）**。`rk1828_rotary_providers.py`从三个固定单头原语展开Q/K Rotary（27/9提交）、K/V按组重复（各9提交），源24/12/18个实例逐项规范化相同，完整profile哈希固定。`rk1828_layer0_backend.py --attention-profiles specs/layer0-rotary-profiles.json`现绑定10/16宏；`bound_prefix`真正按语义IR只发射首个缺口前八宏/64提交，不越过QK去发射O/norm2。无扩展时默认六宏JSON与旧产物相同，旧backend源码仍在上一轮`sources/`匹配旧pin。969项完整回归无失败（5 skipped）；日志本轮`unittest-final.log`。
+>
+> **43调用/86健康全部正常、全部双锁覆盖**。先隔离诊断scratch sub0x20000（旧sub0x1d000会与新物化代码重叠，已在离线拒绝），再隔离扩容11665920B、七处阶段捕获、配置物化、3763200B disjoint前缀帧，最后仅改QKV语义宏顺序/VKQ投影顺序。capture/layout/qkv/vkq各五类输入×两个冷上下文，完整冻结FP16输出/原x独立CPU严格档、七个数组条件门及候选精确位模式均通过；Rotary Q/K max_abs最高0.004684448/0.003870487，沿用预存1/256预算，GQA重复uint16全等。三幅读回全保留，末两幅整arena一致，8份首读参考错误仍登记；后续臂精确参考覆盖2257920B，其余只认证稳定。无新性能结论。复算 `results/2026-12-11-rotary-prefix/audit.py`，L7冻结 `native-rotary-gqa-and-ir-prefix.json`。
+>
+> **下一主线只剩六个未绑定宏**：QK/scale/mask、Softmax、PV、gate+SiLU、up×gate、down+残差；先补其条件ABI、280→288 padding/转置布局，再完成IO边界、整层生命周期分配和全IR计划。八宏已上机的是disjoint帧`[6289920,10053120)`，**不是**局部reuse分配1827840B；后121提交仍冻结，不能称完整整层图编译。`hardware_ready=false`/`execution_plan=null`不变，完整编译拒绝，无全层回退。
+>
+> **可直接接续的物理位置**（原186提交直接装载计划，不是加捕获后的下标）：65–75为K pad/转置权重准备，76–84为九头QK/scale/mask；85–156为softmax，157–158为V pad，159–167为PV，168为已准入O+残差，169–175为norm2；176 gate+SiLU含LUT与额外闲置poll，177 up×gate，178–181 down为80/80/80/40。下一轮围绕这些语义边界取必要条件ABI并绑定，不再重复Native Rotary/GQA或泛同步采样。新库只有native原语，不能据此猜测K矩阵打包或score/padding的完整映射。
+>
+> **锁工具并发修改已发现并修复**：期间包装器被改成PermissionError无锁运行；本driver每次另核验父owner、双锁和继承的仓库锁fd，43次均未走旁路。已恢复PermissionError退出75，权限失败/锁忙不启动命令的三项离线回归通过。两种历史源码精确匹配旧spec，存本轮`sources/lock-wrapper-{original,permission-bypass}.py`，旧记录不改写。以后仍必须失败关闭，不采用任何权限错误旁路；已完成队列不重跑补记录。当前无设备任务，最后实测健康正常，无需复位。
+
+> **用户最新补充：需要设备时必须按lock要求使用。** 以后任何设备命令（包括健康检查、model init和实验runner）都先用 `tools/rk1828_device_lock.py --purpose "..." --wait 180 -- CMD` 包装，按 `specs/load-contract.md` §11取得 `/tmp/rk1828-device.lock`；拿不到锁不触达设备，不删锁/抢锁/绕过。持锁范围覆盖一次实验的跑前健康、调用和跑后健康。旧工具若使用仓库 `.rk1828-device.lock`，保留该互斥；调用本轮无内部锁的 `results/2026-12-11-ir-backend/run.py` 时，可在新包装器内再用 `flock -w 180 ../../.rk1828-device.lock` 兼容旧会话，不对已自行取同一锁的脚本重复加锁。本轮此前21次调用发生在这条补充前，没有经过该新包装器，原始记录不追补持锁声明。当前无设备任务在跑，最后实测健康正常。
+
+> **2026-12-11 最新：首批真正图后端与RMS工作区（C-1748–C-1750）**。`tools/rk1828_layer0_backend.py`消费ONNX+固定算子profile库，六宏（norm1/2、QKV、O+残差）接通物理端口、图角色权重、闭区间局部分配和隔离事件发射。两次RMSNorm共用同一七提交内核；配置库只含指定算子，符号地址均为端口+偏移，完整配置哈希固定，无全层trace回退。951项离线回归无失败（5 skipped）。接口 `specs/layer0-backend.md`。
+>
+> **硬件集成范围勿扩大**：冻结整层/三捕获载体先隔离扩容至7902720B，再替换六宏配置（195个kick建模状态相同），最后仅将共享645120B RMS工作区645632→7257600。两候选各五类输入、每类两个冷上下文，完整冻结位模式/原x独立CPU严格档/条件O+残差和norm2通过；共21调用/42份健康正常，无需复位。末两读整arena一致，Y及三捕获参考覆盖1612800B；三份首读有参考错误均保留，其余字节稳定不等于正确/无写。复算 `results/2026-12-11-ir-backend/audit.py`，L7冻结 `ir-provider-and-rms-workspace.json`。无新性能结论。
+>
+> **下一主线补余下十宏，不泛采样**：Rotary Q/K、GQA K/V、QK/scale/mask、Softmax、PV、gate+SiLU、up×gate、down+残差仍缺provider；先补条件算子ABI及native/padded布局（尤其280→288），再落实IO边界/全层分配，从IR生成完整计划并五类复跑。局部分配1290240B未用于整层上机，不能称最小arena；`hardware_ready=false`、`allocation_complete=false`、`execution_plan=null`，完整编译拒绝。设备测试适配器仍保留冻结其余宏，不可改名为整层图编译。以下旧交接“所有kernel均null”只描述独立前端，不覆盖新增局部后端。
+
+> **2026-12-11 最新：观测门与图前端（C-1740–C-1747）**。同上下文一次推理/三次回读已复现首读64B旧值在第二、三读修复；两种独立模式写满6828288B后全部字节与CPU匹配。真实层五输入各两个冷上下文的末两幅整arena一致、具明确覆盖量的Y/QKV参考通过；这不关闭物理cache根因、不认证未知区正确/无写。按该门又完成O+残差/RMSNorm2条件ABI的五输入独立复跑；context只作输入，没有独立PV算术准入。阶段捕获保留SiLU前额外闲置poll，195kick/197poll（无提交归属1/187），原186个kick配置状态不变。统一复算 `results/2026-12-11-observation-audit/audit.py`；本轮25调用/50健康正常，940项回归无失败（5 skipped），无性能结论。
+>
+> **下一主线直接推进真正IR后端**：新 `tools/rk1828_layer0_graph_ir.py` 从ONNX边/形状/属性识别16个语义宏、53节点各覆盖一次，产生QKV/VKQ拓扑顺序和闭区间逻辑生命周期，改名/改序测试通过。`tools/rk1828_graph_weight_build.py`按图角色生成完整权重并拒绝不支持的执行属性；旋转R前缀不再硬编码，canonical完整权重仍逐字节相同。**所有kernel/physical_layout/physical_bytes仍null，hardware_ready=false，未生成硬件计划**；旧selfbuild仍为rules驱动，不可改名为图编译。先把已准入RMSNorm、QKV MatMul、O+残差绑定为可重定位provider，落实padding/物理布局/workspace；再补Rotary/GQA/QK/Softmax/PV/SiLU/up/down，不准未绑定节点回退旧整层trace。不要在已有参考支持协议上继续泛采样而不做这些必要工作。
+>
+> 证据分布 `results/2026-12-11-{readback-repeat,memory-pattern,stable-observation,layer0-stage-abi,rotation-weight,semantic-ir}/`，各README及L0/L5/L6冻结分列。原始三幅读回保留，不抹去首读反例；旧runner/capture测试/weight builder演进前源码有精确快照，旧数据和冻结不改写。设备健康正常，无需用户复位。以下同日旧交接以本条及CLAIMS为先，不续跑已结束队列。
+
+> **2026-12-11 最新：QKV真实重排通过，但同步快照一致性有反例**。C-1735按实际kick归属的等待已先单轮再三轮通过。C-1736/C-1737先隔离扩容、五组配置重物化、三路输出非均匀布局，再实现Q/K/V前置及V/K/Q顺序；同序布局及两种重排各五类输入、每类两次独立调用（1/3轮），共34调用/66轮/68份健康，完整外部输出逐位相同、CPU严格档通过，QKV条件算子参考及该数据集的阶段位模式也通过。不是全图下降，也没有新性能结论。证据 `results/2026-12-11-qkv-owned/`，冻结L7。
+>
+> **重要反例C-1738/C-1739，勿绕过**：上述66份internal快照有4份最终native/row-major源区各32半字仍为初始0x3555，但已拷出IO的对应值正确；旧工作区整幅快照也不能逐位重复。新缓存标志对照未解决：`noncache-1`有row-major源64半字差异，`cached-6`的Q区域32半字非零（零输入），按预存判据停了该队列，原定16调用只执行13，26份健康均正常。全部外部输出仍正确，不把快照异常直接说成算术错误，也不把canary未变认证实际无写。C-1726/1727/1728/1730相关结论已收窄；已独立全量数值核对的数组保留。根因可能回读、晚写或可见性不同，尚未定位。
+>
+> **下一安全动作已离线准备，尚未上机**：`results/2026-12-11-snapshot-consistency/readback-runner`，SHA `d5e65c9bfc05c3997a553f844e8465da32a975aa3ab40594e125d49dfb44b7c2`，新增 `--internal-read-repeats 1..3`；`readback-command.json`/`readback-spec.json`为一次推理后同上下文三次FROM_DEVICE，期间不再推理。下轮先**单调用**并带前后健康，检查三幅数据是否后来修复/持续错误/未复现，勿直接续跑已停止缓存对照或性能测试。919项回归无失败（5 skipped），只有CLI/离线验证。旧runner二进制/数据未改写；旧C++源码保存在该目录`sources/*before-repeat.cpp`并匹配原memory-write-contract源码pin。当前源码路径因正常演进有这一个已登记旧工具pin漂移，不改旧冻结清单。设备健康始终正常，无需用户复位。
+
+> **本轮验证补充**：`results/2026-12-11-qkv-schedule/unittest-final.log`记录916项回归无失败（5 skipped）；修正等待候选及原默认程序均完成最终字节自检，默认复建容器与C-1724逐字节相同。不要把这些离线结果当作新等待/QKV硬件通过。L0冻结与三个既有L7冻结的全部绑定哈希已复核，无失配。
+
+> **2026-12-11 QKV候选与轮询归属（最新）**：C-1733已实现受限QKV生命周期/非均匀布局/三投影前置及V/K/Q排列的四个离线候选，744个原kick配置状态（除声明端口）一致，提交186/poll188。但尚未上机！C-1732先单独移动scratch到sub0x1d000，三轮完整数值通过；随后实验性`--require-post-submit-status`按poll序数强制非零，三轮在poll178达到200000预算、回诊断而非数值，约38.4ms，立即停了本设备队列；两次调用四份健康均正常，没有掉电/失去基线，不需要用户复位。定位：poll178与前一poll之间没有新kick，是原gate/SiLU段内部的第二次提交前检查，不能当作新任务完成。C-1734另实现`--require-submission-status`按实际未消费kick分类；第1/178次允许零，其余186次有归属，58560B修正候选只做了离线构建与测试。下轮新窗口先用该修正候选**单轮**+前后健康+完整CPU/冻结位模式验收，不重跑旧失败分类，也不直接续跑旧队列。证据及复算 `results/2026-12-11-qkv-schedule/audit.py`，失败和所有未执行候选均保留，冻结L0而非L7；全图下降及QKV硬件调度仍未完成。
+
+> **2026-12-11 阶段观测与首个语义边界**：C-1730的 `rk1828_plan_capture.py` 可在生产者完成后有界复制到独立扩展区，并恢复所有被覆盖组及符号标量状态；Q投影两次复制快照与原生输出全量相同、保护区保持哨兵。C-1731进一步在整层基线kick7/kick8保留norm1/Q，单独扩容对照后，五输入（原输入两次）完整层严格验收与两阶段独立CPU预算均通过。两个边界是紧凑16列面板，原输入两次完整arena逐字节相同；增加6次观察复制，不作性能结论。总10次调用/20份健康通过，904项离线回归无失败（5 skipped）；证据、复算 `results/2026-12-11-stage-capture/audit.py`，冻结 `results/2026-12-11-freeze-L7/stage-capture.json`。其余阶段映射和整层图到计划仍缺，不将两个边界外推为全图。
+
+> **2026-12-11 完成后重复等待**：C-1729新增 `rk1828_emit_minconv.py --completion-rechecks 0|1|2`：跳过提交前poll，额外有界CSR非busy检查，不增加ACK/kick。零次精确复建已有投影/整层模型；投影三臂×三轮，整层五输入×三臂×三轮，54轮全量FP16位模式及独立CPU预算通过，18次调用/36份健康通过。证据 `results/2026-12-11-sync-contract/`，复算 `audit.py`；冻结 `results/2026-12-11-freeze-L7/completion-rechecks.json`。900项离线回归无失败（5 skipped）。仅支持登记串行链，无通用RAW/并发屏障结论，无性能结论。后续主线应转向逻辑图/阶段布局与生命周期，不反复追加同类等待样本。
+
+> **2026-12-11 同步内存与写范围**：C-1726校准显式TO_DEVICE哨兵及同步回读，整层stock/user输出全量冻结位模式一致，并确认最终native/row-major区域。C-1727有界五提交Q投影使用一致DPU/RDMA短尾30208，两次user运行范围外2822400半字未改变；C-1728一致设M279后全部36面板末行保持哨兵，CPU预算及重复性通过。撤回C-1573满尾规则和C-1700“必须M280”解释，C-1710旧数值保留但满尾不认证安全；两个flow工具已修复。8次调用/16份健康通过，证据及复算 `results/2026-12-11-memory-contract/audit.py`，冻结 `results/2026-12-11-freeze-L7/memory-write-contract.json`。单哨兵只约束最终可见写足迹；整层图到计划、其余布局/字段与C1仍需继续，不标完成。
+
+> **2026-12-10 IO/布局下降与整层收益**：C-1720 找到两输入 Add 重放漏填 io2 的缺口，完整上下文下自写 Add 已通过，旧“单算子路线不成立”解释撤回。C-1721 有 22 组七算子配方表，C-1722 可从受限 Add/Mul DAG 生成原生中间链，局部图 13→10 次提交、C-1723 重复计时下降 16.99389%。更重要的是 C-1724 把整层第一 RMSNorm 的五次布局准备替换为一次直接装载、保留后续全部算术事件，190→186 次提交，五类输入各两次完整严格数值/FP16 位模式通过；C-1725 同条件交错计时 5.10840625→4.68084375 ms（8.36978%），p=0.00390625，全部健康通过。数据 `results/2026-12-10-operator-lowering/`，复算 `audit.py`；共 90 次调用/180 份健康，893 项离线回归通过（10 skipped）。图到整层计划、其余布局/同步/引擎语义仍未完成，不据该正例结束目标。
+
+> **2026-12-10 容器/地址控制**：C-1717 修正关键区段错误：真实 `RKNX_SUB` 在 0x340，SubModel 从 0x398 起；旧 D2 的 13 个非零字节和“13 描述符常量”均有 FlatBuffer 结构归属，不是 opaque 硬件数据。C-1718 已依次单独重建 SubModel/Header、整层五类输入验收；C-1719 先单独扩容、再统一平移 491 条内部符号指针 +65536B，整层五类输入验收通过。数据 `results/2026-12-10-container-layout/`，复算 `audit.py`；总计 24 次调用/48 份健康日志均通过，877 项离线测试通过（10 skipped）。最小 arena、非均匀别名与对齐极限仍未知。
+
+> **2026-12-10 行块控制**：C-1714 完成 33 个 GEMM 三轴编译对照，十组预存预测命中经验容量策略。C-1715 把整层 down 自主改为 `80/80/80/40`，五类输入各两次完整独立数值通过、三轮一致、健康通过；C-1716 的 32 次交错计时未证明加速。新入口 `tools/rk1828_gemm_tiling.py`、`rk1828_layer0_retile.py`；复算 `results/2026-12-10-gemm-envelope/audit.py`。物理容量、整层自主计划以及其它地址/同步与引擎契约仍未完成，不把编译器公式当作芯片物理 bank 规格。
+
+> **2026-12-10 持续推进**：C-1709/C-1710 补齐固定 Q 投影的紧凑布局转换；C-1712 将普通 pack-in/out 几何接入生成器，30 个编译对照、90 个完整描述符可复算；宽列分组及特殊变体仍有限制。C-1713 整层重建后三轮与冻结输出相同、健康通过。下步继续 A1 容量/切块判据；注意 C-1632 原统计漏了继承配置的 seg184，down 是 **85/85/85/25 四段**，旧“11 图节点与 11 提交一一对应”已撤回。数据在 `results/2026-12-10-pack-geometry/`，复算 `audit.py`；不要以文档旧摘要恢复三段假设。
+
+> **2026-12-10 交接新增**：自写执行流的**未知清单**见 specs/own-execution-unknowns.md。
+> 该文按“引擎能力边界 / pack 参数化 / 同步与地址契约 / 残余常量”四类列出未解问题，每条含现象、证据编号（CLAIMS C-xxxx）、已排除的假设与具体测法；
+> 另有“别重走”的九条弯路清单。已确证的布局与构建链见 specs/run-design-model.md 第 17–23 节。
+
+
 
 > **2026-12-02 状态（本次交接新增）**：主线 A（自写 RV32 + 自建载体）已取得
 > 两 Task/两 Core 各自数值验收（`C-246`）与设备侧跨 Core 依赖 Root→Peer→Root（`C-247`）两块证据，

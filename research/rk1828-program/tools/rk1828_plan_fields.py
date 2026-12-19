@@ -11,6 +11,7 @@ Plan format: JSON with a "trace" list of events.  kind "w" is one 32-bit write;
 kinds "v"/"v16"/"v8" are vector writes with element strides 4/2/1.
 """
 import argparse
+import copy
 import json
 import sys
 
@@ -36,16 +37,18 @@ def u32(v):
     return v & 0xFFFFFFFF
 
 
-def effective_at_kicks(trace, addresses, kick_addr=0xFFF00808):
+def effective_at_kicks(trace, addresses, kick_addr=0xFFF00808, provenance=False):
     """Selected 32-bit registers immediately before each kick, with writer indices.
 
     A raw sequence includes burst defaults subsequently overwritten by scalar writes.
     It is not a sequence of task configurations. Track bytes to respect v16/v8 writes;
     absent bytes remain unknown. Values are the trace literals, not resolved src slots.
     This describes software write order, not hardware latch or timing semantics.
+    With provenance=True, retain each byte's writer and only expose src when a
+    complete scalar runtime expression survives without partial overwrites.
     """
     addresses = sorted(set(addresses))
-    memory, writers, snapshots = {}, {}, []
+    memory, writers, origins, snapshots = {}, {}, {}, []
     for index, event in enumerate(trace):
         kind = event.get("kind")
         if kind not in STRIDE:
@@ -64,11 +67,31 @@ def effective_at_kicks(trace, addresses, kick_addr=0xFFF00808):
                         "writer_events": sorted({writers[target + b] for b in range(4)
                                                  if target + b in writers}),
                     }
+                    if provenance:
+                        byte_origins = [origins.get(target + byte) for byte in range(4)]
+                        dynamic = [origin for origin in byte_origins
+                                   if origin is not None and origin.get("src") is not None]
+                        source_kind, source = "unknown", None
+                        if complete:
+                            source_kind = "literal"
+                            if dynamic:
+                                source_kind = "mixed_runtime"
+                                first = byte_origins[0]
+                                if (all(origin == first for origin in byte_origins)
+                                        and first["address"] == target and first["width"] == 4):
+                                    source_kind, source = "runtime", copy.deepcopy(first["src"])
+                        fields[target].update({"source_kind": source_kind, "src": source,
+                                               "byte_origins": copy.deepcopy(byte_origins)})
                 snapshots.append({"event_index": index, "kick": u32(value),
                                   "fields": fields})
             for b in range(width):
                 memory[addr + b] = (value >> (8 * b)) & 0xFF
                 writers[addr + b] = index
+                if provenance:
+                    origins[addr + b] = {"event_index": index, "element_index": offset,
+                                        "address": addr, "width": width,
+                                        "src": copy.deepcopy(event.get("src"))
+                                               if kind == "w" else None}
     return snapshots
 
 

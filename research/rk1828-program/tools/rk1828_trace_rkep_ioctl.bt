@@ -1,0 +1,32 @@
+#!/usr/bin/env bpftrace
+/* RK1828 rkep control-plane inventory -- READ-ONLY (kprobes count, nothing is written).
+ *
+ * Round 2.  Round 1 (rk1828_trace_rkep_dma.bt, address-level) attached cleanly but
+ * recorded ZERO block-DMA calls while the same run hit the frozen oracle twice.
+ * So the vendor path does NOT go through PCIE_EP_DMA_XFER_BLOCK / pcie_dw_wired_dma_*.
+ *
+ * This probe answers the narrowest open question instead of guessing a third symbol:
+ *   - which rkep ioctls does the vendor proxy actually issue (counted by cmd)?
+ *   - does ANY of the four DMA entry points fire?
+ *
+ * All five symbols are present in /proc/kallsyms with CONFIG_KALLSYMS_ALL=y; a missing
+ * one would make bpftrace refuse to attach, so a clean "Attaching 7 probes" is itself
+ * evidence that every probe point exists.
+ */
+
+BEGIN { printf("TRACE_START\n"); }
+
+kprobe:pcie_rkep_ioctl { @ioctl[arg1] = count(); }
+
+kprobe:pcie_dw_wired_dma_tobus_block   { @dma["wired_to"]   = count(); }
+kprobe:pcie_dw_wired_dma_frombus_block { @dma["wired_from"] = count(); }
+kprobe:pcie_dw_local_dma_tobus_block   { @dma["local_to"]   = count(); }
+kprobe:pcie_dw_local_dma_frombus_block { @dma["local_from"] = count(); }
+
+END {
+  printf("== ioctl cmd => count\n");
+  print(@ioctl);
+  printf("== dma fn => count\n");
+  print(@dma);
+  printf("TRACE_END\n");
+}

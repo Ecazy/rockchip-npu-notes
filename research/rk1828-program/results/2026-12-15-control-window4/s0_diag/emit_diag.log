@@ -1,0 +1,3 @@
+$ /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/.venv/bin/python tools/rk1828_emit_minconv.py --trace results/2026-12-15-control-window4/s0_diag/plan.json --model results/2026-12-15-control-window4/s0_diag/shell.rknn --out results/2026-12-15-control-window4/s0_diag/s0_diag.rknn --code-sub 0xa7a8 --replace-code-region --vector --bounded-poll --runtime-branch --mailbox-sub 0x0 --sub-base 0x898 --diagnose --no-verify
+note: the plan's header.exec_params_sub is 0x90 but exec_params (DMXE) is at file 0x918, i.e. 0x80 relative to the origin 0x898: emitting the MEASURED value (every runtime slot would be 0x10 bytes off otherwise)
+code_sub=0xa7a8 file=0xb040 bytes=3048 device_writes=290 self_check=skipped (--no-verify)

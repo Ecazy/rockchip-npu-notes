@@ -1,0 +1,59 @@
+{
+ "plan_sha256": "5bead10b3be0f66e9502bec447735643a29670d3dce5899c33b75aabb6decc64",
+ "plan_events": 52,
+ "plan_kicks": [
+  24,
+  13,
+  24,
+  24
+ ],
+ "plan_kick_count": 4,
+ "plan_polls": 5,
+ "shell_sha256": "4730473032addcccf998d3266bfee8d8a9692d3687ac1bbea22abbe629b37f77",
+ "main_container_sha256": "85b8d81d31688cb2f0935ebc72c7c3096187936b485cded0beac7d3d9a2896fb",
+ "diag_container_sha256": "198ac0ff28711dcfa443784458b37a64904bf98b22588db5b7e2c94e870f7561",
+ "plancheck_container_sha256": "247aa9ac760fcd557723182c35457ba2ce4d31c1483d317988265fbc59ced2fe",
+ "emulator_main": {
+  "steps": 222,
+  "polls": 5,
+  "writes": 54,
+  "status": "ok"
+ },
+ "emulator_diag": {
+  "steps": 405,
+  "polls": 5,
+  "writes": 58,
+  "status": "ok"
+ },
+ "config_addresses": [
+  "0xfff00808",
+  "0xfff01020",
+  "0xfff0106c",
+  "0xfff01070",
+  "0xfff03020",
+  "0xfff04010",
+  "0xfff04030",
+  "0xfff04090",
+  "0xfff05020",
+  "0xfff05054"
+ ],
+ "config_filtered_main_len": 26,
+ "config_filtered_diag_len": 26,
+ "config_filtered_identical": true,
+ "kicks_main": [
+  24,
+  13,
+  24,
+  24
+ ],
+ "kicks_diag": [
+  24,
+  13,
+  24,
+  24
+ ],
+ "emitter_plancheck_self_check": "pass (byte-identical to frozen S0 main replay)",
+ "emitter_diag_self_check": "skipped (--no-verify; --gate-closed-record is refused with --diagnose)",
+ "footprint": "ACCEPT",
+ "note": "plan.json/shell.rknn are byte-identical to frozen S0 main; all config-filtered writes, pointer writes and 4 kicks are identical; differences are diagnostic/report code only"
+}

@@ -1,0 +1,5 @@
+$ /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/bin/rknn3_generic_runner --model /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/main_189/s2.rknn --weight /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/weights/W1.weight --inputs /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/data/X2.bin --out-dir /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/device/pos_X2_r1 --core-mask 0x1 --stages 1 --input-fill 0xA5
+MODEL_IO n_input=1 n_output=1 core_mask=0x1 stages=1 input_fill=0xa5
+native input[0]: dtype=1 layout=0 n_dims=3 shape=[1,528,864] aligned=912384 core=0 mem_size=912384
+native output[0]: dtype=1 layout=0 n_dims=3 shape=[1,528,576] aligned=608256 core=0 mem_size=608256
+API_RUN_RET=0 ELAPSED_US=9051

@@ -1,0 +1,50 @@
+{
+ "window": 1,
+ "shape": "S0",
+ "layout": "main (frozen; compact is fallback only)",
+ "preferred_container": "main/s0.rknn",
+ "fallback_container": "compact/s0.rknn",
+ "calls": [
+  {
+   "id": "pos_X1_r1",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X1.bin",
+   "reference": "refs/ref_W1_X1.npy"
+  },
+  {
+   "id": "pos_X1_r2",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X1.bin",
+   "reference": "refs/ref_W1_X1.npy"
+  },
+  {
+   "id": "pos_X2_r1",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X2.bin",
+   "reference": "refs/ref_W1_X2.npy"
+  },
+  {
+   "id": "pos_X2_r2",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X2.bin",
+   "reference": "refs/ref_W1_X2.npy"
+  },
+  {
+   "id": "neg_X3",
+   "kind": "negative",
+   "weight": "weights/W2.weight",
+   "input": "data/X3.bin",
+   "reference": "refs/ref_W2_X3.npy",
+   "deviate_from": "refs/ref_W1_X3.npy"
+  }
+ ],
+ "input_fill_hex": "0xA5",
+ "output_sentinel": "generic runner pre-fills every output byte with input_fill=0xA5",
+ "health": "one health_check pre and one post inside the same device lock",
+ "positive_rule": "each of 4 strict; same input two outputs bitwise identical",
+ "negative_rule": "strict vs W2*X3 and p99(|W2*X3-W1*X3|) > 0.10*max|W1*X3|"
+}

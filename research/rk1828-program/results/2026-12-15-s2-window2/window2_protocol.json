@@ -1,0 +1,72 @@
+{
+ "window": 2,
+ "shape": "S2",
+ "prereg": "v2 (this directory, frozen before device)",
+ "primary": "main_189",
+ "primary_container": "main_189/s2.rknn",
+ "fallbacks": [
+  "main_176 (pass-size fallback only)",
+  "compact_189 (layout fallback)",
+  "compact_176 (both fallbacks)"
+ ],
+ "calls": [
+  {
+   "id": "pos_X1_r1",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X1.bin",
+   "reference": "refs/ref_W1_X1.npy"
+  },
+  {
+   "id": "pos_X1_r2",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X1.bin",
+   "reference": "refs/ref_W1_X1.npy"
+  },
+  {
+   "id": "pos_X2_r1",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X2.bin",
+   "reference": "refs/ref_W1_X2.npy"
+  },
+  {
+   "id": "pos_X2_r2",
+   "kind": "positive",
+   "weight": "weights/W1.weight",
+   "input": "data/X2.bin",
+   "reference": "refs/ref_W1_X2.npy"
+  },
+  {
+   "id": "neg_X3",
+   "kind": "negative",
+   "weight": "weights/W2.weight",
+   "input": "data/X3.bin",
+   "reference": "refs/ref_W2_X3.npy",
+   "deviate_from": "refs/ref_W1_X3.npy"
+  }
+ ],
+ "input_fill_hex": "0xA5",
+ "health": "one health_check pre and one post inside the same device lock",
+ "positive_rule": "each of 4 strict; same input two outputs bitwise identical",
+ "negative_rule": "strict vs W2*X3 and p99(|W2*X3-W1*X3|) > 0.10*max|W1*X3|",
+ "failure_attribution": {
+  "whole_block_misalignment_or_missing_fixed_row_block": "blame the 32 B/row (16-col panel) per-pass stride; it was validated only on the 85-row pass, not on the 189-row pass",
+  "whole_pass_no_output": "blame whether the 189-row pass is accepted by the hardware"
+ },
+ "rdma_rule_fail_closed": {
+  "allowlist": [
+   "40802211:0:220005,800,1,800",
+   "40804411:0:440005,800,1,800",
+   "40804411:7:440005,800,1,800"
+  ],
+  "used_keys": [
+   "40802211:0:220005,800,1,800",
+   "40804411:0:440005,800,1,800",
+   "40804411:7:440005,800,1,800"
+  ],
+  "geometry_valued_keys_hit": [],
+  "note": "gemm DPU w4 low half = M_pass-1 would be geometry-valued; no RDMA is generated for gemm; any non-allowlisted key fails closed"
+ }
+}

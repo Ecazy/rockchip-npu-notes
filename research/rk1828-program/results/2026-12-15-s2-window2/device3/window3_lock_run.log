@@ -1,0 +1,203 @@
+{
+ "window": 3,
+ "purpose": "S2 window3 diag",
+ "lock_file": "/tmp/rk1828-device.lock",
+ "lock_text_while_held": "pid=25254 purpose=S2 window3 diag at=2026-12-15T09:51:21",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "device_node_exists": true,
+ "device_nodes": [
+  "/dev/pcie-rkep-0000:02:00.0"
+ ],
+ "protocol_sha256": "6663d81af14c2e22d1c077674486348b87c49390567b0747834bd2f5f1ae9c04",
+ "started_at": "2026-12-15T09:51:21",
+ "diag_ok": true,
+ "decision": "completed_all_polls",
+ "fallback_ran": false,
+ "fallback_window_pass": null,
+ "health_assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "model_sha256": "4b1170d3cadb82533f4e1b000ea065a754d5c0e97b5baec294c579ba8a9ffb09",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "weight_sha256": "4b4f4c5931862ca41d4e0c2e3a0a47c1800db5b8a4b860956ea9cfaa8fea007a",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy",
+  "input_sha256": "8d2c7f3c838ac7c4c4f6b02ba454eae38e5759c786a32a890b5cea7d9d4aa78a",
+  "oracle": "0x15ad8318e64ce586"
+ },
+ "health_pre": {
+  "tag": "pre",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/device3/health-pre.log",
+  "wall_s": 1.117,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "decision_rule": "reason=4: all polls returned idle; no hang; report and stop",
+ "diagnostic": {
+  "container": "diag_189/s2_diag.rknn",
+  "container_sha256": "0f2a045d3295fd4785c11fbd091956a05fb92eea1e38cea3fd5fa4b809e8b53c",
+  "weight_sha256": "a2dcd7ac472f17bb640dcb9c05932d501f776e6e9686530b826e4c62482dbc43",
+  "input_sha256": "4107992fb6ccb5e6337a3b697ca78cf407973363afb18ca9f7d6f4e4be64a90c",
+  "runner": {
+   "cmd": [
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/bin/rknn3_generic_runner",
+    "--model",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/diag_189/s2_diag.rknn",
+    "--weight",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/weights/W1.weight",
+    "--inputs",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/data/X1.bin",
+    "--out-dir",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/device3/diag_call",
+    "--core-mask",
+    "0x1",
+    "--stages",
+    "1",
+    "--input-fill",
+    "0xA5"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 0.86,
+   "stdout_tail": "MODEL_IO n_input=1 n_output=1 core_mask=0x1 stages=1 input_fill=0xa5\nnative input[0]: dtype=1 layout=0 n_dims=3 shape=[1,528,864] aligned=912384 core=0 mem_size=912384\nnative output[0]: dtype=1 layout=0 n_dims=3 shape=[1,528,576] aligned=608256 core=0 mem_size=608256\nAPI_RUN_RET=0 ELAPSED_US=683\n"
+  },
+  "native": {
+   "api_run_ret": 0,
+   "input_fill": 165,
+   "elapsed_us": 683,
+   "n_input": 1,
+   "n_output": 1
+  },
+  "meta_ok": true,
+  "output_sha256": "09a0db862286e8fec33f793f81d3cc76eb4a42c8a43e54a8a3bf3b028ba978c8",
+  "sentinel_byte_count": 524259,
+  "scratch": {
+   "words": {
+    "stage": 11,
+    "reason": 4,
+    "polls": 11,
+    "iters": 362,
+    "raw_first": 2147483648,
+    "raw_gate": 5,
+    "io0": 3633152,
+    "io1": 4550656,
+    "const": 806912,
+    "internal": 1806336,
+    "ep78": 0,
+    "ep80": 1,
+    "dev04": 196711,
+    "csr_last": 2148532481,
+    "mark": 2779096485,
+    "zero": 5,
+    "poll_raw0": 2148532481,
+    "poll_raw1": 2148532481,
+    "poll_raw2": 2148532481,
+    "poll_raw3": 2148532481,
+    "poll_raw4": 2148532481,
+    "poll_raw5": 2148532481,
+    "poll_it0": 1,
+    "poll_it1": 1,
+    "poll_it2": 1,
+    "poll_it3": 1,
+    "poll_it4": 1,
+    "poll_it5": 1
+   },
+   "words_hex": {
+    "stage": "0x0000000b",
+    "reason": "0x00000004",
+    "polls": "0x0000000b",
+    "iters": "0x0000016a",
+    "raw_first": "0x80000000",
+    "raw_gate": "0x00000005",
+    "io0": "0x00377000",
+    "io1": "0x00457000",
+    "const": "0x000c5000",
+    "internal": "0x001b9000",
+    "ep78": "0x00000000",
+    "ep80": "0x00000001",
+    "dev04": "0x00030067",
+    "csr_last": "0x80100101",
+    "mark": "0xa5a5a5a5",
+    "zero": "0x00000005",
+    "poll_raw0": "0x80100101",
+    "poll_raw1": "0x80100101",
+    "poll_raw2": "0x80100101",
+    "poll_raw3": "0x80100101",
+    "poll_raw4": "0x80100101",
+    "poll_raw5": "0x80100101",
+    "poll_it0": "0x00000001",
+    "poll_it1": "0x00000001",
+    "poll_it2": "0x00000001",
+    "poll_it3": "0x00000001",
+    "poll_it4": "0x00000001",
+    "poll_it5": "0x00000001"
+   },
+   "ring": [
+    {
+     "slot": 0,
+     "raw": 2148532481,
+     "iters": 1
+    },
+    {
+     "slot": 1,
+     "raw": 2148532481,
+     "iters": 1
+    },
+    {
+     "slot": 2,
+     "raw": 2148532481,
+     "iters": 1
+    },
+    {
+     "slot": 3,
+     "raw": 2148532481,
+     "iters": 1
+    },
+    {
+     "slot": 4,
+     "raw": 2148532481,
+     "iters": 1
+    },
+    {
+     "slot": 5,
+     "raw": 2148532481,
+     "iters": 1
+    }
+   ],
+   "failing_poll_ring_slot": 4,
+   "failing_poll_ring": {
+    "slot": 4,
+    "raw": 2148532481,
+    "iters": 1
+   }
+  },
+  "decision": "completed_all_polls"
+ },
+ "diag_output_contract": {
+  "shape": [
+   1,
+   528,
+   576
+  ],
+  "dtype": "float16",
+  "aligned_size": 608256,
+  "note": "diagnostic block overwrites the first 112 bytes of the output window; not a numeric test"
+ },
+ "fallback_skipped_reason": "completed_all_polls",
+ "health_post": {
+  "tag": "post",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s2-window2/device3/health-post.log",
+  "wall_s": 1.117,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "finished_at": "2026-12-15T09:51:25"
+}

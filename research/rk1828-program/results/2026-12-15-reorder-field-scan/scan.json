@@ -1,0 +1,182 @@
+{
+ "method": "static_table over all repository *.rknn (each parseable container, 13-slot table first table) + schema.json 22 operator containers; reorder = class 0x40804411 mode 0x18339ce7",
+ "rknn_total_files": 2421,
+ "rknn_parsed_ok": 173,
+ "rknn_parse_failed": 2248,
+ "reorder_groups_found": 170,
+ "unique_paths": 170,
+ "w6_hi_max": 95,
+ "w6_hi_values": [
+  1,
+  3,
+  5,
+  7,
+  9,
+  10,
+  11,
+  12,
+  15,
+  20,
+  23,
+  31,
+  34,
+  39,
+  47,
+  63,
+  95
+ ],
+ "values_gt_63": [
+  95
+ ],
+ "paths_with_multiple_reorder_groups": [],
+ "M512_entries": [
+  {
+   "path": "results/2026-12-10-gemm-envelope/512x576x128/model.rknn",
+   "M": 512,
+   "K": 128,
+   "N": 576,
+   "w6": "0x003f0023",
+   "w6_hi": 63,
+   "w9": 252,
+   "w10": 36,
+   "slot_span": 16,
+   "reorder_blocks": 1
+  },
+  {
+   "path": "results/2026-12-10-gemm-envelope/512x192x64/model.rknn",
+   "M": 512,
+   "K": 64,
+   "N": 192,
+   "w6": "0x003f000b",
+   "w6_hi": 63,
+   "w9": 84,
+   "w10": 12,
+   "slot_span": 16,
+   "reorder_blocks": 1
+  },
+  {
+   "path": "tmp/compiler-probe/containers/R512.rknn",
+   "M": 512,
+   "K": 64,
+   "N": 64,
+   "w6": "0x003f0003",
+   "w6_hi": 63,
+   "w9": 28,
+   "w10": 4,
+   "slot_span": 13,
+   "reorder_blocks": 1
+  }
+ ],
+ "M768_entries": [
+  {
+   "path": "tmp/compiler-probe/containers/R768.rknn",
+   "M": 768,
+   "K": 64,
+   "N": 64,
+   "w6": "0x005f0003",
+   "w6_hi": 95,
+   "w9": 28,
+   "w10": 4,
+   "slot_span": 13,
+   "reorder_blocks": 1
+  }
+ ],
+ "R768": [
+  {
+   "path": "tmp/compiler-probe/containers/R768.rknn",
+   "M": 768,
+   "K": 64,
+   "N": 64,
+   "w6": "0x005f0003",
+   "w6_hi": 95,
+   "w9": 28,
+   "w10": 4,
+   "slot_span": 13,
+   "reorder_blocks": 1
+  }
+ ],
+ "schema_reorder": [
+  {
+   "container": "MatMul-128x64",
+   "M": 128,
+   "cols": 64,
+   "w6": "0x000f0003",
+   "w6_hi": 15,
+   "submission": 2
+  },
+  {
+   "container": "MatMul-280x1536",
+   "M": 280,
+   "cols": 1536,
+   "w6": "0x0022005f",
+   "w6_hi": 34,
+   "submission": 5
+  },
+  {
+   "container": "MatMul-280x576",
+   "M": 280,
+   "cols": 576,
+   "w6": "0x00220023",
+   "w6_hi": 34,
+   "submission": 2
+  },
+  {
+   "container": "RMSNorm-128x64",
+   "M": 128,
+   "cols": 64,
+   "w6": "0x000f0003",
+   "w6_hi": 15,
+   "submission": 8
+  },
+  {
+   "container": "RMSNorm-280x1536",
+   "M": 280,
+   "cols": 1536,
+   "w6": "0x0022005f",
+   "w6_hi": 34,
+   "submission": 10
+  },
+  {
+   "container": "RMSNorm-280x576",
+   "M": 280,
+   "cols": 576,
+   "w6": "0x00220023",
+   "w6_hi": 34,
+   "submission": 8
+  },
+  {
+   "container": "Softmax-128x64",
+   "M": 128,
+   "cols": 64,
+   "w6": "0x000f0003",
+   "w6_hi": 15,
+   "submission": 9
+  },
+  {
+   "container": "Softmax-280x1536",
+   "M": 280,
+   "cols": 1536,
+   "w6": "0x0023005f",
+   "w6_hi": 35,
+   "submission": 16
+  },
+  {
+   "container": "Softmax-280x280",
+   "M": 280,
+   "cols": 280,
+   "w6": "0x00230011",
+   "w6_hi": 35,
+   "submission": 17
+  },
+  {
+   "container": "Softmax-280x576",
+   "M": 280,
+   "cols": 576,
+   "w6": "0x00230023",
+   "w6_hi": 35,
+   "submission": 14
+  }
+ ],
+ "schema_w6_hi_max": 35,
+ "conclusion": "6-bit overflow hypothesis refuted: existing vendor-compiled R768 (M=768,K=64,N=64) has reorder w6 hi=0x5f=95 (>63) in a single reorder group; M=512 has hi=63 and is also one reorder group; no multiple reorder groups found. No vendor compile probe was run."
+}

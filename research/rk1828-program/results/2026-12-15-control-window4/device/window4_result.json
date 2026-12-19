@@ -1,0 +1,255 @@
+{
+ "window": 4,
+ "name": "control window: S0 diagnostic control + vendor 512x576x128 reference",
+ "purpose": "control window4 s0diag+vendor512",
+ "lock_file": "/tmp/rk1828-device.lock",
+ "lock_text_while_held": "pid=36450 purpose=control window4 s0diag+vendor512 at=2026-12-15T10:14:17",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "device_node_exists": true,
+ "device_nodes": [
+  "/dev/pcie-rkep-0000:02:00.0"
+ ],
+ "protocol_sha256": "87f98095ccb4274a2b2b481a1dfa13f6d224e51c6781641185e18e6243e25459",
+ "started_at": "2026-12-15T10:14:17",
+ "s0_diag": {
+  "kind": "diagnostic control (1 call; not numeric)",
+  "container": "s0_diag/s0_diag.rknn",
+  "container_sha256": "198ac0ff28711dcfa443784458b37a64904bf98b22588db5b7e2c94e870f7561",
+  "plan_sha256": "5bead10b3be0f66e9502bec447735643a29670d3dce5899c33b75aabb6decc64",
+  "shell_sha256": "4730473032addcccf998d3266bfee8d8a9692d3687ac1bbea22abbe629b37f77",
+  "weight_sha256": "fadea2d64c2b585f88f28cfef35b5171bbed57d7cfe535e2bbaa1b5b0d2e785e",
+  "input_sha256": "aa4c4fe13d28c214f9e5755c44568c74276404af9df68aee8a1395fbe0a88064",
+  "numeric_claim": false,
+  "runner": {
+   "cmd": [
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/bin/rknn3_generic_runner",
+    "--model",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/s0_diag/s0_diag.rknn",
+    "--weight",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/inputs/s0_W1.weight",
+    "--inputs",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/inputs/s0_X1.bin",
+    "--out-dir",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/s0_diag",
+    "--core-mask",
+    "0x1",
+    "--stages",
+    "1",
+    "--input-fill",
+    "0xA5"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 0.847,
+   "stdout_tail": "MODEL_IO n_input=1 n_output=1 core_mask=0x1 stages=1 input_fill=0xa5\nnative input[0]: dtype=1 layout=0 n_dims=3 shape=[1,192,128] aligned=49152 core=0 mem_size=49152\nnative output[0]: dtype=1 layout=0 n_dims=3 shape=[1,192,96] aligned=36864 core=0 mem_size=36864\nAPI_RUN_RET=0 ELAPSED_US=487\n"
+  },
+  "native": {
+   "api_run_ret": 0,
+   "input_fill": 165,
+   "elapsed_us": 487,
+   "n_input": 1,
+   "n_output": 1
+  },
+  "native_inputs": [
+   {
+    "index": 0,
+    "name": "x",
+    "dtype": 1,
+    "layout": 0,
+    "n_dims": 3,
+    "shape": [
+     1,
+     192,
+     128
+    ],
+    "aligned_size": 49152,
+    "core_id": 0,
+    "mem_size": 49152,
+    "source": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/inputs/s0_X1.bin",
+    "source_bytes": 49152,
+    "file": "input-after-0.bin"
+   }
+  ],
+  "native_outputs": [
+   {
+    "index": 0,
+    "name": "z",
+    "dtype": 1,
+    "layout": 0,
+    "n_dims": 3,
+    "shape": [
+     1,
+     192,
+     96
+    ],
+    "aligned_size": 36864,
+    "core_id": 0,
+    "mem_size": 36864,
+    "file": "output-0.bin"
+   }
+  ],
+  "meta_ok": true,
+  "output_sha256": "ad05b5bfa2ecd1c115aa248a8b291bb0d4e71b1d933cd74d6cbb3abcd65e00db",
+  "output_bytes": 36864,
+  "sentinel_byte_count": 18483,
+  "sentinel_not_all": true,
+  "input_after_sha256": "aa4c4fe13d28c214f9e5755c44568c74276404af9df68aee8a1395fbe0a88064",
+  "input_after_matches_source": true,
+  "error": "arm1 parse failed: 'expected_polls'"
+ },
+ "vendor_512": {
+  "kind": "vendor reference (1 call; original container unmodified)",
+  "container": "vendor_512/model.rknn",
+  "container_sha256": "b2ac5e66e6ef16edd06a46c8c4ff6b5902e1c44bb22d6275bd40e16ce15664e2",
+  "weight_sha256": "0560cd9bd05e39ab645a2263fe77fb558fa9064028997927c5b72f0932e307fe",
+  "input_sha256": "f48819e00b0c64e20fe36843d99f224c78bed4e45bef59e0636ae8dc10e83f88",
+  "reference_sha256": "966190d7ef0f9463ea5669890f48f99781adaf241b94ee7331a1730dae1aac9e",
+  "runner": {
+   "cmd": [
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/bin/rknn3_generic_runner",
+    "--model",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/vendor_512/model.rknn",
+    "--weight",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/vendor_512/model.weight",
+    "--inputs",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/inputs/vendor512_X.bin",
+    "--out-dir",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/vendor_512",
+    "--core-mask",
+    "0x1",
+    "--stages",
+    "1",
+    "--input-fill",
+    "0xA5"
+   ],
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 0.847,
+   "stdout_tail": "MODEL_IO n_input=1 n_output=1 core_mask=0x1 stages=1 input_fill=0xa5\nnative input[0]: dtype=1 layout=0 n_dims=3 shape=[1,512,128] aligned=131072 core=0 mem_size=131072\nnative output[0]: dtype=1 layout=0 n_dims=3 shape=[1,512,576] aligned=589824 core=0 mem_size=589824\nAPI_RUN_RET=0 ELAPSED_US=960\n"
+  },
+  "native": {
+   "api_run_ret": 0,
+   "input_fill": 165,
+   "elapsed_us": 960,
+   "n_input": 1,
+   "n_output": 1
+  },
+  "native_inputs": [
+   {
+    "index": 0,
+    "name": "x",
+    "dtype": 1,
+    "layout": 0,
+    "n_dims": 3,
+    "shape": [
+     1,
+     512,
+     128
+    ],
+    "aligned_size": 131072,
+    "core_id": 0,
+    "mem_size": 131072,
+    "source": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/inputs/vendor512_X.bin",
+    "source_bytes": 131072,
+    "file": "input-after-0.bin"
+   }
+  ],
+  "native_outputs": [
+   {
+    "index": 0,
+    "name": "z",
+    "dtype": 1,
+    "layout": 0,
+    "n_dims": 3,
+    "shape": [
+     1,
+     512,
+     576
+    ],
+    "aligned_size": 589824,
+    "core_id": 0,
+    "mem_size": 589824,
+    "file": "output-0.bin"
+   }
+  ],
+  "meta_ok": true,
+  "output_sha256": "492bb89cd12986450abc715abac6a8a82c4614a25583e7685f0d036bc1656b80",
+  "output_bytes": 589824,
+  "sentinel_byte_count": 3845,
+  "sentinel_not_all": true,
+  "input_after_sha256": "f48819e00b0c64e20fe36843d99f224c78bed4e45bef59e0636ae8dc10e83f88",
+  "input_after_matches_source": true,
+  "finite": true,
+  "strict_vs_ref": {
+   "n": 294912,
+   "reference_absmax": 0.905340199067723,
+   "p99_abs": 0.00011507031529617966,
+   "p99_budget": 0.0009053401990677231,
+   "p99_ratio": 0.0001271017407762007,
+   "tail_gt_1pct": 0,
+   "ok": true
+  },
+  "numeric_informational_ok": true,
+  "max_abs_vs_ref": 0.00024411411141045392,
+  "hardware_accepted": true
+ },
+ "window_complete": false,
+ "health_assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "model_sha256": "4b1170d3cadb82533f4e1b000ea065a754d5c0e97b5baec294c579ba8a9ffb09",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "weight_sha256": "4b4f4c5931862ca41d4e0c2e3a0a47c1800db5b8a4b860956ea9cfaa8fea007a",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy",
+  "input_sha256": "8d2c7f3c838ac7c4c4f6b02ba454eae38e5759c786a32a890b5cea7d9d4aa78a",
+  "oracle": "0x15ad8318e64ce586"
+ },
+ "health_pre": {
+  "tag": "pre",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/health-pre.log",
+  "wall_s": 1.117,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "s0_diag_control_parsed": false,
+ "s0_diag_hardware_runner_ok": true,
+ "health_mid": {
+  "tag": "mid",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/health-mid.log",
+  "wall_s": 1.117,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "vendor_512_hardware_accepted": true,
+ "vendor_512_numeric_informational_ok": true,
+ "health_post": {
+  "tag": "post",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-control-window4/device/health-post.log",
+  "wall_s": 1.117,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "finished_at": "2026-12-15T10:14:22",
+ "device_failure": "arm1_s0_diag: arm1 parse failed: 'expected_polls'",
+ "checks": {
+  "health_pre_mid_post": true,
+  "s0_diag_control_parsed": false,
+  "vendor_512_hardware_accepted": true,
+  "no_device_failure": false,
+  "vendor_512_numeric_informational": true
+ }
+}

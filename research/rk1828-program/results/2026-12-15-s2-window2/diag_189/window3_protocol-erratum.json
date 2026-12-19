@@ -1,0 +1,14 @@
+{
+ "erratum_for": "window3_protocol.json (frozen at commit 670407f; restored unchanged)",
+ "frozen_protocol_sha256": "6663d81af14c2e22d1c077674486348b87c49390567b0747834bd2f5f1ae9c04",
+ "wrong_entry": "decision_mapping.completed_all_polls",
+ "wrong_text": "reason=4: all polls returned idle; no hang; report and stop",
+ "why_wrong": "The diagnostic epilogue (--diagnose) unconditionally writes SC[reason]=4 at the report path. reason=4 therefore proves only that the report code was reached, not that polls were idle, tasks completed, or no hang occurred. The reader must use SC stage/polls/iters/raw_first/csr_last/ring.",
+ "corrected_reading": "reason=4 is a fixed diagnostic epilogue write, not a success/idle/no-hang verdict. In the actual window-3 SC block: stage=11, polls=11, iters=362, raw_first=0x80000000, csr_last=0x80100101, last-six ring raw=0x80100101/iters=1 (bit8 set, non-busy). It is not a numeric result and main_176 was not run.",
+ "also_corrects": [
+  "diag_189/README.md decision table reason=4 row (original file restored unchanged)",
+  "device3/window3_result.json decision_rule string (raw result retained; old string superseded by this erratum)"
+ ],
+ "append_only": true,
+ "original_files_restored": "git checkout 670407f -- diag_189/{README.md,window3_protocol.json,SHA256SUMS}; device3 files restored to ce7f0c1"
+}

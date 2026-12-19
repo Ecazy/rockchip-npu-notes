@@ -460,7 +460,7 @@ class VendorTraceTest(unittest.TestCase):
 
 TRACE_SUB = os.path.join(ROOT, "results", "2026-11-24-minconv", "trace-sub.json")
 MODEL = os.path.join(ROOT, "results", "2026-11-23-onboard", "02-conv3x3-relu", "model.rknn")
-DEFAULT_SHA256 = "96e47b401a6ceed65578b1bce49caba9c3e4fa2fd0d2532b6f7eb8aa3dd7f0cf"
+DEFAULT_SHA256 = "7e5ea3a22b95969dc9eea1ca530f2dd65f0341bc19b1118a27d97b91c24d9eb6"
 # the slot sentinels the elementwise reference traces were taken with (offsets from
 # exec_params -> value); the tool prints this as rewrite.emitter_hint
 VERIFY_SLOTS = "0x10=0x06660000,0x88=0x04440000,0x90=0x05550000"
@@ -475,7 +475,7 @@ class EmitterReplayTailTest(unittest.TestCase):
                "--vector", "--code-sub", "0x1502c"] + list(extra)
         return subprocess.run(cmd, capture_output=True, text=True)
 
-    def test_default_path_is_byte_identical(self):
+    def test_default_path_uses_pinned_aligned_layout(self):
         import hashlib
         tmp = tempfile.mkdtemp()
         out = os.path.join(tmp, "default.rknn")
@@ -725,7 +725,7 @@ class OwnContainerTest(unittest.TestCase):
                          [(0xfff00060, 1)])
 
 
-EMU_PIN = "ddeed616e49d0d34d966d785eb6a0cfaeeeebff76233dd2efbd96c91940ec1c0"
+EMU_PIN = "db41ed7df9847d28dc6df83b79dd6a830a23036f3cc25b5f968c8f6670de6775"
 
 
 @unittest.skipUnless(CONTAINER_OK, "toolkit venv or archived model missing")

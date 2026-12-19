@@ -1,0 +1,78 @@
+{
+ "plan_sha256": "faf11fa97d714629d256665f2e2fa9d3f9e2ac413ccbd14b2d797c1845177aca",
+ "plan_events": 98,
+ "plan_kicks": [
+  24,
+  13,
+  13,
+  13,
+  24,
+  24,
+  24,
+  24,
+  24,
+  24
+ ],
+ "plan_kick_count": 10,
+ "shell_sha256": "9de73708955da1511e977b8fe6b557143871999b61a5131f10269d50d28e6aac",
+ "main_container_sha256": "0c51b562d3bce957dc4fd18116d258d800e040c83e0e4e53789ae4235b64420f",
+ "diag_container_sha256": "0f2a045d3295fd4785c11fbd091956a05fb92eea1e38cea3fd5fa4b809e8b53c",
+ "plancheck_container_sha256": "88a427e0bf278939588096f8ed85eb28f9014f7c8f1ac56c72b209ab92c7f371",
+ "emulator_main": {
+  "steps": 430,
+  "polls": 11,
+  "writes": 100,
+  "trace_len": 100,
+  "status": "ok"
+ },
+ "emulator_diag": {
+  "steps": 766,
+  "polls": 11,
+  "writes": 104,
+  "trace_len": 104,
+  "status": "ok"
+ },
+ "config_addresses": [
+  "0xfff00808",
+  "0xfff01020",
+  "0xfff0106c",
+  "0xfff01070",
+  "0xfff03020",
+  "0xfff04010",
+  "0xfff04030",
+  "0xfff04090",
+  "0xfff05020",
+  "0xfff05054"
+ ],
+ "config_filtered_main_len": 66,
+ "config_filtered_diag_len": 66,
+ "config_filtered_identical": true,
+ "kicks_main": [
+  24,
+  13,
+  13,
+  13,
+  24,
+  24,
+  24,
+  24,
+  24,
+  24
+ ],
+ "kicks_diag": [
+  24,
+  13,
+  13,
+  13,
+  24,
+  24,
+  24,
+  24,
+  24,
+  24
+ ],
+ "emitter_plancheck_self_check": "pass (same plan/shell, --verify-src --no-mailbox-tail)",
+ "emitter_diag_self_check": "skipped (--no-verify; existing verify expects no diagnostic mailbox-pair tail)",
+ "footprint": "ACCEPT",
+ "note": "plan.json/shell.rknn are byte-identical to main_189; emulator config writes, pointer writes and 10 kicks are identical; differences are diagnostic/report code only"
+}

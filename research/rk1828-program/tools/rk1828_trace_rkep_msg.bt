@@ -1,0 +1,43 @@
+#!/usr/bin/env bpftrace
+/* RK1828 rkep block-DMA payload dump for SMALL transfers -- READ-ONLY in intent, but it
+ * READS KERNEL MEMORY, so it is a higher-risk probe than rounds 1-3 (which only counted).
+ *
+ * Round 4.  Round 3 showed 38 block DMAs, all host->card, with sizes:
+ *   262144 x14 | 448 x9 | 512 x5 | 384 x3 | 3039, 463, 451, 256 x1 | 182784, 151040, 75264 x1
+ * The three large ones are model/input payloads; the 21 transfers <= 3039 B are the
+ * CONTROL MESSAGES.  Their bytes are the protocol we still do not have.
+ *
+ * Where the bytes are: arg3 = local_paddr = rc_phy = host-side coherent buffer
+ * (C-1812).  On x86_64 dma_alloc_coherent memory is in the direct map, so
+ *   cpu_addr = page_offset_base + phys
+ * bpftrace's * deref lowers to a fault-safe probe read, so a wrong base yields zeros
+ * rather than an oops.
+ *
+ * NOTE the argument inversion: for tobus_block the host-side address is arg2, not arg3.
+ */
+
+BEGIN { printf("TRACE_START\n"); }
+
+kprobe:rk_pcie_local_dma_frombus_block
+{
+  $size = (uint32)arg4;
+  if ($size > 0 && $size <= 4096) {
+    $base = *(uint64*)kaddr("page_offset_base");
+    $v = $base + (uint64)arg3;
+    printf("MSG-F chn=%u size=%u phys=0x%llx base=0x%llx\n", arg1, $size, arg3, $base);
+    printf("%r\n", buf($v, 64));
+  }
+}
+
+kprobe:rk_pcie_local_dma_tobus_block
+{
+  $size = (uint32)arg4;
+  if ($size > 0 && $size <= 4096) {
+    $base = *(uint64*)kaddr("page_offset_base");
+    $v = $base + (uint64)arg2;
+    printf("MSG-T chn=%u size=%u phys=0x%llx base=0x%llx\n", arg1, $size, arg2, $base);
+    printf("%r\n", buf($v, 64));
+  }
+}
+
+END { printf("TRACE_END\n"); }

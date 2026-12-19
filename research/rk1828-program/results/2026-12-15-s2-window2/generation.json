@@ -1,0 +1,66 @@
+{
+ "shape": {
+  "M": 528,
+  "K": 864,
+  "N": 576
+ },
+ "seeds": {
+  "W1": 20261220,
+  "W2": 20261221,
+  "X1": 20261222,
+  "X2": 20261223,
+  "X3": 20261224
+ },
+ "rng": "numpy.random.RandomState(seed).randn",
+ "scale": 0.5,
+ "dtype": "float16",
+ "reference_method": "float64 matmul of FP16-rounded X and W; device output FP16 readback",
+ "strict_metric": "C-1143 strict: p99(|got-ref|) <= 0.001*max|ref| and count(|diff|>0.01*max|ref|)==0",
+ "simulated_fp16_strict": {
+  "W1_X1": {
+   "n": 304128,
+   "reference_absmax": 39.36837163710152,
+   "p99_abs": 0.005174123014439805,
+   "p99_budget": 0.03936837163710152,
+   "p99_ratio": 0.0001314284233580952,
+   "tail_gt_1pct": 0,
+   "ok": true
+  },
+  "W1_X2": {
+   "n": 304128,
+   "reference_absmax": 35.258671074640006,
+   "p99_abs": 0.005216645040345574,
+   "p99_budget": 0.03525867107464001,
+   "p99_ratio": 0.00014795353543819962,
+   "tail_gt_1pct": 0,
+   "ok": true
+  },
+  "W2_X3": {
+   "n": 304128,
+   "reference_absmax": 35.24520210928313,
+   "p99_abs": 0.00524147029900632,
+   "p99_budget": 0.03524520210928313,
+   "p99_ratio": 0.00014871443445704587,
+   "tail_gt_1pct": 0,
+   "ok": true
+  },
+  "W1_X3": {
+   "n": 304128,
+   "reference_absmax": 40.10150593869912,
+   "p99_abs": 0.005154890406556649,
+   "p99_budget": 0.04010150593869912,
+   "p99_ratio": 0.00012854605546326953,
+   "tail_gt_1pct": 0,
+   "ok": true
+  }
+ },
+ "negative_deviation_W2X3_vs_W1X3": {
+  "p99_abs": 26.93777841999108,
+  "max_abs": 46.71910029341234,
+  "p99_over_ref_scale": 0.671739820972542,
+  "threshold": 0.1,
+  "clearly_different": true
+ },
+ "command_bytes": 126976,
+ "command_bytes_basis": "capacity constant 0x1F000"
+}

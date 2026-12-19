@@ -1,0 +1,103 @@
+{
+ "window": 4,
+ "name": "control window: S0 diagnostic control + vendor 512x576x128 reference",
+ "purpose": "control window4 s0diag+vendor512",
+ "approved_by_user": true,
+ "status": "frozen before the two device calls",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "lock_purpose": "control window4 s0diag+vendor512",
+ "runner": "bin/rknn3_generic_runner",
+ "runner_sha256": "79dd1854bc748689234582920430b1fabbb438d675b9a796259a04453ff7537a",
+ "arms": {
+  "s0_diag": {
+   "kind": "diagnostic control (1 call; not numeric)",
+   "container": "s0_diag/s0_diag.rknn",
+   "container_sha256": "198ac0ff28711dcfa443784458b37a64904bf98b22588db5b7e2c94e870f7561",
+   "plan": "s0_diag/plan.json",
+   "plan_sha256": "5bead10b3be0f66e9502bec447735643a29670d3dce5899c33b75aabb6decc64",
+   "shell": "s0_diag/shell.rknn",
+   "shell_sha256": "4730473032addcccf998d3266bfee8d8a9692d3687ac1bbea22abbe629b37f77",
+   "weight": "inputs/s0_W1.weight",
+   "weight_sha256": "fadea2d64c2b585f88f28cfef35b5171bbed57d7cfe535e2bbaa1b5b0d2e785e",
+   "input": "inputs/s0_X1.bin",
+   "input_sha256": "aa4c4fe13d28c214f9e5755c44568c74276404af9df68aee8a1395fbe0a88064",
+   "expected_input_shape": [
+    1,
+    192,
+    128
+   ],
+   "expected_output_shape": [
+    1,
+    192,
+    96
+   ],
+   "expected_input_aligned": 49152,
+   "expected_output_aligned": 36864,
+   "input_fill_hex": "0xA5",
+   "calls": 1,
+   "emitter_flags": "--code-sub 0xa7a8 --replace-code-region --vector --bounded-poll --runtime-branch --mailbox-sub 0x0 --sub-base 0x898 --diagnose --no-verify",
+   "note": "same plan/shell as frozen S0 main; all 26 config-filtered writes, pointer writes and 4 kicks are identical (config_audit.json); diagnostic epilogue overwrites the output with the SC block. reason=4 is a fixed diagnostic epilogue write, not a success/idle verdict."
+  },
+  "vendor_512": {
+   "kind": "vendor reference (1 call; original container unmodified)",
+   "container": "vendor_512/model.rknn",
+   "container_sha256": "b2ac5e66e6ef16edd06a46c8c4ff6b5902e1c44bb22d6275bd40e16ce15664e2",
+   "weight": "vendor_512/model.weight",
+   "weight_sha256": "0560cd9bd05e39ab645a2263fe77fb558fa9064028997927c5b72f0932e307fe",
+   "input": "inputs/vendor512_X.bin",
+   "input_sha256": "f48819e00b0c64e20fe36843d99f224c78bed4e45bef59e0636ae8dc10e83f88",
+   "reference": "inputs/vendor512_ref.npy",
+   "reference_sha256": "966190d7ef0f9463ea5669890f48f99781adaf241b94ee7331a1730dae1aac9e",
+   "expected_input_shape": [
+    1,
+    512,
+    128
+   ],
+   "expected_output_shape": [
+    1,
+    512,
+    576
+   ],
+   "expected_input_aligned": 131072,
+   "expected_output_aligned": 589824,
+   "input_fill_hex": "0xA5",
+   "calls": 1,
+   "note": "original vendor build copied unchanged; source build.json device_execution=false; this is the first recorded device call of this container."
+  }
+ },
+ "health": "health_check pre; health_check mid after arm 1; health_check post after arm 2; all in the same device lock; any health failure stops further calls",
+ "s0_diag_interpretation": {
+  "decode_tool": "tools/rk1828_decode_scratch.py",
+  "expected_polls": 5,
+  "poll_stage_meaning": {
+   "1": "readiness poll before load kick",
+   "2": "waits load",
+   "3": "waits gemm",
+   "4": "waits reorder",
+   "5": "waits copyout"
+  },
+  "ring_slots": "poll1..poll5 store into poll_raw0..poll_raw4 / poll_it0..poll_it4; slot5 is expected 0 for 5 polls",
+  "reason_meaning": {
+   "4": "diagnostic epilogue fixed write; report path reached, NOT success/idle/no-hang",
+   "2": "bounded-poll limit hit",
+   "1": "fault sample (non-busy nonzero)"
+  },
+  "control_parsed_rule": "rc=0, api_run_ret=0, expected metadata, scratch mark=0xA5A5A5A5, polls=5, stage=5, reason=4; report all raw/ring values and do not interpret reason=4 as numeric success",
+  "non_report_rule": "reason=2/1 or parse failure: report fields; do not claim success"
+ },
+ "vendor_512_evaluation": {
+  "hardware_acceptance_rule": "rc=0, not timed out, api_run_ret=0, input/output metadata expected, output not all 0xA5 sentinel, finite FP16 output",
+  "numeric_informational_rule": "strict C-1143 vs CPU float64 reference of FP16 X and unpacked FP16 W: p99<=0.001*max|ref| and tail>1%==0; record but do not change hardware_acceptance_rule",
+  "why": "purpose is to confirm the vendor-compiled R=36 ~590KB single reorder is accepted by hardware; numeric match is additional evidence"
+ },
+ "stop_rules": [
+  "wrong lock purpose, missing device node, or frozen hash mismatch -> refuse",
+  "health failure -> stop further calls and record",
+  "runner timeout/rc!=0 -> stop remaining arm, still run health post"
+ ],
+ "not_in_this_window": [
+  "S2 variants",
+  "S1",
+  "new vendor compilation"
+ ]
+}

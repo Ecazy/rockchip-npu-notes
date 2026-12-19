@@ -1,0 +1,115 @@
+{
+ "window_pass": true,
+ "checks": {
+  "health": true,
+  "positive_strict_and_meta": true,
+  "positive_pairs_bitwise": true,
+  "negative": true,
+  "no_device_failure": true
+ },
+ "calls": [
+  {
+   "id": "pos_X1_r1",
+   "rc": 0,
+   "meta_ok": true,
+   "sentinel_not_all": true,
+   "strict": {
+    "n": 18432,
+    "reference_absmax": 11.442656914470717,
+    "p99_abs": 0.0018767592124640936,
+    "p99_budget": 0.011442656914470717,
+    "p99_ratio": 0.00016401428675980745,
+    "tail_gt_1pct": 0,
+    "ok": true
+   },
+   "deviation_vs_W1X3": null
+  },
+  {
+   "id": "pos_X1_r2",
+   "rc": 0,
+   "meta_ok": true,
+   "sentinel_not_all": true,
+   "strict": {
+    "n": 18432,
+    "reference_absmax": 11.442656914470717,
+    "p99_abs": 0.0018767592124640936,
+    "p99_budget": 0.011442656914470717,
+    "p99_ratio": 0.00016401428675980745,
+    "tail_gt_1pct": 0,
+    "ok": true
+   },
+   "deviation_vs_W1X3": null
+  },
+  {
+   "id": "pos_X2_r1",
+   "rc": 0,
+   "meta_ok": true,
+   "sentinel_not_all": true,
+   "strict": {
+    "n": 18432,
+    "reference_absmax": 11.48787853209069,
+    "p99_abs": 0.001857926892116665,
+    "p99_budget": 0.011487878532090691,
+    "p99_ratio": 0.00016172932947773247,
+    "tail_gt_1pct": 0,
+    "ok": true
+   },
+   "deviation_vs_W1X3": null
+  },
+  {
+   "id": "pos_X2_r2",
+   "rc": 0,
+   "meta_ok": true,
+   "sentinel_not_all": true,
+   "strict": {
+    "n": 18432,
+    "reference_absmax": 11.48787853209069,
+    "p99_abs": 0.001857926892116665,
+    "p99_budget": 0.011487878532090691,
+    "p99_ratio": 0.00016172932947773247,
+    "tail_gt_1pct": 0,
+    "ok": true
+   },
+   "deviation_vs_W1X3": null
+  },
+  {
+   "id": "neg_X3",
+   "rc": 0,
+   "meta_ok": true,
+   "sentinel_not_all": true,
+   "strict": {
+    "n": 18432,
+    "reference_absmax": 11.803603771142662,
+    "p99_abs": 0.0018419084574270517,
+    "p99_budget": 0.011803603771142661,
+    "p99_ratio": 0.00015604627985989602,
+    "tail_gt_1pct": 0,
+    "ok": true
+   },
+   "deviation_vs_W1X3": {
+    "reference": "refs/ref_W1_X3.npy",
+    "max_abs": 16.11259207734838,
+    "p99_abs": 10.442141313895112,
+    "p99_over_ref_scale": 0.8977551548025936,
+    "threshold": 0.1,
+    "clearly_different": true
+   }
+  }
+ ],
+ "positive_pairs": {
+  "X1": {
+   "r1": "pos_X1_r1",
+   "r2": "pos_X1_r2",
+   "bitwise_identical": true,
+   "sha_r1": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+   "sha_r2": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+  },
+  "X2": {
+   "r1": "pos_X2_r1",
+   "r2": "pos_X2_r2",
+   "bitwise_identical": true,
+   "sha_r1": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4",
+   "sha_r2": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+  }
+ }
+}

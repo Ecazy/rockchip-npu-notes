@@ -1,0 +1,27 @@
+{
+ "window_complete": false,
+ "checks": {
+  "health_pre_mid_post": true,
+  "s0_diag_control_parsed": false,
+  "vendor_512_hardware_accepted": true,
+  "no_device_failure": false,
+  "vendor_512_numeric_informational": true
+ },
+ "s0_diag": null,
+ "vendor_512": {
+  "hardware_accepted": true,
+  "numeric_informational_ok": true,
+  "strict_vs_ref": {
+   "n": 294912,
+   "reference_absmax": 0.905340199067723,
+   "p99_abs": 0.00011507031529617966,
+   "p99_budget": 0.0009053401990677231,
+   "p99_ratio": 0.0001271017407762007,
+   "tail_gt_1pct": 0,
+   "ok": true
+  },
+  "sentinel_not_all": true,
+  "meta_ok": true,
+  "finite": true
+ }
+}

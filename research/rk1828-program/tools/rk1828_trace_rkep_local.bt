@@ -1,0 +1,37 @@
+#!/usr/bin/env bpftrace
+/* RK1828 rkep block-DMA, live entry points -- READ-ONLY (kprobes only print).
+ *
+ * Round 3.  Rounds 1-2 probed pcie_dw_wired_dma_* and got zero hits even though the
+ * same run issued 38 PCIE_EP_DMA_XFER_BLOCK ioctls.  The built module explains it:
+ *
+ *   $ objdump -d pcie-rkep.ko | grep -c 'call.*<pcie_dw_wired_dma_'
+ *   pcie_dw_wired_dma_tobus_block          callers=0
+ *   pcie_dw_wired_dma_frombus_block        callers=0
+ *   rk_pcie_local_dma_tobus_block          callers=5
+ *   rk_pcie_local_dma_frombus_block        callers=5
+ *   pcie_rkep_ioctl: 4adf call rk_pcie_local_dma_frombus_block   (dma->wr != 0)
+ *   pcie_rkep_ioctl: 4d24 call rk_pcie_local_dma_tobus_block     (dma->wr == 0)
+ *
+ * The wired_* wrappers are exported dead code; the compiler inlined them at the call
+ * site.  These two rk_pcie_local_dma_* are the real callees.
+ *
+ * Argument positions from the call sites (x86-64: rdi,esi,rdx,rcx,r8d):
+ *   frombus_block(obj, chn, rdx=bus_paddr,   rcx=local_paddr, size)  -> arg2=bus   arg3=local
+ *   tobus_block  (obj, chn, rdx=local_paddr, rcx=bus_paddr,   size)  -> arg2=local arg3=bus
+ * The names are inverted all the way down, so they are printed by POSITION (a2/a3);
+ * which side is the card is decided by which value lands in 0x4_00000000..0x4_ffffffff.
+ */
+
+BEGIN { printf("TRACE_START\n"); }
+
+kprobe:rk_pcie_local_dma_frombus_block
+{
+  printf("F chn=%u a2=0x%llx a3=0x%llx size=%u\n", arg1, arg2, arg3, arg4);
+}
+
+kprobe:rk_pcie_local_dma_tobus_block
+{
+  printf("T chn=%u a2=0x%llx a3=0x%llx size=%u\n", arg1, arg2, arg3, arg4);
+}
+
+END { printf("TRACE_END\n"); }

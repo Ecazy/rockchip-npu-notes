@@ -317,9 +317,18 @@ def health_check(workdir: str, tag: str, timeout: float = 90, *,
 
 
 def run_device(rknn_path: str, weight_path: str, x, workdir: str, timeout: float):
+    """x may be one array or a list of arrays (multi-input models)."""
     import numpy as np
-    npy = os.path.join(workdir, "input.npy")
-    np.save(npy, x)
+    if isinstance(x, (list, tuple)):
+        paths = []
+        for i, arr in enumerate(x):
+            p_i = os.path.join(workdir, "input%d.npy" % i)
+            np.save(p_i, arr)
+            paths.append(p_i)
+        npy = ",".join(paths)
+    else:
+        npy = os.path.join(workdir, "input.npy")
+        np.save(npy, x)
     out_npy = os.path.join(workdir, "device-out.npy")
     for f in (out_npy, os.path.join(os.getcwd(), "rt_output0.npy")):
         if os.path.exists(f):

@@ -1,0 +1,78 @@
+{
+ "source_dir": "results/2026-12-10-gemm-envelope/512x576x128",
+ "copied_files": {
+  "model.rknn": "b2ac5e66e6ef16edd06a46c8c4ff6b5902e1c44bb22d6275bd40e16ce15664e2",
+  "model.weight": "0560cd9bd05e39ab645a2263fe77fb558fa9064028997927c5b72f0932e307fe",
+  "build.json": "53ee51b45e531684da432f03e888c6eb389fb44483ad4e812b16b0fdb24ed537"
+ },
+ "source_build": {
+  "rows": 512,
+  "columns": 576,
+  "inner": 128,
+  "residual": false,
+  "quantize": "none",
+  "device_execution": false,
+  "rknn_sha256": "b2ac5e66e6ef16edd06a46c8c4ff6b5902e1c44bb22d6275bd40e16ce15664e2",
+  "weight_sha256": "0560cd9bd05e39ab645a2263fe77fb558fa9064028997927c5b72f0932e307fe"
+ },
+ "source_rknn_sha256": "b2ac5e66e6ef16edd06a46c8c4ff6b5902e1c44bb22d6275bd40e16ce15664e2",
+ "source_weight_sha256": "0560cd9bd05e39ab645a2263fe77fb558fa9064028997927c5b72f0932e307fe",
+ "declaration": {
+  "internal_size": 1441792,
+  "weight_size": 147968,
+  "command_size": 127488
+ },
+ "tensor_contract": {
+  "input": {
+   "name": "x",
+   "shape": [
+    1,
+    512,
+    128
+   ],
+   "layout": 0,
+   "qtype": "float16",
+   "plan_size": 131072
+  },
+  "output": {
+   "name": "z",
+   "shape": [
+    1,
+    512,
+    576
+   ],
+   "layout": 0,
+   "qtype": "float16",
+   "plan_size": 589824
+  }
+ },
+ "input": {
+  "seed": 20261225,
+  "rng": "numpy.random.RandomState(seed).randn(1,512,128)*0.5",
+  "dtype": "float16",
+  "shape": [
+   1,
+   512,
+   128
+  ],
+  "npy": "inputs/vendor512_X.npy",
+  "bin": "inputs/vendor512_X.bin",
+  "npy_sha256": "355b27552d7a1d24f856c10d0debb512088689a9e3ba23bdc98f6adafa32b583",
+  "bin_sha256": "f48819e00b0c64e20fe36843d99f224c78bed4e45bef59e0636ae8dc10e83f88"
+ },
+ "reference": {
+  "method": "float64 matmul of FP16-rounded X and unpacked FP16 W from model.weight",
+  "path": "inputs/vendor512_ref.npy",
+  "sha256": "966190d7ef0f9463ea5669890f48f99781adaf241b94ee7331a1730dae1aac9e",
+  "simulated_fp16_strict": {
+   "n": 294912,
+   "reference_absmax": 0.905340199067723,
+   "p99_abs": 0.00011507031529617966,
+   "p99_budget": 0.0009053401990677231,
+   "p99_ratio": 0.0001271017407762007,
+   "tail_gt_1pct": 0,
+   "ok": true
+  }
+ },
+ "note": "original vendor build.json device_execution=false; this copy is unchanged; no device execution has been recorded for this container before this window"
+}

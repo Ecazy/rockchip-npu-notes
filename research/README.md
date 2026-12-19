@@ -5,6 +5,7 @@
 | [custom-ops](custom-ops/README.md) | 当前可复用接口、组合算子、提交适配、工具、验收 | 当前开发入口 |
 | [rknpu-vendor](rknpu-vendor/INTEGRATION.md) | 厂商逆向 Hook、旧发射器、实验台账、原始捕获与驱动参考 | 历史实验，独立保留 |
 | [upstream-components](upstream-components/README.md) | 固定版本组件索引与独立源码 checkout | 外部依赖 |
+| [gregordinary 上游补充](GREGORDINARY-UPSTREAM.md) | RK3588/RK3576 的时钟、BO 同步、执行流与算子证据；附离线源文定位 | 上游实测归纳，本地未复跑，不覆盖原笔记 |
 | [multidevice-scheduling](multidevice-scheduling/README.md) | Job 成本数据、驻留与迁移、多设备模拟、硬件适配和 RKNN3 静态分析 | 新研究模块；RK182X 实机成本待测 |
 | [RK182X 命令生成边界](rk182x-re/README.md) | 完整 Toolkit、官方板级发行包、固件拆分、Host 驱动及模型内 RV32 控制程序 | 静态实证；设备端完整 ABI 与真机轨迹待验证 |
 | [RK1828 自写算子迁移方案](rk1828-program/PLAN.md) | 从 RV32 控制程序、容器装载、重定位到原语/组合/观测的分阶段方案与假设台账 | 方案已评审；真机 11 轮：基线/oracle、G-safe、容器四段分解、几何字段解码、自建子镜像装载均已达成；**自写新算子未达成**，见 [D3 收敛判断](rk1828-program/DECISION-D3.md)、[交接文档](rk1828-program/HANDOFF.md) |

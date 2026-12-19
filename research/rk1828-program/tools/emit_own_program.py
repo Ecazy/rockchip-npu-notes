@@ -182,6 +182,86 @@ def build_probe(code_sub: int, exec_params_sub: int, io_addr_off: int,
     return _assemble(asm, code_sub)
 
 
+def build_trace_i(code_sub: int, exec_params_sub: int, io_off: int, blocks: int,
+                  skip: int) -> bytes:
+    """Instruction-level execution trace on the RV32 side.
+
+    Each traced block is [auipc t1, 0 ; sw t1, 4*i(a1)]: the pair publishes the address of
+    the auipc that actually executed, so the output words are runtime addresses, not
+    literals baked in by the tool.  One block (--trace-skip) is jumped over: its slot must
+    stay 0 while its neighbours are filled, which separates a real trace from a static
+    image dump.
+    """
+    hi, lo = _pcrel(code_sub, exec_params_sub)
+    body = [
+        "    auipc  a0, 0",
+        "    lui    t3, %d" % hi,
+        "    addi   t3, t3, %d" % lo,
+        "    add    a0, a0, t3",
+        "    lw     a1, %d(a0)" % io_off,
+    ]
+    for i in range(blocks):
+        if i == skip:
+            body.append("    j      tr%d" % i)
+        body.append("    auipc  t1, 0")
+        body.append("    sw     t1, %d(a1)" % (4 * i))
+        if i == skip:
+            body.append("tr%d:" % i)
+    asm = HEADER.format(code=hex(code_sub)) + "\n".join(body) + f"""
+    lui   t0, 1048320
+    li    t1, 1
+    sw    t1, 96(t0)
+1:  j      1b
+"""
+    return _assemble(asm, code_sub)
+
+
+def build_csr_kick(code_sub: int, exec_params_sub: int, io_off: int, csr_base: int,
+                   csr_count: int, mmio: list[int], delay: int) -> bytes:
+    """Read a CSR block and an MMIO block, issue an empty kick, read them again, publish.
+
+    Purpose: find a READABLE DPU-side completion/exception register.  The empty kick
+    (0xFFF00808 = 1) is the known-benign form (CLAIMS C-1003/C-1004): it raises the busy
+    bit without any task behind it, so any counter that moves must belong to the DPU
+    side rather than to our own writes.
+    """
+    hi, lo = _pcrel(code_sub, exec_params_sub)
+    body = [
+        "    auipc  a0, 0",
+        "    lui    t3, %d" % hi,
+        "    addi   t3, t3, %d" % lo,
+        "    add    a0, a0, t3",
+        "    lw     a1, %d(a0)                  # a1 = output tensor" % io_off,
+    ]
+    n = 0
+
+    def emit_block(prefix: str) -> list[str]:
+        nonlocal n
+        out = []
+        for i in range(csr_count):
+            out += ["    csrr   t1, %d" % (csr_base + i), "    sw     t1, %d(a1)" % (4 * n)]
+            n += 1
+        for addr in mmio:
+            out += ["    li     t0, %d" % (addr & 0xFFFFFFFF), "    lw     t1, 0(t0)",
+                    "    sw     t1, %d(a1)" % (4 * n)]
+            n += 1
+        return out
+
+    body += emit_block("pre")
+    body += ["    li     t0, 0xfff00808", "    li     t1, 1", "    sw     t1, 0(t0)     # empty kick (offset exceeds the 12-bit immediate)"]
+    body += ["    li     t6, 0",
+             "kd1:addi   t6, t6, 1",
+             "    li     t1, %d" % delay,
+             "    blt    t6, t1, kd1"]
+    body += emit_block("post")
+    asm = HEADER.format(code=hex(code_sub)) + "\n".join(body) + f"""
+    lui   t0, 1048320
+    li    t1, 1
+    sw    t1, 96(t0)
+1:  j      1b
+"""
+    return _assemble(asm, code_sub)
+
 def build_write_jump(code_sub: int, target_sub: int, value: int, entry_sub: int) -> bytes:
     th, tl = _pcrel(code_sub, target_sub)
     eh, el = _pcrel(code_sub, entry_sub)
@@ -217,7 +297,12 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
                      via_image: bool = False, boot_min=None, with_polls: bool = False,
                      poll_bound: int = 200000, vector_bursts: bool = False,
                      mailbox: bool = False, block_bursts: bool = False,
-                     busy_bound: int = 4096, final_wait: int = 0) -> bytes:
+                     busy_bound: int = 4096, final_wait: int = 0, burst_gap: int = 0,
+                     deliver_copy: int = 0, deliver_copy_src: int = 0,
+                     wait_after_kick: int = 0,
+                     swap_io: bool = False,
+                     kick_gap: int = 0,
+                     loop_bursts: bool = False) -> bytes:
     """Replay a plan with our own straight-line RV32, then sample and publish.
 
     Everything the plan says is written the way the plan says: slot-backed words are resolved
@@ -234,7 +319,7 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
         "    lw     a1, %d(a0)                    # a1 = io_addr[1] (output tensor)"
         % io_addr_off,
     ]
-    if via_image or block_bursts:
+    if via_image or block_bursts or loop_bursts:
         # The anchor must NOT be emitted before the a0/a1 setup (C-824: the runtime keeps
         # the entry register state), so its pc is not known here -- emit a marker and patch
         # the delta after assembly (see DATA_MARKER below).
@@ -244,21 +329,37 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
 
     data_words = []
     poll_id = 0
+    burst_seq = [0]
     MAILBOX_OFF = 0x1800
     anchor_done = [False]
+    addr_base = [None]
+
+    def _t0_for(addr):
+        # reuse t0 as a 2 KB window base: neighbouring descriptor writes then cost one
+        # `sw off(t0)` instead of a full `li t0,addr` (C-933).  Any other writer of t0 must
+        # call _t0_reset() first.
+        base = addr & ~0x7FF
+        off = addr - base
+        if addr_base[0] != base:
+            body.append("    li     t0, %d" % base)
+            addr_base[0] = base
+        return off
+
+    def _t0_reset():
+        addr_base[0] = None
 
     def plain(addr, value, from_image=False):
-        body.append("    li     t0, %d" % (addr & 0xFFFFFFFF))
+        off = _t0_for(addr)
         if from_image:
             data_words.append(value & 0xFFFFFFFF)
             body.append("    lw     t1, 0(a6)                     # image word")
             body.append("    addi   a6, a6, 4")
         else:
             body.append("    li     t1, %d" % (value & 0xFFFFFFFF))
-        body.append("    sw     t1, 0(t0)")
+        body.append("    sw     t1, %d(t0)" % off if off else "    sw     t1, 0(t0)")
 
     def slot(addr, name, addend):
-        body.append("    li     t0, %d" % (addr & 0xFFFFFFFF))
+        off_s = _t0_for(addr)
         if name == "internal_addr":
             # per-core table: exec_params+0x10 + 8*core_id
             body.extend(["    lw     t2, 4(a0)",
@@ -266,14 +367,20 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
                          "    add    t4, a0, t4",
                          "    lw     t2, 16(t4)"])
         elif name in SLOT_EP:
-            body.append("    lw     t2, %d(a0)" % SLOT_EP[name])
+            off = SLOT_EP[name]
+            if swap_io and name == "io_addr0":
+                off = SLOT_EP["io_addr1"]
+            elif swap_io and name == "io_addr1":
+                off = SLOT_EP["io_addr0"]
+            body.append("    lw     t2, %d(a0)" % off)
         else:
             raise SystemExit("kick-probe: unsupported slot %r" % name)
-        body.append("    li     t3, %d" % (addend & 0xFFFFFFFF))
-        body.append("    add    t2, t2, t3")
-        body.append("    li     t4, %d" % SLOT_MASK)
-        body.append("    and    t2, t2, t4")
-        body.append("    sw     t2, 0(t0)")
+        if addend:
+            body.append("    li     t3, %d" % (addend & 0xFFFFFFFF))
+            body.append("    add    t2, t2, t3")
+        # SLOT_MASK is hoisted into a4 once per program (C-933 size work)
+        body.append("    and    t2, t2, a4")
+        body.append("    sw     t2, %d(t0)" % off_s if off_s else "    sw     t2, 0(t0)")
 
     if boot_min:
         # C-778: of the vendor's entry block only the status read and the 0x70 heartbeat are
@@ -309,12 +416,28 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
     if with_polls:
         body += ["    li     t5, 0                      # polls that never saw completion"]
 
+    body += ["    li     a4, %d                      # slot mask, hoisted" % SLOT_MASK]
     for ev in events:
         kind = ev.get("kind")
+        if wait_after_kick and kind == "w" and ev.get("addr") == 0xFFF00808:
+            _t0_reset()
+            wl = "wk%d" % len(body)
+            body += ["    li     t6, %d" % wait_after_kick,
+                     wl + ": csrr   t1, %d" % CSR_STATUS,
+                     "    bltz   t1, " + wl + "                 # spin while busy",
+                     "    addi   t6, t6, -1",
+                     "    bnez   t6, " + wl]
+        if kick_gap and kind == "w" and ev.get("addr") == 0xFFF00808:
+            kg = "kg%d" % len(body)
+            _t0_reset()
+            body += ["    li     t5, %d" % kick_gap,
+                     kg + ": addi   t5, t5, -1",
+                     "    bnez   t5, " + kg]
         if kind == "poll":
             if not with_polls:
                 continue
             poll_id += 1
+            _t0_reset()
             p1, p2, p3, p4 = ("p%d_a" % poll_id, "p%d_b" % poll_id,
                               "p%d_c" % poll_id, "p%d_d" % poll_id)
             # the vendor's shape (C-73): wait for the busy bit, then wait for it to clear.
@@ -342,14 +465,43 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
                      "    addi   t5, t5, 1",
                      p4 + ":"]
             continue
+        if kind == "r":
+            # the vendor interleaves reads with its streaming writes; some of those reads are
+            # load-bearing (they pace the data port), so replay them in place (C-957).
+            _t0_reset()
+            body += ["    li     t0, %d" % (ev["addr"] & 0xFFFFFFFF),
+                     "    lw     t1, 0(t0)"]
+            continue
         if kind == "v":
             words = list(ev.get("words") or ())
             srcs = ev.get("srcs") or []
             has_src = any(isinstance(s, dict) and isinstance(s.get("slot"), str) for s in srcs)
+            if loop_bursts and not has_src and words:
+                # a runtime loop per burst: same back-to-back stores, 9 instructions per burst
+                # instead of 4 per word.  layer0's 7 792 words do not fit any other way (C-932).
+                data_words.extend(w & 0xFFFFFFFF for w in words)
+                _t0_reset()
+                burst_seq[0] += 1
+                lab = "bl%d" % burst_seq[0]
+                body += ["    li     t0, %d" % (ev["addr"] & 0xFFFFFFFF),
+                         "    li     t2, %d" % len(words),
+                         lab + ":  lw     t1, 0(a3)",
+                         "    sw     t1, 0(t0)",
+                         "    addi   a3, a3, 4",
+                         "    addi   t0, t0, 4",
+                         "    addi   t2, t2, -1",
+                         "    bnez   t2, " + lab]
+                if burst_gap:
+                    g = "bg%d" % burst_seq[0]
+                    body += ["    li     t5, %d" % burst_gap,
+                             g + ": addi   t5, t5, -1",
+                             "    bnez   t5, " + g]
+                continue
             if block_bursts and not has_src and words:
                 # the vendor's inner loop: descriptor words are lw/sw pairs back to back, with
                 # the addresses walking forward by 4 -- no `li` between two stores.
                 data_words.extend(w & 0xFFFFFFFF for w in words)
+                _t0_reset()
                 body += ["    li     t0, %d" % (ev["addr"] & 0xFFFFFFFF)]
                 for _ in words:
                     body += ["    lw     t1, 0(a3)",
@@ -378,6 +530,39 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
                 else:
                     body += ["    li     t4, %d" % (4 * len(words)),
                              "    add    a3, a3, t4"]
+                continue
+            if loop_bursts and words and has_src:
+                # a mixed burst: constant runs go through the data block + a tight loop, the
+                # slot-derived pointer words stay scalar.  Order is preserved (C-934).
+                _t0_reset()
+                i = 0
+                n = len(words)
+                while i < n:
+                    si = srcs[i] if i < len(srcs) else None
+                    if isinstance(si, dict) and isinstance(si.get("slot"), str):
+                        slot(ev["addr"] + 4 * i, si["slot"], si.get("addend", 0))
+                        i += 1
+                        continue
+                    j = i
+                    while j < n:
+                        sj = srcs[j] if j < len(srcs) else None
+                        if isinstance(sj, dict) and isinstance(sj.get("slot"), str):
+                            break
+                        j += 1
+                    run = words[i:j]
+                    data_words.extend(w & 0xFFFFFFFF for w in run)
+                    burst_seq[0] += 1
+                    lab = "bl%d" % burst_seq[0]
+                    body += ["    li     t0, %d" % (ev["addr"] + 4 * i),
+                             "    li     t2, %d" % len(run),
+                             lab + ":  lw     t1, 0(a3)",
+                             "    sw     t1, 0(t0)",
+                             "    addi   a3, a3, 4",
+                             "    addi   t0, t0, 4",
+                             "    addi   t2, t2, -1",
+                             "    bnez   t2, " + lab]
+                    _t0_reset()
+                    i = j
                 continue
             for i, w in enumerate(words):
                 s = srcs[i] if i < len(srcs) else None
@@ -480,6 +665,19 @@ def build_kick_probe(code_sub: int, exec_params_sub: int, io_addr_off: int, even
                  "    lw     t1, 0x1c(a6)                 # sub 0x2C: gate word",
                  "    andi   t1, t1, 1",
                  "    sw     t1, 64(a1)                   # publish the gate bit (io+0x40)"]
+    if deliver_copy:
+        # the vendor delivers into io buffer 0 while the host hands back io buffer 1 (C-1253)
+        body += ["    lw     t0, 136(a0)                    # src = io_addr0",
+                 "    li     t4, %d" % (deliver_copy_src * 0x50000),
+                 "    add    t0, t0, t4                     # skip to io buffer N",
+                 "    lw     t1, 144(a0)                    # dst = io_addr1",
+                 "    li     t2, %d" % deliver_copy,
+                 "dc: lw     t3, 0(t0)",
+                 "    sw     t3, 0(t1)",
+                 "    addi   t0, t0, 4",
+                 "    addi   t1, t1, 4",
+                 "    addi   t2, t2, -1",
+                 "    bnez   t2, dc"]
     asm = HEADER.format(code=hex(code_sub)) + "\n".join(body) + f"""
     lui   t0, 1048320                     # 0xfff00000 = PC block
     li    t1, 1
@@ -535,7 +733,7 @@ def main() -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--mode", choices=("sentinel", "write-jump", "writes", "probe",
-                                      "kick-probe", "ramp"),
+                                      "kick-probe", "ramp", "csr-kick", "trace-i"),
                     default="sentinel")
     ap.add_argument("--plan", default=None, help="mode=kick-probe: plan JSON to replay")
     ap.add_argument("--samples", default="16", help="mode=kick-probe: CSR samples")
@@ -545,6 +743,8 @@ def main() -> int:
                     help="mode=kick-probe: load descriptor words from the image instead of `li`")
     ap.add_argument("--readback-mmio", action="store_true",
                     help="mode=kick-probe: read the DPU/RDMA descriptor registers after the events")
+    ap.add_argument("--loop-bursts", action="store_true",
+                    help="mode=kick-probe: emit each burst as a runtime loop (fits layer0)")
     ap.add_argument("--final-wait", default="0",
                     help="mode=kick-probe: idle iterations between the last kick and completion")
     ap.add_argument("--busy-bound", default="4096",
@@ -574,6 +774,15 @@ def main() -> int:
     ap.add_argument("--delay", default="96", help="mode=kick-probe: delay iterations between samples")
     ap.add_argument("--byte-offset", default="0",
                     help="mode=kick-probe: publish samples at io_addr[1]+N (away from delivery)")
+    ap.add_argument("--trace-blocks", default="6", help="mode=trace-i: number of traced blocks")
+    ap.add_argument("--trace-skip", default="2",
+                    help="mode=trace-i: block index to jump over (its slot must stay 0)")
+    ap.add_argument("--csr-base", default="0x7d0", help="mode=csr-kick: first CSR to read")
+    ap.add_argument("--csr-count", default="8", help="mode=csr-kick: how many CSRs")
+    ap.add_argument("--mmio", default="4294193172,4294195248",
+                    help="mode=csr-kick: comma list of absolute MMIO words to read (default "
+                         "0xFFF04010,0xFFF05050, both read in earlier rounds)")
+    ap.add_argument("--kick-delay", default="64", help="mode=csr-kick: delay iterations after the kick")
     ap.add_argument("--reads", default=None,
                     help="mode=probe: comma list of kind:arg, kind in abs|csr|ep "
                          "(abs=<low dev addr>, csr=<csr num>, ep=<exec_params field offset>)")
@@ -591,6 +800,18 @@ def main() -> int:
     ap.add_argument("--value", default=None)
     ap.add_argument("--entry-sub", default="0xa200")
     ap.add_argument("--json", default=None)
+    ap.add_argument("--place-at", default=None,
+                    help="sub-image offset used for FILE placement when it differs from the "
+                         "address the code runs at (--code-sub). cut-q: code address 0xa100 "
+                         "sits at file 0x940+0xa100, i.e. file base is NNRV=0x940, 0xa0 below "
+                         "SUB_OFF; pass --place-at 0xa060 to land a 0xa100 program on 0xaa40")
+    ap.add_argument("--keep-entry", action="store_true",
+                    help="do not rewrite the boot entry field; cut-q's containers keep entry=0 "
+                         "and the fixed boot path reaches the code region anyway (CREPRO/C-1188)")
+    ap.add_argument("--force-overwrite", action="store_true",
+                    help="allow patching a target region that already holds vendor bytes "
+                         "(prints how many non-zero bytes are replaced; needed when the "
+                         "container has no zero region large enough, e.g. cut-q probes)")
     args = ap.parse_args()
 
     code_sub = int(args.code_sub, 0)
@@ -627,6 +848,7 @@ def main() -> int:
                                block_bursts=bool(args.block_bursts),
                                busy_bound=int(args.busy_bound, 0),
                                final_wait=int(args.final_wait, 0),
+                               loop_bursts=bool(getattr(args, "loop_bursts", False)),
                                readback_mmio=bool(args.readback_mmio),
                                via_image=bool(args.via_image))
         detail = {"plan": os.path.abspath(args.plan), "events": n,
@@ -656,6 +878,25 @@ def main() -> int:
         detail = {"reads": [("%s:%s" % (k, hex(a))) for k, a in reads],
                   "exec_params_sub": hex(ep), "io_addr_off": hex(io_off),
                   "target": "exec_params.io_addr[1]"}
+    elif args.mode == "trace-i":
+        io_off = int(args.io_addr_off, 0) if args.io_addr_off else 0x90
+        ep = (exec_params_sub(bytes(data)) if args.exec_params == "auto"
+              else int(args.exec_params, 0))
+        prog = build_trace_i(code_sub, ep, io_off, int(args.trace_blocks, 0),
+                            int(args.trace_skip, 0))
+        detail = {"trace_blocks": int(args.trace_blocks, 0),
+                  "trace_skip": int(args.trace_skip, 0), "io_addr_off": hex(io_off),
+                  "target": "exec_params.io_addr[1]"}
+    elif args.mode == "csr-kick":
+        io_off = int(args.io_addr_off, 0) if args.io_addr_off else 0x90
+        ep = (exec_params_sub(bytes(data)) if args.exec_params == "auto"
+              else int(args.exec_params, 0))
+        mmio = [int(x, 0) for x in args.mmio.split(",")]
+        prog = build_csr_kick(code_sub, ep, io_off, int(args.csr_base, 0),
+                             int(args.csr_count, 0), mmio, int(args.kick_delay, 0))
+        detail = {"csr_base": hex(int(args.csr_base, 0)), "csr_count": int(args.csr_count, 0),
+                  "mmio": [hex(a) for a in mmio], "io_addr_off": hex(io_off),
+                  "kick": "0xfff00808 = 1 (empty)", "delay": int(args.kick_delay, 0)}
     elif args.mode == "writes":
         if not args.writes:
             ap.error("mode=writes requires --writes")
@@ -677,15 +918,26 @@ def main() -> int:
         detail = {"target_sub": args.target_sub, "value": args.value,
                   "entry_sub": args.entry_sub}
 
-    code_file = SUB_OFF + code_sub
+    place_sub = code_sub if args.place_at is None else int(args.place_at, 0)
+    code_file = SUB_OFF + place_sub
     if code_file + len(prog) > len(data):
         raise SystemExit("program does not fit")
-    if any(data[code_file:code_file + len(prog)]):
-        raise SystemExit("target region is not zero-filled; refusing to overwrite vendor bytes")
+    replaced = sum(1 for b in data[code_file:code_file + len(prog)] if b)
+    if place_sub != code_sub:
+        print("placing a code_sub=0x%x program at sub 0x%x (file 0x%x)"
+              % (code_sub, place_sub, code_file))
+    if replaced:
+        if not args.force_overwrite:
+            raise SystemExit("target region is not zero-filled; refusing to overwrite vendor bytes")
+        print("WARNING: --force-overwrite replaces %d non-zero vendor bytes at sub 0x%x "
+              "(file 0x%x..0x%x)" % (replaced, code_sub, code_file, code_file + len(prog)))
 
     data[code_file:code_file + len(prog)] = prog
     old_entry = struct.unpack_from("<I", data, SUB_OFF + BOOT_ENTRY)[0]
-    struct.pack_into("<I", data, SUB_OFF + BOOT_ENTRY, code_sub)
+    if args.keep_entry:
+        print("keeping boot entry 0x%x (--keep-entry)" % old_entry)
+    else:
+        struct.pack_into("<I", data, SUB_OFF + BOOT_ENTRY, code_sub)
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     open(args.out, "wb").write(bytes(data))

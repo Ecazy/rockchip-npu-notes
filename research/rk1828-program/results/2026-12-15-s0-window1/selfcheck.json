@@ -1,0 +1,27 @@
+{
+ "prereg_sha256": "a675226744f861bad0a27e91babef6def004a27c0b307d5e7c24d62849df06d9",
+ "shape": [
+  192,
+  128,
+  96
+ ],
+ "manifest_fail_closed": true,
+ "load_rdma_rules_match_frozen": true,
+ "reorder_rdma_rules_generated": true,
+ "copy_rdma_rules_match_frozen": true,
+ "plans_events": 52,
+ "kicks": [
+  24,
+  13,
+  24,
+  24
+ ],
+ "polls": 5,
+ "emitter_replay_self_check": "pass (main+compact)",
+ "footprint": "ACCEPT (main+compact)",
+ "weight_roundtrip": "W1+W2 exact",
+ "simulated_fp16_strict_pass": true,
+ "negative_clearly_different": true,
+ "main_container_sha256": "85b8d81d31688cb2f0935ebc72c7c3096187936b485cded0beac7d3d9a2896fb",
+ "compact_container_sha256": "48d91c986541708dd2a2c33f9ca1061020436db9b9f73c8aa928fdf0d260acd2"
+}

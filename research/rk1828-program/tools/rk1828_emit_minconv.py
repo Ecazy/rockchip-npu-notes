@@ -58,6 +58,23 @@ Self-check
 vendor trace event by event.  A mismatch is a hard error: nothing is written to disk.
 Repeated writes to the SAME address are replayed and compared in order, one event per event.
 
+--verify-src (opt-in, OFF by default; verification only, never changes one emitted byte)
+----------------------------------------------------------------------------------------
+A *plan* names every runtime pointer as `{"src": {"slot": ..., "addend": ...}}` instead of a
+literal `value` (the emission path has always accepted that form: build() turns the slot into a
+load of `exec_params + {const_addr 0x08, internal_addr[core] 0x10, io_addr0 0x88, io_addr1
+0x90, io_addr2 0x98}`, masked with 0x3FFFFFFF, and adds the addend at run time).  The
+SELF-CHECK did not: it read `event["value"]` and therefore raised KeyError on any such write.
+With --verify-src the self-check
+  * resolves `{"src"}` writes from the verification device model itself -- the same masked slot
+    words the emitted program reads at run time, so the two sides cannot disagree by
+    construction (the model is the one set up below plus `--verify-slots`), and
+  * takes the image coordinates from the DESTINATION image (origin + the measured DRAM
+    exec_params) instead of the plan header, which is a claim about the container the plan was
+    captured against (a 1.2.0 plan says sub_base 0x948 / exec_params 0x90; our shell image is
+    0x898 / 0x80).
+The default path is byte-for-byte and message-for-message what it was.
+
 16-bit element "LUT" events (--lutext)
 -------------------------------------
 RK1828's SiLU runs a second LUT program whose table is written as 16-bit *elements*: the
@@ -72,7 +89,7 @@ carry that write stream:
 * `{"kind": "w16", "addr": A, "value": h}` -- ONE scalar halfword store (`sh`).
 
 Both are refused (a hard error, never a silent truncation) without --lutext, when the address
-is not 4-byte aligned, when it leaves the MMIO window, when a group exceeds VLMAX (128
+is not 4-byte aligned, when it leaves the MMIO window, when a group exceeds VLMAX (64
 halfwords for e16,m8) or when an element does not fit in 16 bits.  The default build emits no
 byte of this machinery.
 
@@ -93,13 +110,135 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rk1828_command_scan as base    # noqa: E402
 import rk1828_emulate as emu          # noqa: E402
+import rk1828_container_assemble as CSA  # noqa: E402
 
 MASK = 0x3FFFFFFF
 POLL_MASK = 0x80000300
 POLL_BUSY = 0x80000000
 RET_CODE = 0
 DONE_MAGIC = 0xCAFFE000
+OWN_BOOT = False       # --own-boot-trampoline: write nops at code_sub-16 (the boot coordinate)
+SET_SP = False        # --set-sp: emulate the vendor prologue (sp = [ep+0x28] + [ep+0x2C])
+DUMP_EP = 0           # --dump-exec-params N: copy exec_params[0..4N) to io1[0..4N)
+DUMP_LITERAL = 0      # --dump-literal V: bytewise dump of one constant
+DUMP_BASE_WORDS = 64  # dump lands after the 52-word diagnostic block (+poison)
+ZERO_EP = []          # --zero-ep-fields 8,12,... byte offsets zeroed in exec_params
+PROLOGUE_READS = False  # --emit-prologue-reads: replay the trace's non-0x2C `r` events
+CSR_TRACE = 0           # --csr-trace N: dump the first N CSR reads after every kick, bytewise
+CSR_TRACE_BURST = 0     # --csr-trace-burst N: same, N samples around the LAST descriptor burst
+CSR_TRACE_BASE = 0x300  # output-tensor byte offset of the trajectory (4 B per sample)
+# --csr-seq: the ORDERED sequence (entry, after every trace event, before every poll, inside
+# every poll's loop).  One record per sample point, all in one pre-filled area, so the host can
+# tell "this point was reached and read 0" from "never reached".  OFF by default: the emitted
+# bytes of every other flag combination are untouched.
+CSR_SEQ = False
+CSR_SEQ_BASE = 0x220     # output-tensor byte offset of record 0 (past the 0x200 poll marker);
+                         # every store is a 12-bit immediate from the io1 base, so the whole
+                         # area must stay below 0x800 -- checked in build()
+CSR_SEQ_REC = 20         # bytes per record: four byte slots + the tag word
+CSR_SEQ_SENT = 1000      # the value the decoder treats as "never written": the INTEGER 1000
+                         # in a 32-bit slot is fp16 0x03E8, a denormal the host export round-trips
+                         # exactly, while a written slot holds one byte (0..255).  A NaN pattern
+                         # was tried first and does NOT survive the export (it comes back as
+                         # -0.0), and a 360-word pre-fill of this value was dropped by the device
+                         # in the handshake window, so only E4-M's tag slots are pre-filled.
+CSR_SEQ_LOG = []         # (record index, label) in emission order; main() writes it to --json
+SEQ_NEXT = 0             # next record index, reset by build()
+CSR_SEQ_SLOTS = 0        # records this build uses; the LAYOUT is reversed from it (see
+                         # seq_record) so a sample's address does not follow its program
+                         # position -- the device run of the forward layout lost exactly the
+                         # records at the low end of the area, which this layout separates
+                         # from "the program stopped"
+
+
+def csr_dump(n: int, base: int, reg_out: str, tag: str = "") -> list:
+    """Instructions that read the status CSR n times and drop each sample bytewise.
+
+    The host readback exports fp16, so an arbitrary 32-bit sample cannot be stored as one
+    value: every byte goes into its own 32-bit slot, where a small integer is an exact fp16.
+    """
+    lines = ["    # ---- %d status-CSR samples%s: %d B ----" % (n, tag, 4 * 4 * n)]
+    for i in range(n):
+        lines.append("    csrr  %s, 0x7d0" % R_T1)
+        for b in range(4):
+            if b:
+                lines.append("    srli  %s, %s, %d" % (R_T2, R_T1, 8 * b))
+            lines.append("    andi  %s, %s, 255" % (R_T2, R_T1 if b == 0 else R_T2))
+            lines.append("    sw    %s, %d(%s)" % (R_T2, base + 4 * (4 * i + b), reg_out))
+    return lines
+def seq_record(value_reg: str, idx: int, reg_out: str, label: str) -> list:
+    """One ordered record: four byte slots of `value_reg`, then the tag word `idx`.
+
+    Same bytewise convention as csr_dump (the host read path exports fp16, so an arbitrary
+    32-bit sample cannot be one slot).  The tag is what makes the sequence readable: the whole
+    area is pre-filled with CSR_SEQ_SENT, so a tag that still holds the sentinel means the
+    sample point was never reached, while tag == idx with zero byte slots means "reached, read 0".
+    """
+    base = seq_offset(idx)
+    CSR_SEQ_LOG.append((idx, label))
+    lines = []
+    for b in range(4):
+        if b:
+            lines.append("    srli  %s, %s, %d" % (R_T2, value_reg, 8 * b))
+        lines.append("    andi  %s, %s, 255" % (R_T2, value_reg if b == 0 else R_T2))
+        lines.append("    sw    %s, %d(%s)" % (R_T2, base + 4 * b, reg_out))
+    lines += ["    li    %s, %d                      # record tag" % (R_T2, idx),
+              "    sw    %s, %d(%s)" % (R_T2, base + 16, reg_out)]
+    return lines
+
+
+def seq_offset(idx: int) -> int:
+    """Byte offset of record `idx`: laid out BACKWARDS from the end of the reserved area.
+
+    Forward layout put record 1 (the sample right after the first device write) at 0x234, and
+    two device runs both left records 1..6 unwritten while record 0 and 7..27 were written.  The
+    record area is the same size either way, so walking the indices backwards keeps every
+    program point but moves it to a different address: a repeat of the same hole then means
+    "address", and its disappearance means "program position".
+    """
+    return CSR_SEQ_BASE + CSR_SEQ_REC * (CSR_SEQ_SLOTS - 1 - idx)
+
+
+def seq_sample(idx: int, reg_out: str, label: str, value_reg: str = None) -> list:
+    """Read the status CSR (unless the caller already holds it) and record it."""
+    lines = [] if value_reg else ["    csrr  %s, 0x7d0" % R_T1]
+    return lines + seq_record(value_reg or R_T1, idx, reg_out, label)
+
+
+def _seq_idx() -> int:
+    global SEQ_NEXT
+    i = SEQ_NEXT
+    SEQ_NEXT += 1
+    return i
+
+
+def seq_count(trace: dict) -> int:
+    """Records a --csr-seq build needs, known BEFORE emission (the pre-fill needs it)."""
+    return (1 + len(trace["trace"])
+            + 4 * sum(1 for ev in trace["trace"] if ev.get("kind") == "poll"))
+
+
+def _seq_desc(ev: dict) -> str:
+    k = ev.get("kind")
+    if k == "poll":
+        return "poll exit"
+    if "words" in ev:
+        return "burst %s 0x%08x (%d words)" % (k, ev["addr"], len(ev["words"]))
+    if k == "r":
+        return "read 0x%x" % ev["addr"]
+    return "write %s 0x%08x" % (k, ev["addr"])
+
+
+EP_SUB_OVERRIDE = None  # main(): exec_params offset MEASURED from the destination image
+DDMA_LITERAL = None   # --ddma-literal: write this value at 0x70 instead of deriving it from 0x04
+MAILBOX_ABSOLUTE = False   # --mailbox-absolute: absolute 0x1c/0x20 instead of image-relative
+GATE_CLOSED_RECORD = False  # --gate-closed-record: read the closed gate word back, do not spin
 POLL_LIMIT = 200_000          # bounded polling: never spin forever in a diagnostic run
+# --bounded-poll: emit the bounded, reporting poll (bounded_poll_asm below) instead of the
+# vendor's unbounded one.  OFF by default so every already-pinned build keeps its bytes: the
+# poll of an un-flagged build is byte-for-byte what it was (tests/test_lutext_vse16,
+# test_boot_trampoline, test_post_submit_wait, test_plan_elementwise all pin it).
+POLL_BOUNDED = False
 SCR_MARK = 0xA5A5A5A5
 # scratch word offsets (base = R_SCR)
 SC = {"stage": 0, "reason": 4, "polls": 8, "iters": 12, "raw_first": 16,
@@ -178,18 +317,209 @@ R_TBL = "a7"
 # hung on hardware (U-10), so the const slot's register is reused: the elementwise plans carry
 # no const_addr word at all.  A build that does carry one refuses --out-slot 2 (see build()).
 R_IO2 = "a2"
-R_MBOX = "a6"      # image-relative mailbox base (image_base + 0x10)
-MAILBOX_SUB = 0x10  # vendor reaches 0x1C/0x20/0x2C via auipc from here
+R_MBOX = "a6"      # image-relative mailbox base (image_base + MAILBOX_SUB)
+MAILBOX_SUB = 0x10  # --mailbox-sub: 0x10 reaches 0x1C/0x20/0x2C, 0x00 the vendor's 0x0C/0x10/0x1C
 R_SCR = "a0"          # diagnostic scratch pointer; a0 (exec_params) is dead after setup
 
 BASE_REG = {"PC": R_PC, "CNA": R_CNA, "CORE": R_CORE, "DPU": R_DPU, "DPU_RDMA": R_DMA}
 BLOCK = {"PC": 0xFFF00000, "CNA": 0xFFF01000, "CORE": 0xFFF03000,
          "DPU": 0xFFF04000, "DPU_RDMA": 0xFFF05000, "DDMA": 0xFFF02400}
+
+# ---- the poll: bounded, and it reports ------------------------------------------------
+# The vendor's poll is two unbounded spins: read the status word, keep reading while it is
+# busy, and on a non-zero/non-busy sample take its fault path and spin forever.  Reproduced
+# verbatim that shape costs the run its diagnosis: a poll that never sees idle leaves the
+# program spinning with the completion word (PC+0x60) never written, so the host's rknn3_run
+# returns -1 and the run ends as rc=255 with nothing said (results/2026-12-11-entry-exec:
+# E2 and E6).  Every poll emitted below therefore carries an iteration bound, and on either
+# non-idle exit (bound hit, or the vendor's fault sample) it marks the output + internal
+# windows, reports completion and only then stops -- so rc says "completed and reported"
+# instead of "never came back".
+POLL_MARK_OFF = 0x200             # byte offset into io_addr1 / internal_addr for the marker
+POLL_REASON = {1: "fault sample", 2: "bound hit"}
+
+
+def fp16_bits(value: float) -> int:
+    return struct.unpack("<H", struct.pack("<e", float(value)))[0]
+
+
+def marker_words() -> dict:
+    """reason -> one word that reads back as fp16 (900 + reason, reason) from the tensor."""
+    return {r: (fp16_bits(r) << 16) | fp16_bits(900 + r) for r in POLL_REASON}
+
+
+# --gate-closed-record writes this at POLL_MARK_OFF when the completion gate reads 0.  Same
+# fp16 convention as the poll marker (one decoder reads both): element = (903, 3), and the raw
+# gate word follows at POLL_MARK_OFF+4 as its two halfwords.
+GATE_CLOSED_TAG = (fp16_bits(3) << 16) | fp16_bits(903)
+
+
+def bounded_poll_asm(tag: str, idle_label: str, report_label: str, bound: int = None):
+    """Vendor-shaped busy/idle poll with a bound; a non-idle exit jumps to report_label.
+
+    On the way out t1 holds the reason (1 = the vendor's fault sample, 2 = bound hit).
+    t0/t1/t2 are scratch in every path that emits a poll, so the block owns them.
+    """
+    bound = POLL_LIMIT if bound is None else bound
+    loop, busy = "%s_loop" % tag, "%s_busy" % tag
+    return ["    li    %s, %d                      # %s: poll bound" % (R_T2, bound, tag),
+            loop + ":",
+            "    csrr  %s, 0x7d0" % R_T1,
+            "    beqz  %s, %s" % (R_T1, idle_label),
+            "    li    %s, %d" % (R_T0, POLL_MASK),
+            "    and   %s, %s, %s" % (R_T1, R_T1, R_T0),
+            "    li    %s, %d" % (R_T0, POLL_BUSY),
+            "    beq   %s, %s, %s" % (R_T1, R_T0, busy),
+            "    li    %s, 1                      # non-zero, not busy: the fault sample"
+            % R_T1,
+            "    j     %s" % report_label,
+            busy + ":",
+            "    addi  %s, %s, -1" % (R_T2, R_T2),
+            "    bnez  %s, %s" % (R_T2, loop),
+            "    li    %s, 2                      # bound exhausted while still busy" % R_T1,
+            "    j     %s" % report_label]
+
+
+def poll_report_asm(tag: str, reason: str = None, io_reg: str = None, int_reg: str = None,
+                    stop_label: str = None):
+    """Publish the reason + the sample the poll stopped on, report completion, then stop.
+
+    The marker lands in BOTH the host-visible output window (io_addr1) and the internal
+    window, so it survives whichever buffer the runtime hands back.
+    """
+    reason = reason or R_T1
+    io_reg = io_reg or R_IO1
+    int_reg = int_reg or R_INT
+    pairs = marker_words()
+    bound_l, out_l = "%s_bound" % tag, "%s_out" % tag
+    lines = ["    li    %s, %d" % (R_T2, 2),
+             "    beq   %s, %s, %s" % (reason, R_T2, bound_l),
+             "    li    %s, %d                      # reason 1: fault sample"
+             % (R_T0, pairs[1]),
+             "    j     %s" % out_l,
+             bound_l + ":",
+             "    li    %s, %d                      # reason 2: bound hit"
+             % (R_T0, pairs[2]),
+             out_l + ":",
+             "    sw    %s, %d(%s)                  # marker, output window"
+             % (R_T0, POLL_MARK_OFF, io_reg),
+             "    sw    %s, %d(%s)                  # marker, internal window"
+             % (R_T0, POLL_MARK_OFF, int_reg),
+             "    csrr  %s, 0x7d0                   # the sample the poll stopped on" % R_T2,
+             "    sw    %s, %d(%s)" % (R_T2, POLL_MARK_OFF + 4, io_reg),
+             "    sw    %s, %d(%s)" % (R_T2, POLL_MARK_OFF + 4, int_reg),
+             "    lui   %s, 1048320                 # 0xfff00000 = PC block" % R_T0,
+             "    li    %s, 1" % R_T2,
+             "    sw    %s, 96(%s)                  # PC+0x60 = 1: report, do not go silent"
+             % (R_T2, R_T0)]
+    if stop_label is not None:
+        lines.append("    j     %s" % stop_label)
+    return lines
+
+
+def poll_trap_asm(tag: str, bound: int = None):
+    """A whole bounded poll: idle falls through, any non-idle exit reports and spins here."""
+    idle_l, rep_l, stop_l = "%s_idle" % tag, "%s_report" % tag, "%s_stop" % tag
+    return (bounded_poll_asm(tag, idle_l, rep_l, bound)
+            + [rep_l + ":"]
+            + poll_report_asm(tag, stop_label=stop_l)
+            + [stop_l + ":", "    j     %s" % stop_l, idle_l + ":"])
+
+def bounded_poll_seq_asm(tag: str, idle_label: str, report_label: str, it_idx: list,
+                        out_reg: str, bound: int = None):
+    """bounded_poll_asm + a status record on poll iterations 1, 2, 4 and 8.
+
+    The record is the loop's OWN read: nothing re-reads the CSR, so the value recorded is the
+    value that decided the branch (the rule the existing poll already follows).  The gate
+    compares the countdown register (t2) against bound-(k-1), which is free -- no extra counter
+    register and no scratch word, and t2 keeps its meaning for the bound itself.
+    """
+    bound = POLL_LIMIT if bound is None else bound
+    loop, busy = "%s_loop" % tag, "%s_busy" % tag
+    labs = {k: "%s_it%d" % (tag, k) for k in (1, 2, 4, 8)}
+    nos = "%s_nos" % tag
+    lines = ["    li    %s, %d                      # %s: poll bound" % (R_T2, bound, tag),
+             loop + ":",
+             "    csrr  %s, 0x7d0" % R_T1,
+             "    li    %s, %d" % (R_T0, bound - 8),
+             "    blt   %s, %s, %s" % (R_T2, R_T0, nos)]     # past iteration 8: no sampling
+    for k in (1, 2, 4, 8):
+        lines += ["    li    %s, %d" % (R_T0, bound - (k - 1)),
+                  "    beq   %s, %s, %s" % (R_T2, R_T0, labs[k])]
+    lines += ["    j     %s" % nos]
+    for pos, k in enumerate((1, 2, 4, 8)):
+        lines += [labs[k] + ":"] + seq_record(R_T1, it_idx[pos], out_reg,
+                                             "poll %s iteration %d" % (tag, k))
+        lines += ["    j     %s" % nos]
+    lines += [nos + ":",
+              "    beqz  %s, %s" % (R_T1, idle_label),
+              "    li    %s, %d" % (R_T0, POLL_MASK),
+              "    and   %s, %s, %s" % (R_T1, R_T1, R_T0),
+              "    li    %s, %d" % (R_T0, POLL_BUSY),
+              "    beq   %s, %s, %s" % (R_T1, R_T0, busy),
+              "    li    %s, 1                      # non-zero, not busy: the fault sample"
+              % R_T1,
+              "    j     %s" % report_label,
+              busy + ":",
+              "    addi  %s, %s, -1" % (R_T2, R_T2),
+              "    bnez  %s, %s" % (R_T2, loop),
+              "    li    %s, 2                      # bound exhausted while still busy" % R_T1,
+              "    j     %s" % report_label]
+    return lines
+
+
+def poll_trap_seq_asm(tag: str, out_reg: str):
+    """poll_trap_asm with the four per-iteration records of --csr-seq."""
+    idle_l, rep_l, stop_l = "%s_idle" % tag, "%s_report" % tag, "%s_stop" % tag
+    it_idx = [_seq_idx() for _ in range(4)]      # 1st, 2nd, 4th, 8th iteration
+    return (bounded_poll_seq_asm(tag, idle_l, rep_l, it_idx, out_reg)
+            + [rep_l + ":"]
+            + poll_report_asm(tag, stop_label=stop_l)
+            + [stop_l + ":", "    j     %s" % stop_l, idle_l + ":"])
+
+
+def _runtime_branch_bounded(poll_position, ack):
+    """The runtime_branch poll, bounded: the fault branch keeps its own ack writes."""
+    tag = "rb%d" % poll_position
+    # the exit label must not be tag+"_out": poll_report_asm defines that name itself, and
+    # llvm-mc rejects the duplicate (the mode had never been emitted with --bounded-poll)
+    loop, rep, out, fault = tag + "_loop", tag + "_report", tag + "_done", tag + "_fault"
+    stop = tag + "_stop"
+    lines = ["    li    %s, %d                      # %s: poll bound"
+             % (R_T2, POLL_LIMIT, tag),
+             loop + ":",
+             "    csrr  %s, 0x7d0" % R_T1,
+             "    beqz  %s, %s" % (R_T1, out),
+             "    li    %s, %d" % (R_T0, POLL_MASK),
+             "    and   %s, %s, %s" % (R_T1, R_T1, R_T0),
+             "    li    %s, %d" % (R_T0, POLL_BUSY),
+             "    bne   %s, %s, %s" % (R_T1, R_T0, fault),
+             "    addi  %s, %s, -1" % (R_T2, R_T2),
+             "    bnez  %s, %s" % (R_T2, loop),
+             "    li    %s, 2                      # bound hit" % R_T1,
+             "    j     %s" % rep,
+             fault + ":"]
+    if ack in ("both", "pc40"):
+        lines += ["    lui   %s, 2048" % R_T1,
+                  "    addi  %s, %s, -1" % (R_T1, R_T1),
+                  "    sw    %s, 64(%s)" % (R_T1, R_PC)]
+    if ack in ("both", "pc804"):
+        lines += ["    li    %s, 1" % R_T1,
+                  "    li    %s, %d" % (R_T0, 0xFFF00804),
+                  "    sw    %s, 0(%s)" % (R_T1, R_T0)]
+    lines += ["    j     %s" % out, rep + ":"]
+    lines += poll_report_asm(tag, stop_label=stop)
+    lines += [stop + ":", "    j     %s" % stop, out + ":"]
+    return lines
+
+# Whole-program replacement window for a container whose vendor program we retire, in
+# SUB-container coordinates: from the vendor code base (file 0xaa40) up to the first image
+# byte the vendor program still reads (file 0x20b40) -- CLAIMS C-1289.  A program that
+# leaves this window is refused, not truncated.
+CODE_REPLACE_WINDOW = (0xa110, 0x20210)
 # ---- 16-bit element ("LUT") events (--lutext) --------------------------------------------
-# VLMAX of one e16,m8 group.  The e32,m8 path caps a group at 64 words, i.e. VLEN = 256 bit
-# (64 * 32 / 8), so the same m8 budget holds 128 halfwords.  A longer group cannot be one
-# vse16.v, and splitting it silently would hide an element from the device write stream.
-V16_VLMAX = 128
+V32_VLMAX = emu.VLMAX_E32M8
+V16_VLMAX = 2 * V32_VLMAX
 V16_KINDS = ("v16", "w16")
 
 
@@ -507,13 +837,30 @@ def psw_diag_block(npoll: int, diag_out_bytes: int, out: list[str],
     out += ["    ret"]
 
 
-def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
+def poll_owners(trace):
+    owners, pending, submitted = [], None, 0
+    for event in trace['trace']:
+        if event.get('kind') == 'w' and event.get('addr') == 0xFFF00808:
+            if pending is not None:
+                raise SystemExit('submission-status mode requires a poll between kicks')
+            pending = submitted
+            submitted += 1
+        elif event.get('kind') == 'poll':
+            owners.append(pending)
+            pending = None
+    if pending is not None:
+        raise SystemExit('submission-status mode requires a completion poll after the last kick')
+    return owners
+
+
+def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0, live_groups: dict = None, ack: str = "both", kick_delay: int = 0,
               diagnose: bool = False, stop_after_poll: int = 0,
               vendor_error_path: bool = False, poll_simple: bool = False,
               runtime_branch: bool = False, branch_too: bool = False,
               post_wait: bool = False, npoll: int = 0, fault_owned: bool = True,
               lutext: bool = False, post: list = None, ctl: tuple = None,
-              out_reg: str = R_IO1
+              out_reg: str = R_IO1, shared_diagnose: bool = False, completion_rechecks: int = 0,
+              require_post_submit_status: bool = False, require_submission_status: bool = False
               ) -> tuple[list[str], int, list[int]]:
     """Body of the program: one emitted sequence per trace event, in trace order.
 
@@ -529,14 +876,51 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
     gate_reads = 0
     payload: list[int] = []      # words copied into the image, in group order
     polls_seen = 0
+    diagnostic_helper = None
+    owners = poll_owners(trace) if require_submission_status else []
+    poll_position = 0
     # Set once the trace writes the mailbox pair the epilogue owns (0x1C / 0x20).  Everything
     # after it must be emitted after that pair, or the device sees a different write order.
     epi_seen = False
+    _kicks_seen = 0          # --csr-trace: which kick's sample block is being laid out
+    _burst_seen = 0          # --csr-trace-burst: which last-burst pair is being laid out
+    # The "last descriptor burst of a submission" is the last `v` event before that
+    # submission's poll: what the status word does across it answers whether 0x100 is a
+    # response to a config write or something time-driven.
+    _last_burst = set()
+    if CSR_TRACE_BURST:
+        for _i, _e in enumerate(trace["trace"]):
+            if _e.get("kind") != "v":
+                continue
+            for _j in range(_i + 1, len(trace["trace"])):
+                _k = trace["trace"][_j].get("kind")
+                if _k == "v":
+                    break
+                if _k == "poll":
+                    _last_burst.add(_i)
+                    break
+    # DPU+0x100 is the layer-0 program's 40-word group (traced 2026-12-08); the 18x16 conv
+    # never writes it, so it is the one group the older table did not carry.
     VOFF = {"CNA+0x20": 0x20, "CORE+0x20": 0x20, "DPU+0x10": 0x10,
-            "DPU+0x90": 0x90, "DPU_RDMA+0x20": 0x20}
+            "DPU+0x90": 0x90, "DPU_RDMA+0x20": 0x20, "DPU+0x100": 0x100, "DPU+0x180": 0x180}
     VBASE = {"CNA+0x20": R_CNA, "CORE+0x20": R_CORE, "DPU+0x10": R_DPU,
-             "DPU+0x90": R_DPU, "DPU_RDMA+0x20": R_DMA}
-    for ev in trace["trace"]:
+             "DPU+0x90": R_DPU, "DPU_RDMA+0x20": R_DMA, "DPU+0x100": R_DPU, "DPU+0x180": R_DPU}
+    # Groups that mirror a live low-window block: the vendor copies the block
+    # [base, base+4n) into the group, so the words in the trace are the emulator's fixed-table
+    # answers, not the device's.  Which groups those are is a per-container fact, measured by
+    # marking the low addresses (2026-12-08: group word j came from low address 4*j for
+    # DPU+0x10, DPU+0x90, DPU_RDMA+0x20, CNA+0x20, CORE+0x20), and passed in explicitly.
+    live_groups = live_groups or {}
+    _seq_target = body        # the list the PREVIOUS event was emitted into
+    for idx, ev in enumerate(trace["trace"]):
+        if CSR_SEQ:
+            # "after event idx-1" is the same program point as "before event idx", so one
+            # record per event yields the whole ordered sequence with no extra reads; a poll
+            # event's own record is the "before entering the loop" sample.
+            if idx:
+                _seq_target.extend(seq_sample(_seq_idx(), R_OUT,
+                                              _seq_desc(trace["trace"][idx - 1])))
+            _seq_target = body
         k = ev["kind"]
         if k == "r":
             if ev["addr"] == 0x2C:
@@ -550,6 +934,8 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                     body.append("    lw    %s, 0(%s)" % (R_T1, R_T0))
             continue
         if k == "poll":
+            poll_label = 'diag_post_poll' if require_submission_status and owners[poll_position] is not None else 'diag_poll'
+            poll_position += 1
             if post_wait:
                 # post-submit wait contract: poll0 keeps the pre-submit readiness semantics,
                 # poll1..N complete only on a non-zero, non-busy sample
@@ -560,6 +946,11 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                 psw_poll(polls_seen, npoll, not fault_owned, body, ctl)
                 continue
             if diagnose:
+                if shared_diagnose and diagnostic_helper is not None:
+                    body += ["    jal   ra, " + poll_label]
+                    continue
+                if shared_diagnose:
+                    main_body, body = body, []
                 # Bounded, self-describing poll (reviewer R2-R4).  Rules:
                 #   * every CSR sample updates csr_last (last raw sample of any kind);
                 #   * raw_first keeps the first non-zero sample;
@@ -568,15 +959,30 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                 body += ["    lw    %s, %d(%s)" % (R_T0, SC["polls"], R_SCR),
                          "    addi  %s, %s, 1" % (R_T0, R_T0),
                          "    sw    %s, %d(%s)" % (R_T0, SC["stage"], R_SCR),
-                         "    addi  %s, zero, 0" % R_T2,           # iterations this segment
+                         *([] if require_submission_status else ["    addi  %s, zero, 0" % R_T2]),
                          "1:  csrr  %s, 0x7d0" % R_T1,
                          "    sw    %s, %d(%s)" % (R_T1, SC["csr_last"], R_SCR),
-                         "    beqz  %s, 2f" % R_T1,                # raw 0 => idle
+                         *(["    bnez  %s, diag_nonzero_status" % R_T1,
+                            "    lw    %s, %d(%s)" % (R_T0, SC["polls"], R_SCR),
+                            "    beqz  %s, 2f" % R_T0,
+                            "    addi  %s, %s, 1" % (R_T2, R_T2),
+                            "    li    %s, %d" % (R_T0, POLL_LIMIT),
+                            "    bge   %s, %s, 3f" % (R_T2, R_T0),
+                            "    j     1b",
+                            "diag_nonzero_status:"] if require_post_submit_status else
+                           ["    bnez  %s, diag_owned_nonzero" % R_T1,
+                            "    andi  %s, %s, 1" % (R_T0, R_T2),
+                            "    beqz  %s, 2f" % R_T0,
+                            "    addi  %s, %s, 2" % (R_T2, R_T2),
+                            "    li    %s, %d" % (R_T0, 2 * POLL_LIMIT),
+                            "    bge   %s, %s, 3f" % (R_T2, R_T0),
+                            "    j     1b", "diag_owned_nonzero:"] if require_submission_status else
+                           ["    beqz  %s, 2f" % R_T1]),
                          "    lw    %s, %d(%s)" % (R_T0, SC["raw_first"], R_SCR),
                          "    bnez  %s, 5f" % R_T0,
                          "    sw    %s, %d(%s)" % (R_T1, SC["raw_first"], R_SCR),
-                         "5:  addi  %s, %s, 1" % (R_T2, R_T2),
-                         "    li    %s, %d" % (R_T0, POLL_LIMIT),
+                         "5:  addi  %s, %s, %d" % (R_T2, R_T2, 2 if require_submission_status else 1),
+                         "    li    %s, %d" % (R_T0, POLL_LIMIT * (2 if require_submission_status else 1)),
                          "    bge   %s, %s, 3f" % (R_T2, R_T0),
                          "    li    %s, %d" % (R_T0, POLL_MASK),
                          "    and   %s, %s, %s" % (R_T1, R_T1, R_T0),
@@ -606,7 +1012,12 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                          # then stop and dump with reason=2 intact (reviewer R10 P2-2).
                          "    j     9f",
                          "2:",                                   # idle: fall into common exit
-                         "9:  lw    %s, %d(%s)" % (R_T0, SC["polls"], R_SCR),
+                         "9:",
+                         *(["    srli  %s, %s, 1" % (R_T2, R_T2)] if require_submission_status else []),
+                         "    lw    %s, %d(%s)" % (R_T0, SC["polls"], R_SCR),
+                         *(["    li    %s, 6" % R_T1,
+                            "    remu  %s, %s, %s" % (R_T0, R_T0, R_T1)]
+                           if shared_diagnose else []),
                          "    slli  %s, %s, 2" % (R_T0, R_T0),
                          "    add   %s, %s, %s" % (R_T0, R_SCR, R_T0),
                          "    lw    %s, %d(%s)" % (R_T1, SC["csr_last"], R_SCR),
@@ -622,10 +1033,45 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                          # (reason=1) continues, because the trace owns that branch action
                          "    lw    %s, %d(%s)" % (R_T0, SC["reason"], R_SCR),
                          "    li    %s, 2" % R_T1,
-                         "    beq   %s, %s, 6f" % (R_T0, R_T1),
+                         # 6f is the dump at the very end of a layer-scale program: a
+                         # direct beq cannot reach it (+-4 KB), so branch over a jal (1 MB)
+                         "    bne   %s, %s, 7f" % (R_T0, R_T1),
+                         "    jal   zero, 6f",
+                         "7:",
                          ]   # NOTE: no "stop on reason" here -- the vendor keeps submitting
                              # after its fault path, and the trace already carries those
                              # branch writes, so the replay must keep going too.
+                if shared_diagnose:
+                    if stop_after_poll:
+                        body += ["    lw    %s, %d(%s)" % (R_T0, SC["polls"], R_SCR),
+                                 "    li    %s, %d" % (R_T1, stop_after_poll),
+                                 "    bltu  %s, %s, diag_poll_return" % (R_T0, R_T1),
+                                 "    jal   zero, 6f", "diag_poll_return:"]
+                    if completion_rechecks:
+                        body += ["    lw    %s, %d(%s)" % (R_T0, SC["polls"], R_SCR),
+                                 "    li    %s, 2" % R_T1,
+                                 "    bltu  %s, %s, completion_rechecks_done" % (R_T0, R_T1)]
+                        for recheck in range(completion_rechecks):
+                            label = "completion_recheck_%d" % recheck
+                            body += ["    li    %s, 0" % R_T2,
+                                     label + ":",
+                                     "    csrr  %s, 0x7d0" % R_T1,
+                                     "    sw    %s, %d(%s)" % (R_T1, SC["csr_last"], R_SCR),
+                                     "    li    %s, %d" % (R_T0, POLL_MASK),
+                                     "    and   %s, %s, %s" % (R_T1, R_T1, R_T0),
+                                     "    li    %s, %d" % (R_T0, POLL_BUSY),
+                                     "    bne   %s, %s, %s_done" % (R_T1, R_T0, label),
+                                     "    addi  %s, %s, 1" % (R_T2, R_T2),
+                                     "    li    %s, %d" % (R_T0, POLL_LIMIT),
+                                     "    bltu  %s, %s, %s" % (R_T2, R_T0, label),
+                                     "    li    %s, 2" % R_T1,
+                                     "    sw    %s, %d(%s)" % (R_T1, SC["reason"], R_SCR),
+                                     "    jal   zero, 6f",
+                                     label + "_done:"]
+                        body += ["completion_rechecks_done:"]
+                    diagnostic_helper = body + ["    ret"]
+                    body = main_body + ["    jal   ra, " + poll_label]
+                    continue
                 polls_seen += 1
                 if stop_after_poll and polls_seen >= stop_after_poll:
                     # prefix truncation: keep the vendor's write order intact, just stop
@@ -638,6 +1084,12 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                 # masked == busy -> keep waiting; ANY other non-zero raw -> write
                 # PC+0x40 = 0x007fffff and PC+0x804 = 1, then continue.  The trace must NOT
                 # carry those two writes, so the control flow is their only owner.
+                if POLL_BOUNDED:
+                    # The wait itself is bounded and reports on exhaustion: an unbounded one
+                    # leaves PC+0x60 unwritten and the run ends as rc=-1 (bounded_poll_asm).
+                    # The bound is counted in t2, so the report re-reads the raw sample.
+                    body += _runtime_branch_bounded(poll_position, ack)
+                    continue
                 body += ["1:  csrr  %s, 0x7d0" % R_T1,
                          "    beqz  %s, 2f" % R_T1,
                          "    mv    %s, %s" % (R_T2, R_T1),
@@ -645,15 +1097,21 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                          "    and   %s, %s, %s" % (R_T1, R_T1, R_T0),
                          "    li    %s, %d" % (R_T0, POLL_BUSY),
                          "    beq   %s, %s, 1b" % (R_T1, R_T0),
-                         "    lui   %s, 2048" % R_T1,
-                         "    addi  %s, %s, -1" % (R_T1, R_T1),
-                         "    sw    %s, 64(%s)" % (R_T1, R_PC),
-                         "    li    %s, 1" % R_T1,
-                         "    li    %s, %d" % (R_T0, 0xFFF00804),
-                         "    sw    %s, 0(%s)" % (R_T1, R_T0),
+                         *(  ["    lui   %s, 2048" % R_T1,
+                              "    addi  %s, %s, -1" % (R_T1, R_T1),
+                              "    sw    %s, 64(%s)" % (R_T1, R_PC)]
+                             if ack in ("both", "pc40") else []),
+                         *(  ["    li    %s, 1" % R_T1,
+                              "    li    %s, %d" % (R_T0, 0xFFF00804),
+                              "    sw    %s, 0(%s)" % (R_T1, R_T0)]
+                             if ack in ("both", "pc804") else []),
                          "2:"]
                 continue
             if poll_simple:
+                if POLL_BOUNDED:
+                    # Bounded and reporting, like every other poll (bounded_poll_asm).
+                    body += poll_trap_asm("ps%d" % poll_position)
+                    continue
                 # The trace already contains the vendor's fault-path registers inline
                 # (PC+0x40 / PC+0x804 -- see C-48), so the poll itself must NOT add them;
                 # it only reproduces the control flow that produced that write order.
@@ -664,6 +1122,14 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                          "    li    %s, %d" % (R_T0, POLL_BUSY),
                          "    beq   %s, %s, 1b" % (R_T1, R_T0),
                          "2:"]
+                continue
+            if POLL_BOUNDED:
+                # raw 0 => idle, busy-only => keep polling, anything else is the vendor's fault
+                #   sample -- but bounded and reporting (see bounded_poll_asm): the unbounded
+                #   form leaves PC+0x60 unwritten when the DPU never idles, which the host can
+                #   only report as -1 (results/2026-12-11-entry-exec E2/E6).
+                body += (poll_trap_seq_asm("fp%d" % poll_position, R_OUT) if CSR_SEQ
+                         else poll_trap_asm("fp%d" % poll_position))
                 continue
             # faithful build: raw 0 => idle, busy-only => keep polling, anything else would
             #   fall through; that is why only the diagnostic build is used for faults.
@@ -688,6 +1154,8 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
         # the mailbox pair belongs to the epilogue, so anything the trace places after it is
         # emitted after it too (see the emit_body docstring)
         out = post if (epi_seen and post is not None) else body
+        if CSR_SEQ:
+            _seq_target = out
         if k == "v16":
             if not lutext:
                 raise SystemExit("trace event 'v16' at 0x%08x needs --lutext (16-bit element "
@@ -721,23 +1189,46 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
             nw += 1
             continue
         if k == "v" and vector:
+            if idx in _last_burst:
+                out += csr_dump(CSR_TRACE_BURST,
+                                CSR_TRACE_BASE + 32 * CSR_TRACE_BURST * _burst_seen, R_OUT,
+                                " BEFORE the last burst of submission %d" % _burst_seen)
             key = "%s+0x%x" % split_addr(addr)
             if key not in VOFF:
                 raise SystemExit("vector store to unexpected group %s" % key)
             n = len(ev["words"])
-            if n > 64:
-                raise SystemExit("group of %d words exceeds VLMAX for e32,m8" % n)
-            payload.extend(ev["words"])
+            if n > V32_VLMAX:
+                raise SystemExit("group of %d words exceeds measured e32,m8 VLMAX %d; "
+                                 "recapture the vendor trace" % (n, V32_VLMAX))
+            src_base = live_groups.get(addr)
+            if src_base is None:
+                padding = (-len(payload)) % 4
+                if padding:
+                    payload.extend([0] * padding)
+                    out.append("    addi  %s, %s, %d" % (R_TBL, R_TBL, 4 * padding))
+                payload.extend(ev["words"])
             # vsetivli's AVL is a 5-bit uimm, so 32-word groups need the register form
             if n <= 31:
                 out.append("    vsetivli zero, %d, e32, m8, ta, ma" % n)
             else:
                 out.append("    li    %s, %d" % (R_T1, n))
                 out.append("    vsetvli zero, %s, e32, m8, ta, ma" % R_T1)
-            out.append("    vle32.v v8, (%s)" % R_TBL)
-            out.append("    addi  %s, %s, %d" % (R_T0, VBASE[key], VOFF[key]))
-            out.append("    vse32.v v8, (%s)" % R_T0)
-            out.append("    addi  %s, %s, %d" % (R_TBL, R_TBL, 4 * n))
+            if src_base is None:
+                out.append("    vle32.v v8, (%s)" % R_TBL)
+                out.append("    addi  %s, %s, %d" % (R_T0, VBASE[key], VOFF[key]))
+                out.append("    vse32.v v8, (%s)" % R_T0)
+                out.append("    addi  %s, %s, %d" % (R_TBL, R_TBL, 4 * n))
+            else:
+                out.append("    li    %s, %d" % (R_T0, src_base))
+                out.append("    vle32.v v8, (%s)          # live low-window block" % R_T0)
+                out.append("    addi  %s, %s, %d" % (R_T0, VBASE[key], VOFF[key]))
+                out.append("    vse32.v v8, (%s)" % R_T0)
+            if idx in _last_burst:
+                out += csr_dump(CSR_TRACE_BURST,
+                                CSR_TRACE_BASE + 32 * CSR_TRACE_BURST * _burst_seen
+                                + 16 * CSR_TRACE_BURST, R_OUT,
+                                " AFTER the last burst of submission %d" % _burst_seen)
+                _burst_seen += 1
             nw += n
             continue
         if k == "v":
@@ -757,7 +1248,11 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                 # after the pair, never before it
                 epi_seen = True
                 continue
-            if addr == 0x70:                 # DDMA handshake: value must come from 0x04
+            if addr == 0x70 and DDMA_LITERAL is not None:
+                li(R_T1, DDMA_LITERAL, out)
+                li(R_T0, 0x70, out)
+                out.append("    sw    %s, 0(%s)" % (R_T1, R_T0))
+            elif addr == 0x70:               # DDMA handshake: value must come from 0x04
                 out += ["    addi  %s, zero, 4" % R_T0,
                         "    lw    %s, 0(%s)" % (R_T1, R_T0),
                         "    srli  %s, %s, 16" % (R_T1, R_T1),
@@ -767,6 +1262,10 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
                 li(R_T1, ev["value"], out)
                 li(R_T0, addr, out)
                 out.append("    sw    %s, 0(%s)" % (R_T1, R_T0))
+                if kick_delay and addr == 0xFFF00808:
+                    out += ["    li    %s, %d" % (R_T2, kick_delay),
+                            "kd: addi  %s, %s, -1" % (R_T2, R_T2),
+                            "    bnez  %s, kd" % R_T2]
             nw += 1
             continue
         blk, off = split_addr(addr)
@@ -792,21 +1291,89 @@ def emit_body(trace: dict, vector: bool = False, payload_sub: int = 0,
         else:
             li(R_T1, ev["value"], out)
         sw(R_T1, addr, blk, out)
+        if CSR_TRACE and addr == 0xFFF00808:
+            # ---- sampling: what does the status word actually do right after a kick? ------
+            # Each sample is drained bytewise (one byte per 32-bit slot) because the host read
+            # path exports fp16 and would lose an arbitrary 32-bit word.  Samples of one kick
+            # occupy CSR_TRACE * 16 bytes, kicks are laid out in submission order, and the
+            # dumps between two reads are the measurement's own overhead (~13 instructions).
+            _base = CSR_TRACE_BASE + 16 * CSR_TRACE * _kicks_seen
+            out += csr_dump(CSR_TRACE, _base, R_OUT,
+                            " after kick %d" % _kicks_seen)
+        if kick_delay and addr == 0xFFF00808:
+            # pacing: give the DPU time to consume a submission before the next one is
+            # written.  t2 is a scratch in this emitter and is never live across the store.
+            out += ["    li    %s, %d" % (R_T2, kick_delay),
+                    "8:  addi  %s, %s, -1" % (R_T2, R_T2),
+                    "    bnez  %s, 8b" % R_T2]
         nw += 1
+        if addr == 0xFFF00808:
+            _kicks_seen += 1
+    if CSR_SEQ:
+        _seq_target.extend(seq_sample(_seq_idx(), R_OUT,
+                                      "after the last event (%s)"
+                                      % _seq_desc(trace["trace"][-1])))
+        if len(CSR_SEQ_LOG) != seq_count(trace):
+            raise SystemExit("--csr-seq layout is %d records, the emission produced %d"
+                             % (seq_count(trace), len(CSR_SEQ_LOG)))
+    if diagnostic_helper is not None:
+        entries = (["diag_poll:", "    li    %s, 0" % R_T2,
+                    "    j     diag_poll_common", "diag_post_poll:",
+                    "    li    %s, 1" % R_T2, "diag_poll_common:"]
+                   if require_submission_status else ["diag_poll:"])
+        body += ["    j diag_poll_end"] + entries + diagnostic_helper + ["diag_poll_end:"]
     return body, nw, payload
 
 
-def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
+def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False, init_prefix: int = 0,
+          live_groups: dict = None, ack: str = "both", kick_delay: int = 0,
           payload_sub: int = 0, emit_payload: bool = True, scratch_sub: int = 0,
           diagnose: bool = False, stop_after_poll: int = 0, poll_simple: bool = False,
           runtime_branch: bool = False, branch_too: bool = False,
           post_wait: bool = False, diag_out_bytes: int = 0, lutext: bool = False,
           input_capacity: int = 0, input_logical: int = 0, no_mailbox_tail: bool = False,
-          out_slot: int = 1
+          out_slot: int = 1, shared_diagnose: bool = False, preserve_output: bool = False,
+          completion_rechecks: int = 0, require_post_submit_status: bool = False,
+          require_submission_status: bool = False, exec_params_sub: int = None
           ) -> tuple[str, int, int, int]:
     # a payload is needed by the e32 register groups (--vector) and by the e16 LUT bursts
     # (--lutext); everything that places or anchors it is keyed on this
     payload_used = bool(vector or lutext)
+    global SEQ_NEXT, CSR_SEQ_SLOTS
+    SEQ_NEXT = 0
+    del CSR_SEQ_LOG[:]
+    nseq = seq_count(trace) if CSR_SEQ else 0
+    CSR_SEQ_SLOTS = nseq
+    if CSR_SEQ:
+        # The sequence is designed for the plain bounded poll; every other poll variant owns
+        # its own scratch block or control flow and would be a different experiment.
+        if not POLL_BOUNDED:
+            raise SystemExit("--csr-seq samples inside the bounded poll: pass --bounded-poll")
+        if diagnose or post_wait or poll_simple or runtime_branch or branch_too:
+            raise SystemExit("--csr-seq covers the plain bounded poll only")
+        if out_slot != 1:
+            raise SystemExit("--csr-seq records into io_addr1, i.e. --out-slot 1")
+        if SET_SP:
+            raise SystemExit("--csr-seq keeps the entry sample in t1, which --set-sp uses")
+        # a record store is `sw reg, imm(io1)` and imm is 12-bit: the area has to stay below
+        # 0x800.  74 records (52 events + 5 polls x 4 iterations + entry) need 1480 B, so the
+        # window is full at that size -- a longer trace needs the offset formed in a register.
+        if CSR_SEQ_BASE + CSR_SEQ_REC * nseq - 4 > 0x7FF:
+            raise SystemExit("--csr-seq needs %d B from 0x%x, past the 12-bit store range "
+                             "0x7ff: shorten the trace or form the offset in a register"
+                             % (CSR_SEQ_REC * nseq, CSR_SEQ_BASE))
+    if shared_diagnose and not diagnose:
+        raise SystemExit("shared diagnostic polling requires --diagnose")
+    if type(completion_rechecks) is not int or completion_rechecks not in (0, 1, 2):
+        raise SystemExit("completion rechecks must be 0, 1 or 2")
+    if completion_rechecks and (not shared_diagnose or not diagnose or post_wait):
+        raise SystemExit("completion rechecks require shared diagnostic polling without post-wait")
+    if require_post_submit_status and (not shared_diagnose or not diagnose or post_wait):
+        raise SystemExit("post-submit status requires shared diagnostic polling without post-wait")
+    if require_submission_status and (not shared_diagnose or not diagnose or post_wait or require_post_submit_status or completion_rechecks):
+        raise SystemExit("submission status requires exclusive shared diagnostic polling")
+    if preserve_output and (not diagnose or not shared_diagnose or stop_after_poll):
+        raise SystemExit("--preserve-output requires complete --diagnose --shared-diagnose execution")
     # ---- output slot (--out-slot) -----------------------------------------------------
     # The output tensor is the LAST io slot of the container: 1 for a single-input container
     # (io order [input, output], so io_addr1), 2 for a two-input one ([x, y, out], so io_addr2).
@@ -836,6 +1403,9 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
     if post_wait:
         check_psw_ctl(capacity, input_logical, ctl)
     npoll = sum(1 for ev in trace["trace"] if ev.get("kind") == "poll")
+    diagnostic_polls = min(npoll, stop_after_poll) if stop_after_poll else npoll
+    if diagnose and not shared_diagnose and diagnostic_polls > 6:
+        raise SystemExit("--diagnose has six record slots; use --shared-diagnose for longer traces")
     if post_wait:
         if diagnose or poll_simple or runtime_branch or branch_too or stop_after_poll:
             raise SystemExit("post-submit wait cannot be combined with the diagnostic poll "
@@ -852,7 +1422,17 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
     # poll owns them there -- exactly as the hand-written normal.S does.
     fault_owned = any(ev.get("kind") == "w" and ev.get("addr") in (0xFFF00040, 0xFFF00804)
                       for ev in trace["trace"])
-    ep_sub = trace["header"]["exec_params_sub"]
+    # `exec_params_sub` is threaded in by main() as the value MEASURED from the destination
+    # image (DMXE minus the image base).  The trace header stays the fallback for callers that
+    # have no image (tests, unit-level builds).  A plan header is a claim about the container
+    # the plan was taken from, and applying it to another container silently biases the anchor:
+    # the 2026-12-11 E2/E2c container read every runtime slot 0xC0 high exactly this way.
+    if exec_params_sub is not None:
+        ep_sub = exec_params_sub
+    elif EP_SUB_OVERRIDE is not None:
+        ep_sub = EP_SUB_OVERRIDE
+    else:
+        ep_sub = trace["header"]["exec_params_sub"]
     # exec_params is reached IMAGE-RELATIVE (auipc), exactly as the vendor program does and
     # as the v3 mobilenet probe did successfully.  An earlier revision read it at a "fixed
     # absolute" address; that was wrong and, together with a 16-byte boot-entry coordinate
@@ -868,6 +1448,12 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
     # instructions, which is exactly how an earlier revision biased the vector payload by
     # several words.  Emitted first, the anchor pc is simply code_sub.
     n_head_insn = 0
+    if init_prefix:
+        for _ev in trace["trace"][:init_prefix]:
+            if _ev.get("kind") == "w" and not isinstance(_ev.get("src"), dict):
+                li(R_T1, _ev["value"], head)
+                li(R_T0, _ev["addr"], head)
+                head.append("    sw    %s, 0(%s)" % (R_T1, R_T0))
     if payload_used:
         dp = (payload_sub - code_sub) & 0xFFFFFFFF
         ph = ((dp + 0x800) >> 12) & 0xFFFFF
@@ -878,8 +1464,19 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
                  "    addi  %s, %s, %d" % (R_T2, R_T2, pl),
                  "    add   %s, %s, %s" % (R_TBL, R_TBL, R_T2)]
         n_head_insn += 4
+    if CSR_SEQ:
+        # ---- the entry sample: the first thing the program reads --------------------------
+        # After the payload anchor (whose pc must stay == code_sub) and before the exec_params
+        # anchor (whose pc is counted from the instructions emitted so far), so no load, store
+        # or MMIO access precedes it.  t1 carries the raw sample to its record below and is not
+        # written by anything in between.
+        head.append("    csrr  %s, 0x7d0                   # --csr-seq: ENTRY sample" % R_T1)
     # ---- exec_params is reached IMAGE-RELATIVE (auipc), like the vendor program ----
-    ep_pc = code_sub + 4 * n_head_insn
+    # pc of the anchor below, counted from the instructions ACTUALLY emitted into `head` so
+    # far (`_n_instr` skips directives/labels; every emitted line here is a real instruction,
+    # `li` included).  Counting the declared blocks by hand (`n_head_insn`) missed the
+    # `--init-prefix` writes, which walk the anchor that many instructions down the image.
+    ep_pc = code_sub + 4 * _n_instr(head)
     d = (ep_sub - ep_pc) & 0xFFFFFFFF
     hi = ((d + 0x800) >> 12) & 0xFFFFF
     lo = d - ((hi << 12) & 0xFFFFFFFF)
@@ -890,6 +1487,11 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
              "    addi  %s, %s, %d" % (R_T0, R_T0, lo),
              "    add   %s, %s, %s" % (R_EP, R_EP, R_T0)]
     n_head_insn += 4
+    if SET_SP:
+        head += ["    # ---- vendor prologue: sp = [ep+0x28] + [ep+0x2C] ----",
+                 "    lw    %s, 40(%s)" % (R_T1, R_EP),
+                 "    lw    %s, 44(%s)" % (R_T2, R_EP),
+                 "    add   sp, %s, %s" % (R_T1, R_T2)]
     head += ["    lui   %s, 262144" % R_MASK,          # 0x40000000
             "    addi  %s, %s, -1" % (R_MASK, R_MASK),  # -> 0x3fffffff
             ("    lw    %s, %d(%s)" % (R_IO2, 0x98, R_EP) if out_slot != 1 else
@@ -899,12 +1501,68 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
             "    lw    %s, 136(%s)" % (R_IO0, R_EP),
             "    and   %s, %s, %s" % (R_IO0, R_IO0, R_MASK),
             "    lw    %s, 144(%s)" % (R_IO1, R_EP),
-            "    and   %s, %s, %s" % (R_IO1, R_IO1, R_MASK),
-            "    lw    %s, 4(%s)" % (R_T1, R_EP),      # core id -> per-core table index
-            "    slli  %s, %s, 3" % (R_T1, R_T1),
-            "    add   %s, %s, %s" % (R_T1, R_EP, R_T1),
-            "    lw    %s, 16(%s)" % (R_INT, R_T1),
-            "    and   %s, %s, %s" % (R_INT, R_INT, R_MASK)]
+            "    and   %s, %s, %s" % (R_IO1, R_IO1, R_MASK)]
+    if CSR_SEQ:
+        # t1 still holds the sample read before the exec_params anchor: record it as soon as
+        # the output pointer exists, then pre-fill every remaining slot with the sentinel so an
+        # unreached sample point cannot be misread as "read 0".
+        head += seq_record(R_T1, _seq_idx(), R_IO1,
+                           "entry: first status read of the program")
+        # ---- NO pre-fill ---------------------------------------------------------------
+        # A 360-word sentinel pre-fill was emitted here first, and the device run of
+        # E4-S1 showed it is not free: records 1..6 came back holding the sentinel while
+        # every later record was written, and the status word in that container read a
+        # constant 0x00050000 where the un-sampled builds read 0.  The tag word alone
+        # already separates "reached" from "not reached" (a record writes its own index,
+        # and index 0 is the first store the program makes), so the pre-fill is gone.
+        _ = nseq
+    head += ["    lw    %s, 4(%s)" % (R_T1, R_EP),      # core id -> per-core table index
+             "    slli  %s, %s, 3" % (R_T1, R_T1),
+             "    add   %s, %s, %s" % (R_T1, R_EP, R_T1),
+             "    lw    %s, 16(%s)" % (R_INT, R_T1),
+             "    and   %s, %s, %s" % (R_INT, R_INT, R_MASK)]
+    if PROLOGUE_READS:
+        # The vendor program re-reads seven words out of its own image between the config
+        # writes (plan offsets 0x964/0xA18/0x9CC/0x9D0/0xA50/0xA58/0x9D8).  They are in the
+        # same coordinate as the `lw 4(a0)` core-id read just above, i.e. exec_params-relative,
+        # and the vendor discards their values too -- the probe is whether the ACCESS itself has
+        # a side effect (latch clear, calibration fetch) the DPU needs before it reports idle.
+        # a0 still holds exec_params here; the offsets are past the 12-bit immediate range, so
+        # each read costs four instructions.
+        _pr = [e["addr"] for e in trace["trace"]
+               if e.get("kind") == "r" and e.get("addr") not in (4, 0x2C)]
+        head.append("    # ---- the vendor's %d prologue reads (side-effect probe) ----" % len(_pr))
+        for _o in _pr:
+            head += ["    li    %s, %d" % (R_T2, _o),
+                     "    add   %s, %s, %s" % (R_T2, R_EP, R_T2),
+                     "    lw    %s, 0(%s)" % (R_T1, R_T2)]
+    if ZERO_EP:
+        head.append("    # ---- loader-contract probe: zero chosen exec_params fields ----")
+        for _o in ZERO_EP:
+            head += ["    sw    zero, %d(%s)" % (_o, R_EP)]
+    if DUMP_LITERAL:
+        head.append("    # ---- self-check: bytewise dump of a known constant ----")
+        _hi = (DUMP_LITERAL + 0x800) >> 12
+        _lo = ((DUMP_LITERAL & 0xFFF) ^ 0x800) - 0x800
+        head += ["    lui   %s, %d" % (R_T2, _hi), "    addi  %s, %s, %d" % (R_T2, R_T2, _lo)]
+        for _b in range(4):
+            if _b:
+                head += ["    srli  %s, %s, %d" % (R_T1, R_T2, 8 * _b)]
+            head += ["    andi  %s, %s, 255" % (R_T1, R_T2 if _b == 0 else R_T1),
+                     "    sw    %s, %d(%s)" % (R_T1, 4 * (DUMP_BASE_WORDS + _b), R_IO1)]
+    if DUMP_EP:
+        # Diagnostic: a0 still holds exec_params and a4 the io1 base, so a plain
+        # load/store pair copies words the host can then read back from the output.
+        # Dump one byte per 32-bit slot: values 0..255 are exact in fp16, so the
+        # host-side fp16-to-fp32 export loses nothing (arbitrary words do not survive).
+        head.append("    # ---- dump exec_params[0..%d) bytewise to io1 ----" % (4 * DUMP_EP))
+        for _i in range(DUMP_EP):
+            head += ["    lw    %s, %d(%s)" % (R_T2, 4 * _i, R_EP)]
+            for _b in range(4):
+                if _b:
+                    head += ["    srli  %s, %s, %d" % (R_T1, R_T2, 8 * _b)]
+                head += ["    andi  %s, %s, 255" % (R_T1, R_T2 if _b == 0 else R_T1),
+                         "    sw    %s, %d(%s)" % (R_T1, 4 * (DUMP_BASE_WORDS + 4 * _i + _b), R_IO1)]
     # a0 held exec_params and is dead from here on: reuse it as the diagnostic scratch
     # pointer, resolved auipc-relative at a known instruction position so the value is exact
     # in the emitted bytes (no absolute image address is ever hardcoded).
@@ -928,8 +1586,8 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
             #    other way round would wipe the captured fields with the zero pass.
             zeroed = [SC[k] for k in ("stage", "reason", "polls", "iters", "raw_first",
                                       "raw_gate", "csr_last", "mark", "zero")]
-            zeroed += list(range(SC_POLL_RAW, SC_POLL_RAW + 24)) + \
-                      list(range(SC_POLL_IT, SC_POLL_IT + 24))
+            zeroed += list(range(SC_POLL_RAW, SC_POLL_RAW + 24, 4)) + \
+                      list(range(SC_POLL_IT, SC_POLL_IT + 24, 4))
             head += ["    addi  %s, zero, 0" % R_T1]
             for _w in sorted(zeroed):
                 if _w == SC["mark"]:
@@ -994,12 +1652,15 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
             "    lui   %s, 1048325" % R_DMA]            # 0xfff05000
 
     post: list[str] = []     # device writes the trace places after the mailbox pair
-    body, nw, payload = emit_body(trace, vector=vector, payload_sub=payload_sub,
+    body, nw, payload = emit_body(trace, vector=vector, payload_sub=payload_sub, live_groups=live_groups, ack=ack, kick_delay=kick_delay,
                                   diagnose=diagnose, stop_after_poll=stop_after_poll,
                                   poll_simple=poll_simple, runtime_branch=runtime_branch,
                                   branch_too=branch_too, post_wait=post_wait, npoll=npoll,
                                   fault_owned=fault_owned, lutext=lutext, post=post,
-                                  ctl=ctl, out_reg=out_reg)
+                                  ctl=ctl, out_reg=out_reg, shared_diagnose=shared_diagnose,
+                                  completion_rechecks=completion_rechecks,
+                                  require_post_submit_status=require_post_submit_status,
+                                  require_submission_status=require_submission_status)
     if no_mailbox_tail:
         # ---- replay-only tail (--no-mailbox-tail) -------------------------------------
         # A trace whose program writes no completion record (the vendor's elementwise
@@ -1050,11 +1711,12 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
                 "    sw    %s, %d(%s)" % (R_T1, SC["reason"], R_SCR),   # 4 = report path",
                 "    li    %s, %d" % (R_T1, SCR_MARK),
                 "    sw    %s, %d(%s)" % (R_T1, SC["mark"], R_SCR),
+                *(["    j diag_report"] if preserve_output else []),
                 "6:  # ---- dump the whole scratch block into the output tensor ----"]
         for i in range(SC_NWORDS_TOTAL):
             tail += ["    lw    %s, %d(%s)" % (R_T0, 4 * i, R_SCR),
                      "    sw    %s, %d(%s)" % (R_T0, 4 * i, out_reg)]
-        tail += ["    # Report completion UNCONDITIONALLY as a *diagnostic* carrier: the only",
+        tail += ["diag_report:", "    # Report completion UNCONDITIONALLY as a *diagnostic* carrier: the only",
                  "    # verified host readback path needs the completion report, so a fault or",
                  "    # limit exit that stayed silent could never be seen.  The reason code in",
                  "    # the dumped block says what happened; reason != 4 is NOT a computed result.",
@@ -1067,11 +1729,27 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
                                 "    sw    %s, 12(%s)" % (R_T1, R_MBOX),       # 0x1c (image-relative)
                 "    li    %s, %d" % (R_T1, DONE_MAGIC),
                                 "    sw    %s, 16(%s)" % (R_T1, R_MBOX)]       # 0x20 (image-relative)
-        tail += post + ["    lw    %s, 28(%s)" % (R_T1, R_MBOX)]       # read 0x2c ONCE
-        if gate:
+        tail += post + ["    lw    %s, 28(%s)" % (R_T1, R_MBOX)]       # read the gate word ONCE
+        if gate and GATE_CLOSED_RECORD:
+            # --gate-closed-record: the gate itself is UNCHANGED (the completion word is still
+            # written only when bit0 is set).  The CLOSED arm gains a readback record, so a gate
+            # that never opens is measured instead of hung: a silent spin leaves the host with
+            # rc=255 and no exported buffer, i.e. nothing to read the sampled word out of.  The
+            # record uses the poll-marker convention at POLL_MARK_OFF in the output window.
+            tail += ["    andi  %s, %s, 1" % (R_T2, R_T1),
+                     "    bnez  %s, mb_report" % R_T2,
+                     "    li    %s, %d                      # gate closed: tag (903, 3)"
+                     % (R_T2, GATE_CLOSED_TAG),
+                     "    sw    %s, %d(%s)" % (R_T2, POLL_MARK_OFF, out_reg),
+                     "    sw    %s, %d(%s)                  # the raw gate word, both halfwords"
+                     % (R_T1, POLL_MARK_OFF + 4, out_reg)]
+        elif gate:
             tail += ["    andi  %s, %s, 1" % (R_T1, R_T1),
                      "    beqz  %s, 3f" % R_T1]
-        tail += ["    li    %s, 1" % R_T1,
+        # the numeric label 3 is the SELF-LOOP, so the closed-gate arm cannot share it: an open
+        # gate has to skip the record and land on the report, which needs its own label.
+        tail += (["mb_report:"] if (gate and GATE_CLOSED_RECORD) else []) + [
+                 "    li    %s, 1" % R_T1,
                  "    sw    %s, 96(%s)" % (R_T1, R_PC),       # PC+0x60 = 1
                  "3:  j     3b"]
     # ---- mailbox anchor: pc comes from the ASSEMBLED BYTES, never from counting lines ----
@@ -1081,6 +1759,10 @@ def build(trace: dict, code_sub: int, gate: bool = True, vector: bool = False,
     # the same instruction at the same pc.  This is what a source-line count got wrong twice
     # (U-23 and the +4 mailbox bias).
     def _with_anchor(tl: list, anchor_pc: int, label: str = None) -> list:
+        if MAILBOX_ABSOLUTE:
+            return (["%s:" % label] if label else []) + [
+                    "    # ---- mailbox base, absolute (vendor elementwise convention) ----",
+                    "    li    %s, 0" % R_MBOX] + tl
         _d = (MAILBOX_SUB - anchor_pc) & 0xFFFFFFFF
         _mh = ((_d + 0x800) >> 12) & 0xFFFFF
         _ml = _d - ((_mh << 12) & 0xFFFFFFFF)
@@ -1121,8 +1803,12 @@ def assemble(asm: str, code_sub: int) -> bytes:
         s, o, b = (os.path.join(td, n) for n in ("p.s", "p.o", "p.bin"))
         open(s, "w").write(asm)
         import subprocess
-        subprocess.run(["llvm-mc-16", "-triple=riscv32", "-mattr=+m,+a,+f,+v",
-                        "-filetype=obj", s, "-o", o], check=True, capture_output=True)
+        r = subprocess.run(["llvm-mc-16", "-triple=riscv32", "-mattr=+m,+a,+f,+v",
+                            "-filetype=obj", s, "-o", o], capture_output=True, text=True)
+        if r.returncode:
+            # keep the assembler's own diagnosis: a bare CalledProcessError hid the reason a
+            # --diagnose build failed (2026-12-08)
+            raise SystemExit("llvm-mc-16 failed:\n%s\n%s" % (r.stdout[-2000:], r.stderr[-4000:]))
         subprocess.run(["llvm-objcopy-16", "-O", "binary", "--only-section=.text",
                         o, b], check=True, capture_output=True)
         blob = open(b, "rb").read()
@@ -1207,6 +1893,22 @@ def _opv_int_writes(word: int) -> set:
     if funct3 == 0b111 or (funct6 == 0b010000 and funct3 == 0b010):
         return {(word >> 7) & 0x1F}
     return set()
+
+
+def exec_params_file_sub(data: bytes) -> int:
+    """FILE offset of the DMXE magic: where exec_params actually sits in this image.
+
+    The plan header carries the same number in plan coordinates, but that number describes the
+    container the plan was captured against.  The image is the authority (the header's copy was
+    0x90 for a container whose exec_params is at 0x80).
+    """
+    magic = data.find(b"NNRV")
+    if magic < 0:
+        raise SystemExit("NNRV magic missing; cannot locate exec_params")
+    hit = data.find(b"DMXE", magic)
+    if not 0 < hit - magic < 0x1000:
+        raise SystemExit("exec_params magic (DMXE) not found just after NNRV")
+    return hit
 
 
 def find_pcrel_anchor(prog: bytes, code_sub: int, code_end: int, reg: str) -> int:
@@ -1331,9 +2033,17 @@ def parse_verify_slots(text: str) -> dict:
 
 def verify(prog: bytes, blob: bytes, trace: dict, code_sub: int,
            expect_extra=None, code_end=None, expect_tail=None, info=None,
-           prefix_words=None, csr_seq=None, drop_addrs=None, slot_model=None) -> list[str]:
-    """Emulate our program and diff its device-write stream against the vendor trace."""
-    sub = trace["header"]["sub_base"]
+           prefix_words=None, csr_seq=None, drop_addrs=None, slot_model=None,
+           resolve_src=False, sub_override=None, ep_override=None) -> list[str]:
+    """Emulate our program and diff its device-write stream against the vendor trace.
+
+    resolve_src=False (the default) compares the trace's literal 'value' words exactly as
+    before.  resolve_src=True (--verify-src) additionally computes the trace's
+    'src': {slot, addend} words from the verification device model's own slot values, and takes
+    the image coordinates from sub_override/ep_override (the destination image) instead of the
+    plan header, which describes whatever container the plan was captured against.
+    """
+    sub = sub_override if sub_override is not None else trace["header"]["sub_base"]
     image = bytearray(blob[sub:]) + bytearray(0x40000)
     image[code_sub:code_sub + len(prog)] = prog
     start, end = code_sub, code_sub + len(prog)
@@ -1344,7 +2054,7 @@ def verify(prog: bytes, blob: bytes, trace: dict, code_sub: int,
     e = emu.Emu(bytes(image), code_sub, 4_000_000, decoded)
     if csr_seq:
         e.csr_done_seq = list(csr_seq)     # the contract needs a status sequence to advance
-    ep = trace["header"]["exec_params_sub"]
+    ep = ep_override if ep_override is not None else trace["header"]["exec_params_sub"]
     e.dev.update({0x0004: 0x00030067, ep + 0x00: 0x45584D44, ep + 0x04: 0x00000000,
                   ep + 0x08: 0x01110000, ep + 0x50: 0x00000001,
                   ep + 0x88: 0x02220000, ep + 0x90: 0x03330000, ep + 0x10: 0x04440000})
@@ -1352,6 +2062,36 @@ def verify(prog: bytes, blob: bytes, trace: dict, code_sub: int,
         # the plan's pointer words are slot-relative, so the verification device model must
         # carry the same slot sentinels the trace was taken with; --verify-slots supplies them
         e.dev.update({ep + off: val for off, val in slot_model.items()})
+    # The masked slot words the EMITTED program reads at run time (see build()'s head: every
+    # value is lw exec_params+off, then and MASK).  --verify-src resolves the plan's pointer
+    # words from these very words, so the two sides of the diff cannot disagree by construction.
+    SLOT_OFF = {"const_addr": 0x08, "internal_addr": 0x10, "io_addr0": 0x88,
+                "io_addr1": 0x90, "io_addr2": 0x98}
+
+    def slot_base(slot):
+        if slot not in SLOT_OFF:
+            raise SystemExit("the trace binds a pointer word to unknown slot %r; --verify-src "
+                             "knows %s" % (slot, sorted(SLOT_OFF)))
+        return e.dev.get(ep + SLOT_OFF[slot], 0) & MASK
+
+    def resolve(ev):
+        """The word the device sees for one trace write.
+
+        Default path: the trace's literal 'value' (unchanged).  --verify-src additionally models
+        the two transformations build() applies to a runtime-derived word:
+          * a 'src': {slot, addend} pointer -> (masked slot word from this model) + addend;
+          * the DDMA handshake at 0x70 -> [0x04] >> 16 (or --ddma-literal), which is what the
+            emitted program stores there, never the plan's placeholder.
+        """
+        if not resolve_src:
+            return ev["value"]
+        src = ev.get("src")
+        if isinstance(src, dict):
+            return (slot_base(src["slot"]) + src["addend"]) & 0xFFFFFFFF
+        if ev["addr"] == 0x70:
+            return (DDMA_LITERAL if DDMA_LITERAL is not None
+                    else (e.dev.get(0x04, 0) >> 16) & 0xFFFFFFFF)
+        return ev["value"]
     prev, same = None, 0
     while e.steps < 4_000_000:
         if not e.step():
@@ -1386,9 +2126,9 @@ def verify(prog: bytes, blob: bytes, trace: dict, code_sub: int,
                 for k, w in enumerate(t["words"]):
                     out.append((t["addr"] + 2 * k, w & 0xFFFF))
             elif t["kind"] == "w16":
-                out.append((t["addr"], t["value"] & 0xFFFF))
+                out.append((t["addr"], resolve(t) & 0xFFFF))
             elif t["kind"] == "w":
-                out.append((t["addr"], t["value"] & 0xFFFFFFFF))
+                out.append((t["addr"], resolve(t) & 0xFFFFFFFF))
         return out
 
     # Termination must be certified: a program that emits the right writes and then jumps
@@ -1452,6 +2192,84 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--json", default=None)
     ap.add_argument("--code-sub", default=None, help="override; default = first zero run")
+    ap.add_argument("--poll-mask", default=None,
+                    help="override POLL_MASK (default 0x80000300, also used by the official "
+                         "layer-0 program)")
+    ap.add_argument("--bounded-poll", action="store_true",
+                    help="emit the poll with an iteration bound (--poll-bound) and a reporting "
+                         "exit instead of the vendor's unbounded spin: on a bound hit or a "
+                         "fault sample the program marks the output window, writes PC+0x60=1 "
+                         "and stops, so a run that never idles ends with a diagnosis instead "
+                         "of rc=255.  Default OFF: the unbounded bytes are pinned by several "
+                         "tests and by the delivered container")
+    ap.add_argument("--poll-busy", default=None,
+                    help="override POLL_BUSY (default compare value 0x80000000)")
+    ap.add_argument("--kick-delay", type=int, default=0,
+                    help="countdown iterations after each 0xFFF00808 kick (pacing)")
+    ap.add_argument("--ack", default="both", choices=("both", "pc40", "pc804", "none"),
+                    help="--runtime-branch only: which acknowledgement words the non-busy branch writes")
+    ap.add_argument("--live-groups", default="",
+                    help="comma list addr=lowbase of groups that mirror a live low-window block "
+                         "(e.g. 0xfff05020=0x0); those groups are read at run time instead of "
+                         "baked from the trace")
+    ap.add_argument("--sub-base", default=None,
+                    help="file offset of the image origin the trace's coordinates are in.  "
+                         "Default: the destination container's own network_offset (the plan "
+                         "header's sub_base describes the container the plan was captured "
+                         "against and silently misplaces the program when it differs)")
+    ap.add_argument("--trust-trace-header", action="store_true",
+                    help="take header.sub_base / header.exec_params_sub as given instead of "
+                         "measuring them from the image.  Reproduces the pre-2026-12-12 bytes: "
+                         "the E2/E2c containers were built this way and their auipc-relative "
+                         "pointers are 0xC0 off")
+    ap.add_argument("--csr-trace", type=int, default=0, metavar="N",
+                    help="after EVERY kick, read the status CSR (0x7d0) N times in a row and dump "
+                         "the raw 32-bit samples bytewise into the output tensor (16 B per kick, "
+                         "starting at --csr-trace-base).  One device run then says whether the "
+                         "status ever leaves the reported value.  Default 0: bytes unchanged")
+    ap.add_argument("--csr-trace-burst", type=int, default=0, metavar="N",
+                    help="sample the status CSR N times immediately BEFORE and N times "
+                         "immediately AFTER the last descriptor burst of every submission "
+                         "(the window that decides whether 0x100 answers a config write or "
+                         "is time-driven).  Needs --vector.  Default 0: bytes unchanged")
+    ap.add_argument("--csr-trace-base", type=lambda x: int(x, 0), default=0x300,
+                    help="output-tensor byte offset of the CSR trajectory (default 0x300, well "
+                         "past the poll report's 0x200/0x204 words)")
+    ap.add_argument("--csr-seq", action="store_true",
+                    help="record an ORDERED status-CSR sequence: one sample at entry (before any "
+                         "MMIO access), one after every trace event, one before every poll and one "
+                         "per poll iteration 1/2/4/8, into a sentinel-prefilled record area of the "
+                         "output tensor (the table is written to --json as csr_seq).  Needs "
+                         "--bounded-poll.  Default off: bytes unchanged")
+    ap.add_argument("--emit-prologue-reads", action="store_true",
+                    help="replay the trace's non-0x2C 'r' events as exec_params-relative loads "
+                         "(the vendor's seven interleaved prologue reads).  Default OFF: the "
+                         "emitted bytes of the default path do not change")
+    ap.add_argument("--keep-entry", action="store_true",
+                    help="do not rewrite the container entry; some containers boot through their own stub")
+    ap.add_argument("--zero-ep-fields", default="", metavar="OFFS", help="comma separated exec_params byte offsets to zero (loader-contract probe)")
+    ap.add_argument("--dump-literal", default="0", metavar="V", help="bytewise dump one constant to io1 (dump-path self check)")
+    ap.add_argument("--dump-exec-params", type=int, default=0, metavar="N",
+                    help="copy N words of exec_params to the start of io1 (diagnostic)")
+    ap.add_argument("--own-boot-trampoline", action="store_true",
+                    help="write the four boot instructions ourselves instead of keeping the vendor bytes")
+    ap.add_argument("--set-sp", action="store_true",
+                    help="set sp from [ep+0x28]+[ep+0x2C] like the vendor prologue")
+    ap.add_argument("--init-prefix", type=int, default=0,
+                    help="emit the first N literal writes of the trace at the very start of the head")
+    ap.add_argument("--payload-sub", help="place the image payload here instead of right after the code")
+    ap.add_argument("--scratch-sub", default=None,
+                    help="absolute sub offset of the 112-byte scratch block; default "
+                         "code_sub+0x3000.  A program longer than 0x3000 needs an explicit "
+                         "value past its payload")
+    ap.add_argument("--replace-code-region", action="store_true",
+                    help="the caller replaces a whole vendor program: writing over the "
+                         "vendor's non-zero code region is intended, bounded by the image "
+                         "data the program reads at 0x20b40 (CLAIMS C-1289/C-1290)")
+    ap.add_argument("--ddma-literal", type=lambda x: int(x, 0), default=None,
+                    help="write this literal at 0x70 instead of deriving it from 0x04")
+    ap.add_argument("--mailbox-absolute", action="store_true",
+                    help="write the mailbox pair at absolute 0x1c/0x20 (vendor elementwise convention)")
     ap.add_argument("--no-verify", action="store_true")
     ap.add_argument("--vector", action="store_true",
                     help="write each register group with one vle32.v/vse32.v burst instead of "
@@ -1460,6 +2278,21 @@ def main() -> int:
                     help="DIAGNOSTIC build: bounded polls, stage/raw-CSR/iteration/exit-reason "
                          "in a scratch block dumped into the output tensor. This run reports "
                          "that the report path was reached, NOT that the math is correct.")
+    ap.add_argument("--shared-diagnose", action="store_true",
+                    help="--diagnose: share one bounded poll routine and retain the last six "
+                         "raw/iteration records in a ring (fits a complete decoder layer)")
+    ap.add_argument("--preserve-output", action="store_true",
+                    help="shared diagnostic polling: preserve numeric output only after all polls; "
+                         "abort paths still return a diagnostic block")
+    ap.add_argument("--completion-rechecks", type=int, choices=(0, 1, 2), default=0,
+                    help="after each post-submit shared poll, repeat the bounded non-busy "
+                         "CSR check without extra acknowledgements; excludes the readiness poll")
+    ap.add_argument("--require-post-submit-status", action="store_true",
+                    help="EXPERIMENTAL, not admitted for full Layer0: only readiness accepts "
+                         "zero; later polls require nonzero non-busy status (C-1732 rejects this contract)")
+    ap.add_argument("--require-submission-status", action="store_true",
+                    help="EXPERIMENTAL: require nonzero status only for polls owning an actual "
+                         "unconsumed kick; preserve zero-ready polls with no intervening submission")
     ap.add_argument("--branch-too", action="store_true",
                     help="diagnose composition (U-22): the poll ALSO performs the vendor "
                          "fault writes so their effect on the 0x2C gate can be measured")
@@ -1472,6 +2305,13 @@ def main() -> int:
     ap.add_argument("--stop-after-poll", type=int, default=0,
                     help="diagnostic only: stop submitting after the N-th poll (prefix "
                          "truncation). The vendor write order up to that point is unchanged.")
+    ap.add_argument("--verify-src", action="store_true",
+                    help="self-check only (never changes the emitted bytes), default OFF: resolve "
+                         "the plan's 'src': {slot, addend} pointer words from the verification "
+                         "device model's own masked slot values, and take sub_base / "
+                         "exec_params_sub from the DESTINATION image instead of the plan header. "
+                         "Without it a plan that carries pointer writes fails the self-check "
+                         "with KeyError('value'), because only literal 'value' words are known.")
     ap.add_argument("--verify-slots", default=None,
                     help="verification only (never changes the emitted bytes): slot sentinels "
                          "for the self-check's device model, as offsets from exec_params, e.g. "
@@ -1496,6 +2336,18 @@ def main() -> int:
                          "poll.  The emitted write stream is then exactly the trace's, which is "
                          "what the self-check compares.  Default off: the emitted bytes of the "
                          "default path do not change")
+    ap.add_argument("--mailbox-sub", default=None, metavar="HEX",
+                    help="image-relative mailbox anchor constant (default 0x10, the archived "
+                         "builds' value).  0x00 is the VENDOR epilogue's own base: writes land at "
+                         "image+0x0C / +0x10 and the gate reads image+0x1C (see --gate-closed-"
+                         "record).  Default off: the emitted bytes of the default path do not "
+                         "change")
+    ap.add_argument("--gate-closed-record", action="store_true",
+                    help="with the gate ON: when the gate word's bit0 is 0, write a tag + the "
+                         "raw word into the output window (poll-marker convention, 0x200) and "
+                         "still report, instead of spinning silently with nothing exported.  The "
+                         "open-gate path is untouched, so a successful run's output is unchanged. "
+                         "Default off: the emitted bytes of the default path do not change")
     ap.add_argument("--no-gate", action="store_true",
                     help="report completion unconditionally (DIAGNOSTIC ONLY: this is a "
                          "deliberate deviation from the vendor protocol, see PREDICTION-E1b)")
@@ -1529,9 +2381,74 @@ def main() -> int:
                          "diagnostic block.  The trace carries no tensor sizes, so this is "
                          "geometry input like --code-sub, never a default.")
     a = ap.parse_args()
+    global MAILBOX_ABSOLUTE, DDMA_LITERAL, SET_SP, OWN_BOOT, DUMP_EP, DUMP_LITERAL, ZERO_EP
+    global PROLOGUE_READS, MAILBOX_SUB, GATE_CLOSED_RECORD
+    MAILBOX_ABSOLUTE = bool(getattr(a, "mailbox_absolute", False))
+    if a.mailbox_sub is not None:
+        MAILBOX_SUB = int(a.mailbox_sub, 0)
+    GATE_CLOSED_RECORD = bool(a.gate_closed_record)
+    DDMA_LITERAL = getattr(a, "ddma_literal", None)
+    SET_SP = bool(getattr(a, "set_sp", False))
+    DUMP_EP = int(getattr(a, "dump_exec_params", 0) or 0)
+    DUMP_LITERAL = int(str(getattr(a, "dump_literal", "0")), 0)
+    ZERO_EP = [int(x, 0) for x in str(getattr(a, "zero_ep_fields", "")).split(",") if x.strip()]
+    OWN_BOOT = bool(getattr(a, "own_boot_trampoline", False))
+    PROLOGUE_READS = bool(getattr(a, "emit_prologue_reads", False))
+    global CSR_TRACE, CSR_TRACE_BASE
+    CSR_TRACE = max(0, int(getattr(a, "csr_trace", 0) or 0))
+    CSR_TRACE_BASE = int(getattr(a, "csr_trace_base", 0x300))
+    global CSR_TRACE_BURST
+    CSR_TRACE_BURST = max(0, int(getattr(a, "csr_trace_burst", 0) or 0))
+    global CSR_SEQ
+    CSR_SEQ = bool(getattr(a, "csr_seq", False))
     trace = json.load(open(a.trace))
     blob = bytearray(open(a.model, "rb").read())
-    sub = trace["header"]["sub_base"]
+    # ---- the two coordinates below are FACTS ABOUT THE DESTINATION IMAGE ------------------
+    # A plan's header records the container the plan was CAPTURED against; re-using it for a
+    # different container shifts every write and every auipc-relative pointer with no error at
+    # all.  results/2026-12-11-entry-exec2's E2/E2c took both from the vendor 1.2.0 plan
+    # (sub_base 0x948, exec_params_sub 0x90) and wrote into a container whose image starts at
+    # 0x898, so the program ran with a0 = image+0x140 instead of +0x80 (every runtime slot read
+    # 0xC0 high) and a6 = image+0xC0 instead of +0x10 (the whole mailbox pair, including the
+    # completion gate's 0x2C read, 0xB0 high).  Both numbers are now measured from the file
+    # being written; the plan's copies are only cross-checked.
+    global EP_SUB_OVERRIDE
+    image_base = CSA.parse_layout(bytes(blob))["network_offset"]
+    declared_sub = trace["header"].get("sub_base")
+    declared_ep = trace["header"]["exec_params_sub"]
+    ep_file = exec_params_file_sub(bytes(blob))
+    if a.trust_trace_header:
+        sub, EP_SUB_OVERRIDE = declared_sub, declared_ep
+    else:
+        # ---- the origin: known conventions only, and the plan's claim is checked ----------
+        # Two coordinate origins are in use: image_base == NNRV (this round's 1.2.0 containers
+        # and the round's own shells) and image_base == NNRV - 0x10 (the family
+        # rk1828_min_container.py builds, where plans say sub_base = network_offset - 0x10).
+        # Anything else means the plan was captured against a different container: the program
+        # would still be PLACED correctly (the entry is compensated by sub - NNRV) but the
+        # mailbox anchor is formed from MAILBOX_SUB relative to that origin, which is how E2's
+        # a6 landed at image+0xC0 instead of +0x10.
+        sub = int(a.sub_base, 0) if a.sub_base is not None else (
+            declared_sub if declared_sub is not None else image_base)
+        if sub not in (image_base, image_base - 0x10):
+            raise SystemExit(
+                "the plan's header.sub_base is 0x%x but this container's image starts at 0x%x: "
+                "neither the NNRV origin nor the 16-byte-prefixed one, so the plan was captured "
+                "against another container (E2's was: sub_base 0x948, image 0x898, a6 = "
+                "image+0xC0 instead of +0x10).  Re-derive the plan from this container or pass "
+                "--sub-base 0x%x (--trust-trace-header reproduces the pre-fix bytes)."
+                % (sub, image_base, image_base))
+        # ---- exec_params: MEASURED, never taken from the plan -----------------------------
+        # The delta an auipc must carry is a difference of FILE offsets, so it is
+        # (DMXE - origin) whatever the origin is; the plan's copy of that number is a claim
+        # about a different container and was 0x90 (E2 = a0 offset by 0xC0) here.
+        EP_SUB_OVERRIDE = ep_file - sub
+        if declared_ep != EP_SUB_OVERRIDE:
+            print("note: the plan's header.exec_params_sub is 0x%x but exec_params (DMXE) is at "
+                  "file 0x%x, i.e. 0x%x relative to the origin 0x%x: emitting the MEASURED value "
+                  "(every runtime slot would be 0x%x bytes off otherwise)"
+                  % (declared_ep, ep_file, EP_SUB_OVERRIDE, sub, declared_ep - EP_SUB_OVERRIDE),
+                  file=sys.stderr)
 
     if a.post_submit_wait:
         for _flag, _name in ((a.diagnose, "--diagnose"), (a.poll_simple, "--poll-simple"),
@@ -1551,13 +2468,36 @@ def main() -> int:
                                  "be combined with %s (which exists to write one)" % _name)
     pw = {"post_wait": a.post_submit_wait, "diag_out_bytes": a.diag_out_bytes or 0,
           "input_capacity": a.input_capacity or 0, "input_logical": a.input_logical or 0,
-          "no_mailbox_tail": a.no_mailbox_tail, "out_slot": a.out_slot}
+          "no_mailbox_tail": a.no_mailbox_tail, "out_slot": a.out_slot,
+          "shared_diagnose": a.shared_diagnose, "preserve_output": a.preserve_output,
+          "completion_rechecks": a.completion_rechecks,
+          "require_post_submit_status": a.require_post_submit_status,
+          "require_submission_status": a.require_submission_status}
     if a.input_logical and not a.input_capacity:
         raise SystemExit("--input-logical needs --input-capacity")
     in_capacity = a.input_capacity or DEFAULT_INPUT_CAPACITY
     in_ctl = psw_ctl_offsets(in_capacity)
 
+    global POLL_MASK, POLL_BUSY, POLL_BOUNDED
+    POLL_BOUNDED = bool(getattr(a, "bounded_poll", False))
+    if a.poll_mask is not None:
+        POLL_MASK = int(a.poll_mask, 0)
+    if a.poll_busy is not None:
+        POLL_BUSY = int(a.poll_busy, 0)
     gate = not a.no_gate
+    if GATE_CLOSED_RECORD:
+        for _flag, _name in ((a.no_gate, "--no-gate"), (a.diagnose, "--diagnose"),
+                             (a.post_submit_wait, "--post-submit-wait"),
+                             (a.no_mailbox_tail, "--no-mailbox-tail"),
+                             (a.csr_seq, "--csr-seq")):
+            if _flag:
+                raise SystemExit("--gate-closed-record reads the gate word back through the "
+                                 "output window, which %s already owns" % _name)
+    lg = {}
+    for item in (a.live_groups or "").split(","):
+        if item.strip():
+            k, v = item.split("=")
+            lg[int(k, 0)] = int(v, 0)
     payload_sub = None
     scratch_sub = 0
     pay = bool(a.vector or a.lutext)     # the image payload (e32 groups and/or e16 LUT halfwords)
@@ -1565,7 +2505,7 @@ def main() -> int:
         # payload lives immediately after the code, so the code size must be known first:
         # pass 1 emits no payload, pass 2 places it on the next 8-byte boundary.
         asm1, nw1, _, _ = build(trace, 0x0, gate=gate, vector=a.vector, emit_payload=False,
-                                scratch_sub=0x3000, diagnose=a.diagnose, stop_after_poll=a.stop_after_poll,
+                                scratch_sub=0x3000, live_groups=lg, ack=a.ack, kick_delay=a.kick_delay, diagnose=a.diagnose, stop_after_poll=a.stop_after_poll, init_prefix=a.init_prefix,
                                 poll_simple=a.poll_simple, lutext=a.lutext,
                                 runtime_branch=a.runtime_branch, branch_too=a.branch_too, **pw)
         est = 4 * asm1.count("\n") + 64
@@ -1573,34 +2513,43 @@ def main() -> int:
                     else find_code_sub(bytes(blob), sub, est + 2048))
         # pass 1 must include the scratch-pointer block, otherwise .org for the payload
         # would land before the end of the real code (llvm rejects a backwards .org)
+        sc = int(a.scratch_sub, 0) if a.scratch_sub else code_sub + 0x3000
         asm1, _, _, _ = build(trace, code_sub, gate=gate, vector=a.vector, emit_payload=False,
-                              scratch_sub=code_sub + 0x3000, diagnose=a.diagnose, stop_after_poll=a.stop_after_poll,
+                              scratch_sub=sc, live_groups=lg, ack=a.ack, kick_delay=a.kick_delay, diagnose=a.diagnose, stop_after_poll=a.stop_after_poll, init_prefix=a.init_prefix,
                                 poll_simple=a.poll_simple, lutext=a.lutext,
                                 runtime_branch=a.runtime_branch, branch_too=a.branch_too, **pw)
         code_len = len(assemble(asm1, code_sub))
-        payload_sub = (code_sub + code_len + 7) & ~7
+        payload_sub = (code_sub + code_len + 15) & ~15
+        if a.payload_sub:
+            payload_sub = int(a.payload_sub, 0)
         asm, nwrites, plen, build_anchor = build(trace, code_sub, gate=gate, vector=a.vector,
                                             payload_sub=payload_sub,
-                                            scratch_sub=code_sub + 0x3000,
-                                            diagnose=a.diagnose, stop_after_poll=a.stop_after_poll,
+                                            scratch_sub=sc, live_groups=lg, ack=a.ack, kick_delay=a.kick_delay,
+                                            diagnose=a.diagnose, stop_after_poll=a.stop_after_poll, init_prefix=a.init_prefix,
                                 poll_simple=a.poll_simple, lutext=a.lutext,
                                 runtime_branch=a.runtime_branch, branch_too=a.branch_too, **pw)
         prog = assemble(asm, code_sub)
-        if any(blob[sub + code_sub:sub + code_sub + len(prog)]):
+        if not a.replace_code_region and any(blob[sub + code_sub:sub + code_sub + len(prog)]):
             raise SystemExit("target region (code+payload) is not zero-filled")
+        if a.replace_code_region:
+            lo, hi = CODE_REPLACE_WINDOW
+            if code_sub < lo or code_sub + len(prog) > hi:
+                raise SystemExit("program 0x%x..0x%x leaves the replaceable window [0x%x,0x%x)"
+                                 % (code_sub, code_sub + len(prog), lo, hi))
     else:
-        est = 4 * build(trace, 0x0, gate=gate, scratch_sub=0x3000,
-                        diagnose=a.diagnose, stop_after_poll=a.stop_after_poll,
+        est = 4 * build(trace, 0x0, gate=gate, scratch_sub=0x3000, live_groups=lg, ack=a.ack, kick_delay=a.kick_delay,
+                        diagnose=a.diagnose, stop_after_poll=a.stop_after_poll, init_prefix=a.init_prefix,
                                 poll_simple=a.poll_simple,
                                 runtime_branch=a.runtime_branch, branch_too=a.branch_too, **pw)[0].count("\n") + 128
         code_sub = int(a.code_sub, 0) if a.code_sub else find_code_sub(bytes(blob), sub, est)
+        sc = int(a.scratch_sub, 0) if a.scratch_sub else code_sub + 0x3000
         asm, nwrites, _, build_anchor = build(trace, code_sub, gate=gate,
-                                         scratch_sub=code_sub + 0x3000, diagnose=a.diagnose, stop_after_poll=a.stop_after_poll,
+                                         scratch_sub=sc, live_groups=lg, ack=a.ack, kick_delay=a.kick_delay, diagnose=a.diagnose, stop_after_poll=a.stop_after_poll, init_prefix=a.init_prefix,
                                 poll_simple=a.poll_simple,
                                 runtime_branch=a.runtime_branch, branch_too=a.branch_too, **pw)
         prog = assemble(asm, code_sub)
 
-    scratch_sub = code_sub + 0x3000
+    scratch_sub = sc
     npoll_used = sum(1 for ev in trace["trace"] if ev.get("kind") == "poll")
     fault_owned_used = any(ev.get("kind") == "w"
                            and ev.get("addr") in (0xFFF00040, 0xFFF00804)
@@ -1611,8 +2560,11 @@ def main() -> int:
     if code_sub + len(prog) > scratch_sub:
         raise SystemExit("program (0x%x..0x%x) would run into the scratch block at 0x%x"
                          % (code_sub, code_sub + len(prog), scratch_sub))
-    if any(blob[sub + scratch_sub:sub + scratch_sub + 4 * nscr]):
+    if not a.replace_code_region and any(blob[sub + scratch_sub:sub + scratch_sub + 4 * nscr]):
         raise SystemExit("diagnostic scratch region 0x%x is not zero-filled" % scratch_sub)
+    if a.replace_code_region and scratch_sub + 4 * nscr > CODE_REPLACE_WINDOW[1]:
+        raise SystemExit("scratch block 0x%x would run into the data range at 0x%x"
+                         % (scratch_sub, CODE_REPLACE_WINDOW[1]))
     if not a.no_verify:
         pass
     # expected tail self-loop pc, from the assembled layout (code bytes only).  In a vector
@@ -1640,18 +2592,26 @@ def main() -> int:
                           code_end=code_end, expect_tail=tail_pc, info=exit_info,
                           prefix_words=(prefix_words_through_poll(trace, a.stop_after_poll)
                                         if a.stop_after_poll else None),
-                          csr_seq=([0, PSW_DONE_SAMPLE] if a.post_submit_wait else None),
+                          csr_seq=([0, PSW_DONE_SAMPLE] if (a.post_submit_wait or a.require_post_submit_status or a.require_submission_status) else None),
                           drop_addrs=({0xFFF00040, 0xFFF00804}
-                                      if (a.post_submit_wait and not fault_owned_used)
+                                      if ((a.post_submit_wait and not fault_owned_used) or
+                                          ((a.require_post_submit_status or a.require_submission_status) and a.branch_too))
                                       else None),
-                          slot_model=parse_verify_slots(a.verify_slots))
+                          slot_model=parse_verify_slots(a.verify_slots),
+                          resolve_src=bool(getattr(a, "verify_src", False)),
+                          sub_override=sub if getattr(a, "verify_src", False) else None,
+                          ep_override=(EP_SUB_OVERRIDE if getattr(a, "verify_src", False)
+                                       else None))
         # every pc-relative pointer must land where the vendor form puts it, checked on
         # the emitted bytes: a6 (mailbox) = image_base+0x10, a0 (exec_params) = +ep_sub
         want = {R_MBOX: (1, MAILBOX_SUB)}
         if not scratch_sub:
             # whenever a scratch block is used, a0 is later reused as the scratch pointer, so
             # its final value is legitimately not exec_params; a6 is always checked
-            want[R_EP] = (1, trace["header"]["exec_params_sub"])
+            # the value the build actually used: measured from the image (EP_SUB_OVERRIDE)
+            # unless the caller pinned it, never a second read of the same plan header
+            want[R_EP] = (1, EP_SUB_OVERRIDE if EP_SUB_OVERRIDE is not None
+                          else trace["header"]["exec_params_sub"])
         anchor_pc = find_pcrel_anchor(prog, code_sub, code_end, R_MBOX)
         if not anchor_pc:
             problems.append("no unique `auipc %s, 0` in the code region (found none or several)"
@@ -1675,17 +2635,26 @@ def main() -> int:
         self_check = "pass"
 
     off = sub + code_sub
+    if OWN_BOOT:
+        # the runtime enters 16 bytes before the program; the vendor used to own
+        # those four instructions, nops are enough (C-1635)
+        t = sub + code_sub - 16
+        blob[t:t + 16] = b"\x13\x00\x00\x00" * 4
     blob[off:off + len(prog)] = prog
     magic = bytes(blob).find(b"NNRV")
     ent_base = magic - sub
     old = struct.unpack_from("<I", blob, magic + 0x08)[0]
-    struct.pack_into("<I", blob, magic + 0x08, code_sub - ent_base)   # entry is magic-relative
+    if getattr(a, "keep_entry", False):
+        struct.pack_into("<I", blob, magic + 0x08, old)   # --keep-entry: leave the entry untouched
+    else:
+        struct.pack_into("<I", blob, magic + 0x08, code_sub - ent_base)   # entry is magic-relative
     open(a.out, "wb").write(bytes(blob))
     rec = {"trace": os.path.abspath(a.trace), "model": os.path.abspath(a.model),
            "out": os.path.abspath(a.out),
            "code_sub": hex(code_sub), "code_file": hex(off),
            "program_bytes": len(prog), "device_writes": nwrites,
-           "entry": {"old": hex(old), "new": hex(code_sub - ent_base),
+           "entry_kept": bool(getattr(a, "keep_entry", False)),
+           "entry": {"old": hex(old), "new": hex(old if getattr(a, "keep_entry", False) else code_sub - ent_base),
                      "new_sub": hex(code_sub), "entry_base": hex(ent_base)},
            "self_check": self_check,
            "self_check_exit": exit_info if not a.no_verify else None,
@@ -1693,11 +2662,26 @@ def main() -> int:
            "scratch_sub": hex(scratch_sub) if scratch_sub else None,
            "gate": ("post-submit wait: report unconditional, verdict in the diagnostic block"
                     if a.post_submit_wait else
-                    ("vendor (0x2c bit0)" if not a.no_gate else "DISABLED (diagnostic)")),
+                    ("diagnostic report unconditional; reason is not a numeric verdict" if a.diagnose else
+                     ("vendor (0x2c bit0)" if not a.no_gate else "DISABLED (diagnostic)"))),
            "group_write": ("vle32.v/vse32.v burst" if a.vector else "individual sw")
            + (" + vle16.v/vse16.v e16 bursts" if a.lutext else ""),
            "lutext": bool(a.lutext),
            "diagnose": bool(a.diagnose),
+           "preserve_output": bool(a.preserve_output),
+           "completion_rechecks": a.completion_rechecks,
+           "require_post_submit_status": a.require_post_submit_status,
+           "require_submission_status": a.require_submission_status,
+           "poll_owners": poll_owners(trace) if a.require_submission_status else None,
+           "verification_csr_sequence": ([0, PSW_DONE_SAMPLE]
+                                         if (a.post_submit_wait or a.require_post_submit_status or a.require_submission_status) else None),
+           "output_contract": ("numeric after all polls; diagnostic block on abort"
+                               if a.preserve_output else
+                               ("diagnostic block" if a.diagnose else "numeric")),
+           "diagnostic_ring": ({"slots": 6, "raw_offset": SC_POLL_RAW,
+                                "iterations_offset": SC_POLL_IT,
+                                "slot_for_stage": "(stage - 1) % 6"}
+                               if a.shared_diagnose else None),
            "post_submit_wait": bool(a.post_submit_wait),
            "no_mailbox_tail": bool(a.no_mailbox_tail),
            "out_slot": a.out_slot,
@@ -1725,6 +2709,12 @@ def main() -> int:
            } if a.post_submit_wait else None),
            "stop_after_poll": a.stop_after_poll or None,
            "scratch_layout": {k: hex(v) for k, v in SC.items()} if a.diagnose else None,
+           "csr_seq": ({"base": hex(CSR_SEQ_BASE), "record_bytes": CSR_SEQ_REC,
+                        "sentinel": hex(CSR_SEQ_SENT), "count": len(CSR_SEQ_LOG),
+                        "tag_offset": 16,
+                        "samples": [{"index": i, "offset": hex(seq_offset(i)),
+                                     "label": lab} for i, lab in CSR_SEQ_LOG]}
+                       if CSR_SEQ else None),
            "payload_sub": hex(payload_sub) if payload_sub is not None else None,
            "source_sha256": hashlib.sha256(open(a.model, "rb").read()).hexdigest(),
            "patched_sha256": hashlib.sha256(bytes(blob)).hexdigest(),
