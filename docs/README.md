@@ -18,6 +18,7 @@
 | 主题 | 入口及范围 |
 |---|---|
 | 芯片差异 | [chips](../chips/README.md)，区分 RK3588 与其他目标 |
+| RK1828/RKNN3 迁移盘点 | [rk1828-portability](../chips/rk1828-portability.md)，RK3588 能力分档可直接迁移/需适配/暂不具备 |
 | 硬件和数据类型 | [hardware-overview](../hardware-overview.md)、[datatypes](../datatypes.md) |
 | MatMul 映射与布局 | [matmul-as-conv](../matmul-as-conv.md)、[tile-layouts](../encodings/tile-layouts.md) |
 | 寄存器命令与 task | [regcmd-task-model](../encodings/regcmd-task-model.md) |

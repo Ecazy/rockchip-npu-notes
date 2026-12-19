@@ -36,6 +36,13 @@ state of the port. Its register encoding lives separately in
 [rk3576-regcmd.md](rk3576-regcmd.md), being large enough, and concrete enough as an implemented
 emitter with a gate, to warrant its own file.
 
+The RK1828 is a different generation with a different software stack (RKNN3, coprocessor over
+PCIe), so it gets a capability-transfer audit rather than a parameter sheet:
+[rk1828-portability.md](rk1828-portability.md) classifies 45 capabilities built on the RK3588 as
+directly transferable, adaptable, or currently not adaptable. Its load-bearing claim is that the
+datapath algebra and the measurement/acceptance methodology transfer, while the command-generation
+and submission stack does not — the RK1828 has no host-side regcmd path at all.
+
 [porting-patterns.md](porting-patterns.md) is the cross-chip sheet. It states what the RK3588 and
 RK3576 pair establishes about porting to a third part:
 

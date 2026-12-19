@@ -1,0 +1,46 @@
+{
+ "date": "2026-11-21",
+ "kind": "flatbuffers structural scan",
+ "correction": "previous analysis sampled 0x3e0 (8 bytes late) and wrongly concluded 'not FlatBuffers'",
+ "block": {
+  "start": "0x3d8",
+  "end": "0x9d8",
+  "size": 1536,
+  "padding_after": 8
+ },
+ "root": {
+  "offset_field": "0x18",
+  "table": "0x3f0",
+  "vtable": "0x3dc",
+  "vtable_len": 20,
+  "object_size": 40,
+  "field_offsets": [
+   0,
+   4,
+   8,
+   0,
+   12,
+   16,
+   24,
+   32
+  ]
+ },
+ "cross_checks": {
+  "f5": "const size 182272",
+  "f6": "weight file size 3744768 (exact)",
+  "f7": "internal mem size 5569536"
+ },
+ "not_verified": [
+  "schema",
+  "task/segment descriptor presence",
+  "full reachable object graph"
+ ],
+ "outputs": {
+  "HANDOFF.md": "8a50f62a33cdf1d9d40b06d4c26ae3865ed969a7667790816bd128cc728fc837",
+  "rt_output0.npy": "30168dc76703886b4999a3620c033ddb9814d4c485f4bbb74059836e1ca11121",
+  "DECISION-D3.manifest.json": "d7a299521bdbf4a4c7ad3d9aa50db8ea3b3d66d70cd3efda2d1bc9212642144a",
+  "DECISION-D3.md": "28bbdfeea8a03e4380c83d0b9e54a82ec601ce19b7ec93594a7fc32dafc2d788",
+  "PLAN.md": "555f0be89a769004815ede3b1dfd7cd9c8781aa5d71084c3c19e7a99d631f955",
+  "FBS-DECODE-PLAN.md": "f739a596d876acaa3ac868e55ebeca9111b9b28cd6eefc02cff0b82fa7527249"
+ }
+}

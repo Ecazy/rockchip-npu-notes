@@ -18,6 +18,14 @@ __pycache__/
 /.codex/
 /.opencode*/
 /.opencode*.json
+/.reviewer-loop/
+
+docs/CODEX-REVIEWER-LOOP.md
+tmp/
+/research/rk1828-program/tools/**/*.so
+/.rk1828-*.lock
+/rt_output0.npy
+/research/rk1828-program/rt_output0.npy
 
 # Workspace builds and exported documentation packages.
 /build*/
@@ -30,6 +38,13 @@ CTestTestfile.cmake
 /Testing/
 
 /research/rknpu-vendor/experiments/results/*
+/research/rknpu2-matmul-validation/
+/research/rk1828-program/results
+/research/rk1828-program/containers
+/research/rk1828-program/.venv
+*.lock
+/research/rk1828/*/*.json
+/research/rk1828/multi-task/artifacts
 
 # Independent upstream checkouts; their index and provenance remain tracked.
 /research/upstream-components/*/
@@ -37,3 +52,6 @@ CTestTestfile.cmake
 # Validation output. Custom-ops and vendor research have scoped local rules.
 /research/validation/*/build-*/
 /research/validation/*/*.tgz
+
+# local pre-migration backup (not part of the deliverable)
+.backup/

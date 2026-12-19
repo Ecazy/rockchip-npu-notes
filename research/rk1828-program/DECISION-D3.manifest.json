@@ -1,0 +1,40 @@
+{
+ "date": "2026-11-20",
+ "kind": "decision record",
+ "decision": "D3 triggered: data-level control achieved; control-flow control refuted; route B blocked on segment/task table",
+ "evidence": {
+  "hw": "results/2026-11-20-hw/README.md",
+  "harden": "results/2026-11-20-harden/README.md",
+  "g_safe": "results/2026-11-20-g-safe/README.md"
+ },
+ "achieved": [
+  "official baseline + frozen oracle",
+  "version domain frozen",
+  "G-safe 3/3 worst 18s",
+  "H5=RKNRV_P1",
+  "container 4-segment decomposition + locate/length formula",
+  "data-level injection with predicted effect",
+  "CNA geometry field decode",
+  "self-built sub-image accepted by loader"
+ ],
+ "refuted": [
+  "H9a own RV32 program injection (7 paths)",
+  "data-level task transplant",
+  "entry_point as hijack point"
+ ],
+ "open": [
+  "segment/task enumeration table in sub-image",
+  "table<->exec_params binding",
+  "weight binding",
+  "host MSG_RUN semantics"
+ ],
+ "next": "try runtime debug log (transferSetLogLevel / g_trans_log_level) before further bisection",
+ "untested": [
+  "firmware reflash path",
+  "manual power cycle"
+ ],
+ "outputs": {
+  "DECISION-D3.md": "acabb4455225499765df0c98b0c9ebd8b5ffffc7df4dc8367ea6c0c623b84c23",
+  "PLAN.md": "555f0be89a769004815ede3b1dfd7cd9c8781aa5d71084c3c19e7a99d631f955"
+ }
+}
