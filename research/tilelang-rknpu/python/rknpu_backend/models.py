@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import os
 import struct
 import threading
 import time
@@ -175,6 +176,15 @@ class RunStats:
     host_action_bytes: int = 0
     plans: list[dict[str, Any]] = field(default_factory=list)
     host_actions: list[dict[str, Any]] = field(default_factory=list)
+    # O(1) row lookup for steady-state accounting.  Disabled by default so the
+    # old linear path remains available for an A/B control.
+    _plan_index: dict[str, dict[str, Any]] = field(
+        default_factory=dict, init=False, repr=False, compare=False)
+    _host_action_index: dict[str, dict[str, Any]] = field(
+        default_factory=dict, init=False, repr=False, compare=False)
+    _use_index: bool = field(
+        default_factory=lambda: os.environ.get("SMOLLM_STATS_INDEX", "1") == "1",
+        init=False, repr=False, compare=False)
 
     @staticmethod
     def _phase(phase: str) -> str:
@@ -207,11 +217,15 @@ class RunStats:
         self.host_action_us += float(elapsed_us)
         self.host_action_bytes += nbytes
         self._phase_add(phase, elapsed_us)
-        row = next((r for r in self.host_actions if r["name"] == name), None)
+        row = (self._host_action_index.get(name)
+               if self._use_index else
+               next((r for r in self.host_actions if r["name"] == name), None))
         if row is None:
             row = {"name": name, "phase": phase, "calls": 0,
                    "elapsed_us": 0.0, "host_bytes": 0}
             self.host_actions.append(row)
+            if self._use_index:
+                self._host_action_index[name] = row
         row["calls"] += 1
         row["elapsed_us"] += float(elapsed_us)
         row["host_bytes"] += nbytes
@@ -249,7 +263,9 @@ class RunStats:
         self._phase_add(phase, elapsed_us)
         # Aggregate repeated calls so a full test-set evaluation has a bounded
         # report (one row per logical plan) rather than one row per batch.
-        row = next((r for r in self.plans if r["name"] == name), None)
+        row = (self._plan_index.get(name)
+               if self._use_index else
+               next((r for r in self.plans if r["name"] == name), None))
         if row is None:
             row = {"name": name, "kind": "rkplan", "phase": phase, "calls": 0,
                    "repeat_count": 0,
@@ -267,6 +283,8 @@ class RunStats:
                    "task_count": 0, "submit_count": 0,
                    "bridge_bytes": 0}
             self.plans.append(row)
+            if self._use_index:
+                self._plan_index[name] = row
         row["calls"] += int(calls)
         row["repeat_count"] += int(repeats)
         row["elapsed_us"] += float(elapsed_us)

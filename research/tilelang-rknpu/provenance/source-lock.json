@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-10-20T11:29:57Z",
+  "generated_utc": "2026-11-04T02:30:48Z",
   "tilelang": {
     "repository": "https://github.com/tile-ai/tilelang",
     "tag": "v0.1.15",
@@ -28,7 +28,12 @@
   "patches": [],
   "patch_policy": "no patches are applied to TileLang or TVM; the backend only reads their public Python objects",
   "backends_files_hashed": {
-    "python/rknpu_backend/frontend/tilelang_adapter.py": "41708d91eea0ac839ab3ae99a1abaa2a14f4403a3a68075a11299381c4ba75dc",
-    "scripts/lock_source.py": "882bd2213b1208864e7b379609b50537a0ff16b7ec50fb66dc66747438b611e2"
+    "python/rknpu_backend/frontend/tir_utils.py": "762580a3f6db4e264eaf0c0852656e83e8851836bbdcbb6983dd1beb362ad913",
+    "python/rknpu_backend/frontend/staged_launch.py": "00901a4d6128c4fd6c0628a4eb8253746583345bad7915661038db7ddbb5a945",
+    "python/rknpu_backend/frontend/full_logical_rewrite.py": "297d101d0f5e2850d9e3dd9c29e818777d041b43157132e2c8b7b5b718c1feba",
+    "python/rknpu_backend/frontend/logical_schedule.py": "9cd18bc2267e4e9122421a7b138a49c8a54a82e88ea093b21beeef0de504ed3c",
+    "python/rknpu_backend/frontend/tilelang_lowering.py": "6572387ee74cdb97266fb948918d710fb829a7e069325a9f106f610cb1f0358b",
+    "python/rknpu_backend/passes/dag.py": "725c42157a3619b647a6a2f1d4b7595e6ebdfdc1b7d950e9b9393e928b88df10",
+    "scripts/lock_source.py": "35f146d6135c3298b0b02c8502b7dec6e207c6a403e82540caa9b1d2fc59017d"
   }
 }

@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -893,6 +894,93 @@ def _smollm_embed_padded(inputs: dict[str, np.ndarray],
     return {"x": out}
 
 
+# RoPE cos/sin tables depend only on (theta, head_dim, positions), so the same
+# 30 layers x 2 tensors per forward can share one table instead of rebuilding
+# inv_freq / freqs / cos / sin / concatenation every call.  The cached values are
+# the identical float32 arrays the uncached path would compute, so results are
+# bit-identical; only the per-call construction is skipped.
+_ROPE_TABLE_CACHE: dict[tuple[int, float, int, int], tuple[np.ndarray, np.ndarray]] = {}
+_ROPE_TABLE_CACHE_LIMIT = 1024
+_ROPE_TABLE_CACHE_ENABLED = os.environ.get("SMOLLM_ROPE_CACHE", "1") == "1"
+_ROPE_TABLE_CACHE_STATS = {"hits": 0, "misses": 0}
+
+
+def rope_table_cache_info() -> dict:
+    return {"enabled": bool(_ROPE_TABLE_CACHE_ENABLED),
+            "entries": len(_ROPE_TABLE_CACHE),
+            "hits": int(_ROPE_TABLE_CACHE_STATS["hits"]),
+            "misses": int(_ROPE_TABLE_CACHE_STATS["misses"])}
+
+
+def _rope_tables(theta: float, dim: int, pos: np.ndarray
+                 ) -> tuple[np.ndarray, np.ndarray]:
+    """cos/sin for `pos`; cached when it is a contiguous range."""
+    contiguous = pos.size > 0 and int(pos[0]) >= 0 and np.array_equal(
+        pos, np.arange(int(pos[0]), int(pos[0]) + int(pos.size), dtype=pos.dtype))
+    key = None
+    if _ROPE_TABLE_CACHE_ENABLED and contiguous:
+        key = (int(dim), float(theta), int(pos[0]), int(pos.size))
+        cached = _ROPE_TABLE_CACHE.get(key)
+        if cached is not None:
+            _ROPE_TABLE_CACHE_STATS["hits"] += 1
+            return cached
+    inv = np.power(np.float32(theta),
+                   -np.arange(0, dim, 2, dtype=np.float32) / np.float32(dim))
+    freqs = pos.astype(np.float32)[:, None] * inv[None, :]
+    emb = np.concatenate((freqs, freqs), axis=-1)
+    cos = np.cos(emb).astype(np.float32)[:, None, :]
+    sin = np.sin(emb).astype(np.float32)[:, None, :]
+    if key is not None:
+        _ROPE_TABLE_CACHE_STATS["misses"] += 1
+        if len(_ROPE_TABLE_CACHE) >= _ROPE_TABLE_CACHE_LIMIT:
+            _ROPE_TABLE_CACHE.clear()
+        _ROPE_TABLE_CACHE[key] = (cos, sin)
+    return cos, sin
+
+
+def _smollm_rope_qk(inputs: dict[str, np.ndarray],
+                    attrs: dict[str, Any]) -> dict[str, np.ndarray]:
+    """RoPE for q and k in one call, without concatenating q with k.
+
+    q and k may have different head counts but share positions, head_dim and the
+    already-FP32 cos/sin tables.  Each tensor runs the identical per-element FP32
+    sequence as smollm.rope_half and is narrowed to FP16 exactly once on its own,
+    so no extra copy is traded for the saved call.
+    """
+    _action_attrs(attrs, set())
+    q = np.asarray(inputs['x'])
+    k = np.asarray(inputs['k'])
+    cos = np.asarray(inputs['cos'])
+    sin = np.asarray(inputs['sin'])
+    for name, arr in (('q', q), ('k', k)):
+        if arr.dtype != _F16 or arr.ndim != 3:
+            reject(RK_E_SHAPE, 'smollm.rope_qk requires FP16 3-D q and k',
+                   stage='host_action',
+                   actual=[name, str(arr.dtype), list(arr.shape)])
+        if arr.shape[0] != cos.shape[0]:
+            reject(RK_E_SHAPE, 'smollm.rope_qk rows must equal position count',
+                   stage='host_action',
+                   actual=[name, int(arr.shape[0]), int(cos.shape[0])])
+    if cos.dtype != np.float32 or sin.dtype != np.float32:
+        reject(RK_E_INVALID, 'smollm.rope_qk needs FP32 cos/sin',
+               stage='host_action')
+    if cos.shape != sin.shape or cos.ndim != 3 or cos.shape[1] != 1             or cos.shape[2] != q.shape[-1]:
+        reject(RK_E_SHAPE,
+               'smollm.rope_qk cos/sin must be FP32 [rows,1,head_dim] and match',
+               stage='host_action',
+               actual=[list(cos.shape), list(sin.shape), int(q.shape[-1])])
+    if q.shape[-1] != k.shape[-1] or q.shape[-1] % 2:
+        reject(RK_E_SHAPE, 'smollm.rope_qk head_dim must match and be even',
+               stage='host_action', actual=[list(q.shape), list(k.shape)])
+    half = q.shape[-1] // 2
+    out = {}
+    for name, arr in (('y', q), ('k', k)):
+        xf = arr.astype(np.float32)
+        rotated = np.concatenate((-xf[..., half:], xf[..., :half]), axis=-1)
+        out[name] = np.ascontiguousarray(xf * cos + rotated * sin, dtype=np.float16)
+    return out
+
+
 def _smollm_rope(inputs: dict[str, np.ndarray],
                  attrs: dict[str, Any]) -> dict[str, np.ndarray]:
     _action_attrs(attrs, {"theta", "interleaved"})
@@ -918,13 +1006,7 @@ def _smollm_rope(inputs: dict[str, np.ndarray],
         reject(RK_E_SHAPE, "smollm.rope positions must be non-negative",
                stage="host_action", actual=int(pos.min()))
     dim = x.shape[-1]
-    inv = np.power(np.float32(theta),
-                   -np.arange(0, dim, 2, dtype=np.float32) /
-                   np.float32(dim))
-    freqs = pos.astype(np.float32)[:, None] * inv[None, :]
-    emb = np.concatenate((freqs, freqs), axis=-1)
-    cos = np.cos(emb).astype(np.float32)[:, None, :]
-    sin = np.sin(emb).astype(np.float32)[:, None, :]
+    cos, sin = _rope_tables(theta, dim, pos)
     xf = x.astype(np.float32)
     half = dim // 2
     rotated = np.concatenate((-xf[..., half:], xf[..., :half]), axis=-1)
@@ -1139,6 +1221,8 @@ HOST_ACTIONS: dict[str, HostAction] = {
                    ("token_ids", "table"), ("x",), _smollm_embed_padded),
         HostAction("smollm.rope_half.v1", HOST_ACTIONS_VERSION,
                    ("x", "positions"), ("y",), _smollm_rope),
+        HostAction("smollm.rope_qk.v1", HOST_ACTIONS_VERSION,
+                   ("x", "k", "cos", "sin"), ("y", "k"), _smollm_rope_qk),
         HostAction("smollm.qkv_split_gqa.v1", HOST_ACTIONS_VERSION,
                    ("qkv",), ("q", "k", "v"), _smollm_qkv_split_gqa),
         HostAction("smollm.kv_append_inplace.v1", HOST_ACTIONS_VERSION,
