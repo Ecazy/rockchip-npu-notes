@@ -1,0 +1,121 @@
+{
+  "gate": "Gate 1",
+  "pass": true,
+  "disk_fw_untouched": true,
+  "boot": {
+    "already_loaded": true,
+    "fw_sha256": "0c2f74a34729c74d9e1848833e166919e42a0b21893078f785de05b9314d0d73",
+    "timings_ms": null
+  },
+  "ping": {
+    "status": 0,
+    "abi_version_hex": "0x00010000",
+    "service_magic_hex": "0x52415732",
+    "active_core_count": 4,
+    "card_rdtime_24m": 39537336143,
+    "cbuf_paddr_base_hex": "0x1040000000",
+    "cbuf_total_bytes": 131072,
+    "cbuf_used_bytes": 400,
+    "dram_banks": [
+      {
+        "bank_id": 0,
+        "total_bytes": 2880051961703432192,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 1,
+        "total_bytes": 2880051961703432193,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 2,
+        "total_bytes": 2791771348475576322,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 3,
+        "total_bytes": 2880051961703432195,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 4,
+        "total_bytes": 2791771348475576324,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 5,
+        "total_bytes": 2767461971019169797,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 6,
+        "total_bytes": 2880051961703432198,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 7,
+        "total_bytes": 2880051961703432199,
+        "used_bytes": 412316860416
+      }
+    ],
+    "active_jobs": 0,
+    "total_submits": 25,
+    "total_core_resets": 1
+  },
+  "edma_dram_256k_exact": true,
+  "edma_cbuf_32k_exact": true,
+  "inline_cbuf_1k_exact": true,
+  "l0_bare_rv32_cores": [
+    {
+      "core_id": 0,
+      "word_count": 4096,
+      "card_elapsed_us": 1075.958,
+      "csr7d0_hex": "0x00000000",
+      "exact_match": true
+    },
+    {
+      "core_id": 1,
+      "word_count": 4096,
+      "card_elapsed_us": 1585.792,
+      "csr7d0_hex": "0x00000000",
+      "exact_match": true
+    },
+    {
+      "core_id": 2,
+      "word_count": 4096,
+      "card_elapsed_us": 1067.5,
+      "csr7d0_hex": "0x00000000",
+      "exact_match": true
+    },
+    {
+      "core_id": 3,
+      "word_count": 4096,
+      "card_elapsed_us": 1551.375,
+      "csr7d0_hex": "0x00000000",
+      "exact_match": true
+    }
+  ],
+  "l1_hw_dpu_copy_36864b": {
+    "exact_match": true,
+    "card_elapsed_us": 24.5,
+    "l1_header": {
+      "magic_hex": "0x4c314453",
+      "op_count": 21,
+      "status": 4,
+      "completed_ops": 21,
+      "last_csr7d0_hex": "0x80000100",
+      "poll_limit": 25000000,
+      "core_id_seen": 0,
+      "polls_done": 2
+    }
+  },
+  "mobilenet_coexistence": {
+    "simulated": false,
+    "vid": 1,
+    "output_bytes": 1024,
+    "fnv1a64_hex": "0x15ad8318e64ce586",
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "exact_match": true,
+    "elapsed_ms": 132.17
+  }
+}

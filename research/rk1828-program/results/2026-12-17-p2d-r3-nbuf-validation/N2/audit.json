@@ -1,0 +1,3817 @@
+{
+  "case": "N2",
+  "archive_key": "N2",
+  "case_id": 2,
+  "hardware_verified": false,
+  "offline_audit_ok": true,
+  "evidence_level": "vendor_static",
+  "assumes_unverified_capability": false,
+  "requires_hardware_validation": true,
+  "prerequisites": [],
+  "claims_only_case": "N2",
+  "metadata": {
+    "case": "N2",
+    "case_id": 2,
+    "entry_off": 256,
+    "image_base_default": 16777216,
+    "image_bytes": 2432,
+    "code_bytes": 2148,
+    "code_sha256": "999a8404771d7e11c0d9baa24ceb945bfb50ec7aec7760eee8c82fb7c06188f1",
+    "image_sha256": "0eb2b339d09887feb7109f0fe9ea14fb614df9b0be1fdaa5dfdbae297ac7e729",
+    "ddma_config": {
+      "axi_sel": 244388,
+      "addr_sel": 1879506944,
+      "addr7": 134479872
+    },
+    "evidence_level": "vendor_static",
+    "flags": 4,
+    "prerequisites": [],
+    "assumes_unverified_capability": false,
+    "requires_hardware_validation": true,
+    "hardware_verified": false,
+    "submission_path": "independent_offline_only",
+    "official_gate": false,
+    "diagnostic_version": 2,
+    "protocol_revision": "P2-D-R3",
+    "build": {
+      "generator": "tools/rk1828_nbuf_validation_programs.py",
+      "abi": "NBVA-v1",
+      "rule_u10_gprs": "zero,ra,t0..t6,a0..a7",
+      "uncompressed": true
+    }
+  },
+  "static_audit": {
+    "ok": true,
+    "errors": [],
+    "code_bytes": 2148,
+    "instruction_count": 537,
+    "disassembly_count": 537,
+    "has_poll_csr_7d0": true,
+    "fence_count": 3,
+    "gpr_whitelist_ok": true,
+    "uncompressed_ok": true,
+    "disassembly": [
+      {
+        "pc": 0,
+        "mnemonic": "auipc",
+        "ops": "a0, 0"
+      },
+      {
+        "pc": 4,
+        "mnemonic": "addi",
+        "ops": "a0, a0, -256"
+      },
+      {
+        "pc": 8,
+        "mnemonic": "lw",
+        "ops": "a1, 16(a0)"
+      },
+      {
+        "pc": 12,
+        "mnemonic": "li",
+        "ops": "a2, 0"
+      },
+      {
+        "pc": 16,
+        "mnemonic": "li",
+        "ops": "a3, 0"
+      },
+      {
+        "pc": 20,
+        "mnemonic": "li",
+        "ops": "a4, 0"
+      },
+      {
+        "pc": 24,
+        "mnemonic": "li",
+        "ops": "a5, 0"
+      },
+      {
+        "pc": 28,
+        "mnemonic": "li",
+        "ops": "a6, 0"
+      },
+      {
+        "pc": 32,
+        "mnemonic": "li",
+        "ops": "a7, 0"
+      },
+      {
+        "pc": 36,
+        "mnemonic": "li",
+        "ops": "t3, 0"
+      },
+      {
+        "pc": 40,
+        "mnemonic": "li",
+        "ops": "t5, 0"
+      },
+      {
+        "pc": 44,
+        "mnemonic": "li",
+        "ops": "t6, 0"
+      },
+      {
+        "pc": 48,
+        "mnemonic": "lui",
+        "ops": "t0, 262142"
+      },
+      {
+        "pc": 52,
+        "mnemonic": "bltu",
+        "ops": "t0, a0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 56,
+        "mnemonic": "beqz",
+        "ops": "a1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 60,
+        "mnemonic": "andi",
+        "ops": "t0, a1, 63"
+      },
+      {
+        "pc": 64,
+        "mnemonic": "bnez",
+        "ops": "t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 68,
+        "mnemonic": "lui",
+        "ops": "t0, 262144"
+      },
+      {
+        "pc": 72,
+        "mnemonic": "addi",
+        "ops": "t0, t0, -64"
+      },
+      {
+        "pc": 76,
+        "mnemonic": "bltu",
+        "ops": "t0, a1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 80,
+        "mnemonic": "lui",
+        "ops": "t2, 2"
+      },
+      {
+        "pc": 84,
+        "mnemonic": "add",
+        "ops": "t0, a0, t2"
+      },
+      {
+        "pc": 88,
+        "mnemonic": "bgeu",
+        "ops": "a1, t0, 0x64 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x64>"
+      },
+      {
+        "pc": 92,
+        "mnemonic": "addi",
+        "ops": "t1, a1, 64"
+      },
+      {
+        "pc": 96,
+        "mnemonic": "bltu",
+        "ops": "a0, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 100,
+        "mnemonic": "lw",
+        "ops": "a7, 8(a1)"
+      },
+      {
+        "pc": 104,
+        "mnemonic": "lw",
+        "ops": "a4, 12(a1)"
+      },
+      {
+        "pc": 108,
+        "mnemonic": "lw",
+        "ops": "a5, 16(a1)"
+      },
+      {
+        "pc": 112,
+        "mnemonic": "lw",
+        "ops": "a6, 32(a1)"
+      },
+      {
+        "pc": 116,
+        "mnemonic": "beqz",
+        "ops": "a7, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 120,
+        "mnemonic": "andi",
+        "ops": "t0, a7, 63"
+      },
+      {
+        "pc": 124,
+        "mnemonic": "bnez",
+        "ops": "t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 128,
+        "mnemonic": "lui",
+        "ops": "t0, 262144"
+      },
+      {
+        "pc": 132,
+        "mnemonic": "addi",
+        "ops": "t0, t0, -128"
+      },
+      {
+        "pc": 136,
+        "mnemonic": "bltu",
+        "ops": "t0, a7, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 140,
+        "mnemonic": "lui",
+        "ops": "t2, 2"
+      },
+      {
+        "pc": 144,
+        "mnemonic": "add",
+        "ops": "t0, a0, t2"
+      },
+      {
+        "pc": 148,
+        "mnemonic": "bgeu",
+        "ops": "a7, t0, 0xa0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0xa0>"
+      },
+      {
+        "pc": 152,
+        "mnemonic": "addi",
+        "ops": "t1, a7, 128"
+      },
+      {
+        "pc": 156,
+        "mnemonic": "bltu",
+        "ops": "a0, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 160,
+        "mnemonic": "addi",
+        "ops": "t0, a1, 64"
+      },
+      {
+        "pc": 164,
+        "mnemonic": "bgeu",
+        "ops": "a7, t0, 0xb0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0xb0>"
+      },
+      {
+        "pc": 168,
+        "mnemonic": "addi",
+        "ops": "t1, a7, 128"
+      },
+      {
+        "pc": 172,
+        "mnemonic": "bltu",
+        "ops": "a1, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 176,
+        "mnemonic": "li",
+        "ops": "t0, 4"
+      },
+      {
+        "pc": 180,
+        "mnemonic": "bltu",
+        "ops": "a5, t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 184,
+        "mnemonic": "lui",
+        "ops": "t0, 16"
+      },
+      {
+        "pc": 188,
+        "mnemonic": "bltu",
+        "ops": "t0, a5, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 192,
+        "mnemonic": "andi",
+        "ops": "t0, a5, 3"
+      },
+      {
+        "pc": 196,
+        "mnemonic": "bnez",
+        "ops": "t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 200,
+        "mnemonic": "andi",
+        "ops": "t0, a4, 3"
+      },
+      {
+        "pc": 204,
+        "mnemonic": "bnez",
+        "ops": "t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 208,
+        "mnemonic": "li",
+        "ops": "t0, 256"
+      },
+      {
+        "pc": 212,
+        "mnemonic": "bltu",
+        "ops": "a4, t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 216,
+        "mnemonic": "lui",
+        "ops": "t0, 72"
+      },
+      {
+        "pc": 220,
+        "mnemonic": "bgeu",
+        "ops": "a4, t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 224,
+        "mnemonic": "lui",
+        "ops": "t0, 72"
+      },
+      {
+        "pc": 228,
+        "mnemonic": "addi",
+        "ops": "t0, t0, -256"
+      },
+      {
+        "pc": 232,
+        "mnemonic": "bltu",
+        "ops": "t0, a4, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 236,
+        "mnemonic": "sub",
+        "ops": "t0, t0, a4"
+      },
+      {
+        "pc": 240,
+        "mnemonic": "bltu",
+        "ops": "t0, a5, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 244,
+        "mnemonic": "lw",
+        "ops": "t4, 20(a1)"
+      },
+      {
+        "pc": 248,
+        "mnemonic": "andi",
+        "ops": "t0, t4, 3"
+      },
+      {
+        "pc": 252,
+        "mnemonic": "bnez",
+        "ops": "t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 256,
+        "mnemonic": "lui",
+        "ops": "t0, 262144"
+      },
+      {
+        "pc": 260,
+        "mnemonic": "sub",
+        "ops": "t0, t0, a5"
+      },
+      {
+        "pc": 264,
+        "mnemonic": "bltu",
+        "ops": "t0, t4, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 268,
+        "mnemonic": "lw",
+        "ops": "ra, 24(a1)"
+      },
+      {
+        "pc": 272,
+        "mnemonic": "andi",
+        "ops": "t0, ra, 3"
+      },
+      {
+        "pc": 276,
+        "mnemonic": "bnez",
+        "ops": "t0, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 280,
+        "mnemonic": "lui",
+        "ops": "t0, 262144"
+      },
+      {
+        "pc": 284,
+        "mnemonic": "sub",
+        "ops": "t0, t0, a5"
+      },
+      {
+        "pc": 288,
+        "mnemonic": "bltu",
+        "ops": "t0, ra, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 292,
+        "mnemonic": "addi",
+        "ops": "t0, a1, 64"
+      },
+      {
+        "pc": 296,
+        "mnemonic": "bgeu",
+        "ops": "a0, t0, 0x138 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x138>"
+      },
+      {
+        "pc": 300,
+        "mnemonic": "lui",
+        "ops": "t2, 2"
+      },
+      {
+        "pc": 304,
+        "mnemonic": "add",
+        "ops": "t1, a0, t2"
+      },
+      {
+        "pc": 308,
+        "mnemonic": "bltu",
+        "ops": "a1, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 312,
+        "mnemonic": "addi",
+        "ops": "t0, a7, 128"
+      },
+      {
+        "pc": 316,
+        "mnemonic": "bgeu",
+        "ops": "a0, t0, 0x14c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x14c>"
+      },
+      {
+        "pc": 320,
+        "mnemonic": "lui",
+        "ops": "t2, 2"
+      },
+      {
+        "pc": 324,
+        "mnemonic": "add",
+        "ops": "t1, a0, t2"
+      },
+      {
+        "pc": 328,
+        "mnemonic": "bltu",
+        "ops": "a7, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 332,
+        "mnemonic": "add",
+        "ops": "t0, t4, a5"
+      },
+      {
+        "pc": 336,
+        "mnemonic": "bgeu",
+        "ops": "a0, t0, 0x160 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x160>"
+      },
+      {
+        "pc": 340,
+        "mnemonic": "lui",
+        "ops": "t2, 2"
+      },
+      {
+        "pc": 344,
+        "mnemonic": "add",
+        "ops": "t1, a0, t2"
+      },
+      {
+        "pc": 348,
+        "mnemonic": "bltu",
+        "ops": "t4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 352,
+        "mnemonic": "add",
+        "ops": "t0, ra, a5"
+      },
+      {
+        "pc": 356,
+        "mnemonic": "bgeu",
+        "ops": "a0, t0, 0x174 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x174>"
+      },
+      {
+        "pc": 360,
+        "mnemonic": "lui",
+        "ops": "t2, 2"
+      },
+      {
+        "pc": 364,
+        "mnemonic": "add",
+        "ops": "t1, a0, t2"
+      },
+      {
+        "pc": 368,
+        "mnemonic": "bltu",
+        "ops": "ra, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 372,
+        "mnemonic": "add",
+        "ops": "t0, a4, a5"
+      },
+      {
+        "pc": 376,
+        "mnemonic": "bgeu",
+        "ops": "a0, t0, 0x188 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x188>"
+      },
+      {
+        "pc": 380,
+        "mnemonic": "lui",
+        "ops": "t2, 2"
+      },
+      {
+        "pc": 384,
+        "mnemonic": "add",
+        "ops": "t1, a0, t2"
+      },
+      {
+        "pc": 388,
+        "mnemonic": "bltu",
+        "ops": "a4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 392,
+        "mnemonic": "addi",
+        "ops": "t0, a7, 128"
+      },
+      {
+        "pc": 396,
+        "mnemonic": "bgeu",
+        "ops": "a1, t0, 0x198 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x198>"
+      },
+      {
+        "pc": 400,
+        "mnemonic": "addi",
+        "ops": "t1, a1, 64"
+      },
+      {
+        "pc": 404,
+        "mnemonic": "bltu",
+        "ops": "a7, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 408,
+        "mnemonic": "add",
+        "ops": "t0, t4, a5"
+      },
+      {
+        "pc": 412,
+        "mnemonic": "bgeu",
+        "ops": "a1, t0, 0x1a8 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x1a8>"
+      },
+      {
+        "pc": 416,
+        "mnemonic": "addi",
+        "ops": "t1, a1, 64"
+      },
+      {
+        "pc": 420,
+        "mnemonic": "bltu",
+        "ops": "t4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 424,
+        "mnemonic": "add",
+        "ops": "t0, ra, a5"
+      },
+      {
+        "pc": 428,
+        "mnemonic": "bgeu",
+        "ops": "a1, t0, 0x1b8 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x1b8>"
+      },
+      {
+        "pc": 432,
+        "mnemonic": "addi",
+        "ops": "t1, a1, 64"
+      },
+      {
+        "pc": 436,
+        "mnemonic": "bltu",
+        "ops": "ra, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 440,
+        "mnemonic": "add",
+        "ops": "t0, a4, a5"
+      },
+      {
+        "pc": 444,
+        "mnemonic": "bgeu",
+        "ops": "a1, t0, 0x1c8 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x1c8>"
+      },
+      {
+        "pc": 448,
+        "mnemonic": "addi",
+        "ops": "t1, a1, 64"
+      },
+      {
+        "pc": 452,
+        "mnemonic": "bltu",
+        "ops": "a4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 456,
+        "mnemonic": "add",
+        "ops": "t0, t4, a5"
+      },
+      {
+        "pc": 460,
+        "mnemonic": "bgeu",
+        "ops": "a7, t0, 0x1d8 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x1d8>"
+      },
+      {
+        "pc": 464,
+        "mnemonic": "addi",
+        "ops": "t1, a7, 128"
+      },
+      {
+        "pc": 468,
+        "mnemonic": "bltu",
+        "ops": "t4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 472,
+        "mnemonic": "add",
+        "ops": "t0, ra, a5"
+      },
+      {
+        "pc": 476,
+        "mnemonic": "bgeu",
+        "ops": "a7, t0, 0x1e8 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x1e8>"
+      },
+      {
+        "pc": 480,
+        "mnemonic": "addi",
+        "ops": "t1, a7, 128"
+      },
+      {
+        "pc": 484,
+        "mnemonic": "bltu",
+        "ops": "ra, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 488,
+        "mnemonic": "add",
+        "ops": "t0, a4, a5"
+      },
+      {
+        "pc": 492,
+        "mnemonic": "bgeu",
+        "ops": "a7, t0, 0x1f8 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x1f8>"
+      },
+      {
+        "pc": 496,
+        "mnemonic": "addi",
+        "ops": "t1, a7, 128"
+      },
+      {
+        "pc": 500,
+        "mnemonic": "bltu",
+        "ops": "a4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 504,
+        "mnemonic": "add",
+        "ops": "t0, ra, a5"
+      },
+      {
+        "pc": 508,
+        "mnemonic": "bgeu",
+        "ops": "t4, t0, 0x208 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x208>"
+      },
+      {
+        "pc": 512,
+        "mnemonic": "add",
+        "ops": "t1, t4, a5"
+      },
+      {
+        "pc": 516,
+        "mnemonic": "bltu",
+        "ops": "ra, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 520,
+        "mnemonic": "add",
+        "ops": "t0, a4, a5"
+      },
+      {
+        "pc": 524,
+        "mnemonic": "bgeu",
+        "ops": "t4, t0, 0x218 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x218>"
+      },
+      {
+        "pc": 528,
+        "mnemonic": "add",
+        "ops": "t1, t4, a5"
+      },
+      {
+        "pc": 532,
+        "mnemonic": "bltu",
+        "ops": "a4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 536,
+        "mnemonic": "add",
+        "ops": "t0, a4, a5"
+      },
+      {
+        "pc": 540,
+        "mnemonic": "bgeu",
+        "ops": "ra, t0, 0x228 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x228>"
+      },
+      {
+        "pc": 544,
+        "mnemonic": "add",
+        "ops": "t1, ra, a5"
+      },
+      {
+        "pc": 548,
+        "mnemonic": "bltu",
+        "ops": "a4, t1, 0x56c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x56c>"
+      },
+      {
+        "pc": 552,
+        "mnemonic": "li",
+        "ops": "a2, 1"
+      },
+      {
+        "pc": 556,
+        "mnemonic": "li",
+        "ops": "t3, 0"
+      },
+      {
+        "pc": 560,
+        "mnemonic": "li",
+        "ops": "t5, 0"
+      },
+      {
+        "pc": 564,
+        "mnemonic": "csrr",
+        "ops": "t5, 2000"
+      },
+      {
+        "pc": 568,
+        "mnemonic": "beqz",
+        "ops": "t5, 0x290 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x290>"
+      },
+      {
+        "pc": 572,
+        "mnemonic": "lui",
+        "ops": "t1, 524288"
+      },
+      {
+        "pc": 576,
+        "mnemonic": "addi",
+        "ops": "t1, t1, 768"
+      },
+      {
+        "pc": 580,
+        "mnemonic": "and",
+        "ops": "t0, t5, t1"
+      },
+      {
+        "pc": 584,
+        "mnemonic": "lui",
+        "ops": "t2, 524288"
+      },
+      {
+        "pc": 588,
+        "mnemonic": "beq",
+        "ops": "t0, t2, 0x278 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x278>"
+      },
+      {
+        "pc": 592,
+        "mnemonic": "lui",
+        "ops": "t0, 1048320"
+      },
+      {
+        "pc": 596,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 64"
+      },
+      {
+        "pc": 600,
+        "mnemonic": "lui",
+        "ops": "t1, 2048"
+      },
+      {
+        "pc": 604,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1"
+      },
+      {
+        "pc": 608,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 612,
+        "mnemonic": "lui",
+        "ops": "t0, 1048321"
+      },
+      {
+        "pc": 616,
+        "mnemonic": "addi",
+        "ops": "t0, t0, -2044"
+      },
+      {
+        "pc": 620,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 624,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 628,
+        "mnemonic": "j",
+        "ops": "0x290 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x290>"
+      },
+      {
+        "pc": 632,
+        "mnemonic": "addi",
+        "ops": "t3, t3, 1"
+      },
+      {
+        "pc": 636,
+        "mnemonic": "bltu",
+        "ops": "t3, a6, 0x234 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x234>"
+      },
+      {
+        "pc": 640,
+        "mnemonic": "li",
+        "ops": "a3, 6"
+      },
+      {
+        "pc": 644,
+        "mnemonic": "li",
+        "ops": "a2, 96"
+      },
+      {
+        "pc": 648,
+        "mnemonic": "li",
+        "ops": "t6, 3"
+      },
+      {
+        "pc": 652,
+        "mnemonic": "j",
+        "ops": "0x7bc <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x7bc>"
+      },
+      {
+        "pc": 656,
+        "mnemonic": "li",
+        "ops": "t3, 0"
+      },
+      {
+        "pc": 660,
+        "mnemonic": "li",
+        "ops": "t5, 0"
+      },
+      {
+        "pc": 664,
+        "mnemonic": "li",
+        "ops": "t6, 0"
+      },
+      {
+        "pc": 668,
+        "mnemonic": "lw",
+        "ops": "t0, 0(a1)"
+      },
+      {
+        "pc": 672,
+        "mnemonic": "lui",
+        "ops": "t1, 267620"
+      },
+      {
+        "pc": 676,
+        "mnemonic": "addi",
+        "ops": "t1, t1, 590"
+      },
+      {
+        "pc": 680,
+        "mnemonic": "bne",
+        "ops": "t0, t1, 0x570 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x570>"
+      },
+      {
+        "pc": 684,
+        "mnemonic": "lw",
+        "ops": "t0, 4(a1)"
+      },
+      {
+        "pc": 688,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 692,
+        "mnemonic": "bne",
+        "ops": "t0, t1, 0x570 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x570>"
+      },
+      {
+        "pc": 696,
+        "mnemonic": "lw",
+        "ops": "t0, 36(a1)"
+      },
+      {
+        "pc": 700,
+        "mnemonic": "li",
+        "ops": "t1, 256"
+      },
+      {
+        "pc": 704,
+        "mnemonic": "bne",
+        "ops": "t0, t1, 0x570 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x570>"
+      },
+      {
+        "pc": 708,
+        "mnemonic": "beqz",
+        "ops": "a6, 0x570 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x570>"
+      },
+      {
+        "pc": 712,
+        "mnemonic": "li",
+        "ops": "a2, 1"
+      },
+      {
+        "pc": 716,
+        "mnemonic": "li",
+        "ops": "a2, 10"
+      },
+      {
+        "pc": 720,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 724,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1024"
+      },
+      {
+        "pc": 728,
+        "mnemonic": "lui",
+        "ops": "t1, 60"
+      },
+      {
+        "pc": 732,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 736,
+        "mnemonic": "sw",
+        "ops": "t1, 4(t0)"
+      },
+      {
+        "pc": 740,
+        "mnemonic": "lui",
+        "ops": "t1, 196656"
+      },
+      {
+        "pc": 744,
+        "mnemonic": "sw",
+        "ops": "t1, 8(t0)"
+      },
+      {
+        "pc": 748,
+        "mnemonic": "lui",
+        "ops": "t1, 32796"
+      },
+      {
+        "pc": 752,
+        "mnemonic": "sw",
+        "ops": "t1, 76(t0)"
+      },
+      {
+        "pc": 756,
+        "mnemonic": "lw",
+        "ops": "t1, 4(zero)"
+      },
+      {
+        "pc": 760,
+        "mnemonic": "srli",
+        "ops": "t1, t1, 16"
+      },
+      {
+        "pc": 764,
+        "mnemonic": "sw",
+        "ops": "t1, 112(zero)"
+      },
+      {
+        "pc": 768,
+        "mnemonic": "lui",
+        "ops": "t1, 43"
+      },
+      {
+        "pc": 772,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 776,
+        "mnemonic": "sw",
+        "ops": "t1, 4(t0)"
+      },
+      {
+        "pc": 780,
+        "mnemonic": "sw",
+        "ops": "zero, 8(t0)"
+      },
+      {
+        "pc": 784,
+        "mnemonic": "lui",
+        "ops": "t0, 1048321"
+      },
+      {
+        "pc": 788,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 16"
+      },
+      {
+        "pc": 792,
+        "mnemonic": "lui",
+        "ops": "t1, 7"
+      },
+      {
+        "pc": 796,
+        "mnemonic": "addi",
+        "ops": "t1, t1, 7"
+      },
+      {
+        "pc": 800,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 804,
+        "mnemonic": "lui",
+        "ops": "t0, 1048325"
+      },
+      {
+        "pc": 808,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 16"
+      },
+      {
+        "pc": 812,
+        "mnemonic": "li",
+        "ops": "t1, 1792"
+      },
+      {
+        "pc": 816,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 820,
+        "mnemonic": "lui",
+        "ops": "t0, 1048320"
+      },
+      {
+        "pc": 824,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 24"
+      },
+      {
+        "pc": 828,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 832,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 836,
+        "mnemonic": "lui",
+        "ops": "t0, 1048321"
+      },
+      {
+        "pc": 840,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 844,
+        "mnemonic": "li",
+        "ops": "t1, 62"
+      },
+      {
+        "pc": 848,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 852,
+        "mnemonic": "lui",
+        "ops": "t0, 1048323"
+      },
+      {
+        "pc": 856,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 860,
+        "mnemonic": "li",
+        "ops": "t1, 62"
+      },
+      {
+        "pc": 864,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 868,
+        "mnemonic": "lui",
+        "ops": "t0, 1048324"
+      },
+      {
+        "pc": 872,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 876,
+        "mnemonic": "li",
+        "ops": "t1, 62"
+      },
+      {
+        "pc": 880,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 884,
+        "mnemonic": "lui",
+        "ops": "t0, 1048325"
+      },
+      {
+        "pc": 888,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 892,
+        "mnemonic": "li",
+        "ops": "t1, 62"
+      },
+      {
+        "pc": 896,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 900,
+        "mnemonic": "lw",
+        "ops": "a0, 28(a1)"
+      },
+      {
+        "pc": 904,
+        "mnemonic": "li",
+        "ops": "a2, 20"
+      },
+      {
+        "pc": 908,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 912,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1028"
+      },
+      {
+        "pc": 916,
+        "mnemonic": "lui",
+        "ops": "t1, 60"
+      },
+      {
+        "pc": 920,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 924,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 928,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 932,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1032"
+      },
+      {
+        "pc": 936,
+        "mnemonic": "lui",
+        "ops": "t1, 458864"
+      },
+      {
+        "pc": 940,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 944,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 948,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1196"
+      },
+      {
+        "pc": 952,
+        "mnemonic": "lui",
+        "ops": "t1, 32832"
+      },
+      {
+        "pc": 956,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 960,
+        "mnemonic": "addi",
+        "ops": "t0, a4, -256"
+      },
+      {
+        "pc": 964,
+        "mnemonic": "lui",
+        "ops": "t1, 678486"
+      },
+      {
+        "pc": 968,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1446"
+      },
+      {
+        "pc": 972,
+        "mnemonic": "li",
+        "ops": "t4, 64"
+      },
+      {
+        "pc": 976,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 980,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 984,
+        "mnemonic": "addi",
+        "ops": "t4, t4, -1"
+      },
+      {
+        "pc": 988,
+        "mnemonic": "bnez",
+        "ops": "t4, 0x3d0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x3d0>"
+      },
+      {
+        "pc": 992,
+        "mnemonic": "add",
+        "ops": "t0, a4, a5"
+      },
+      {
+        "pc": 996,
+        "mnemonic": "lui",
+        "ops": "t1, 678486"
+      },
+      {
+        "pc": 1000,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1446"
+      },
+      {
+        "pc": 1004,
+        "mnemonic": "li",
+        "ops": "t4, 64"
+      },
+      {
+        "pc": 1008,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 1012,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 1016,
+        "mnemonic": "addi",
+        "ops": "t4, t4, -1"
+      },
+      {
+        "pc": 1020,
+        "mnemonic": "bnez",
+        "ops": "t4, 0x3f0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x3f0>"
+      },
+      {
+        "pc": 1024,
+        "mnemonic": "mv",
+        "ops": "t0, a4"
+      },
+      {
+        "pc": 1028,
+        "mnemonic": "srli",
+        "ops": "t4, a5, 2"
+      },
+      {
+        "pc": 1032,
+        "mnemonic": "lui",
+        "ops": "t1, 648056"
+      },
+      {
+        "pc": 1036,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1607"
+      },
+      {
+        "pc": 1040,
+        "mnemonic": "li",
+        "ops": "t2, 0"
+      },
+      {
+        "pc": 1044,
+        "mnemonic": "sw",
+        "ops": "a0, 0(t0)"
+      },
+      {
+        "pc": 1048,
+        "mnemonic": "add",
+        "ops": "t2, t2, a0"
+      },
+      {
+        "pc": 1052,
+        "mnemonic": "slli",
+        "ops": "ra, t2, 5"
+      },
+      {
+        "pc": 1056,
+        "mnemonic": "xor",
+        "ops": "t2, t2, ra"
+      },
+      {
+        "pc": 1060,
+        "mnemonic": "srli",
+        "ops": "ra, t2, 3"
+      },
+      {
+        "pc": 1064,
+        "mnemonic": "xor",
+        "ops": "t2, t2, ra"
+      },
+      {
+        "pc": 1068,
+        "mnemonic": "add",
+        "ops": "a0, a0, t1"
+      },
+      {
+        "pc": 1072,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 1076,
+        "mnemonic": "addi",
+        "ops": "t4, t4, -1"
+      },
+      {
+        "pc": 1080,
+        "mnemonic": "bnez",
+        "ops": "t4, 0x414 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x414>"
+      },
+      {
+        "pc": 1084,
+        "mnemonic": "mv",
+        "ops": "a0, t2"
+      },
+      {
+        "pc": 1088,
+        "mnemonic": "mv",
+        "ops": "t0, a4"
+      },
+      {
+        "pc": 1092,
+        "mnemonic": "srli",
+        "ops": "t4, a5, 2"
+      },
+      {
+        "pc": 1096,
+        "mnemonic": "li",
+        "ops": "t2, 0"
+      },
+      {
+        "pc": 1100,
+        "mnemonic": "lw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 1104,
+        "mnemonic": "add",
+        "ops": "t2, t2, t1"
+      },
+      {
+        "pc": 1108,
+        "mnemonic": "slli",
+        "ops": "ra, t2, 5"
+      },
+      {
+        "pc": 1112,
+        "mnemonic": "xor",
+        "ops": "t2, t2, ra"
+      },
+      {
+        "pc": 1116,
+        "mnemonic": "srli",
+        "ops": "ra, t2, 3"
+      },
+      {
+        "pc": 1120,
+        "mnemonic": "xor",
+        "ops": "t2, t2, ra"
+      },
+      {
+        "pc": 1124,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 1128,
+        "mnemonic": "addi",
+        "ops": "t4, t4, -1"
+      },
+      {
+        "pc": 1132,
+        "mnemonic": "bnez",
+        "ops": "t4, 0x44c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x44c>"
+      },
+      {
+        "pc": 1136,
+        "mnemonic": "bne",
+        "ops": "t2, a0, 0x590 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x590>"
+      },
+      {
+        "pc": 1140,
+        "mnemonic": "addi",
+        "ops": "t0, a4, -256"
+      },
+      {
+        "pc": 1144,
+        "mnemonic": "li",
+        "ops": "t4, 64"
+      },
+      {
+        "pc": 1148,
+        "mnemonic": "lw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 1152,
+        "mnemonic": "lui",
+        "ops": "ra, 678486"
+      },
+      {
+        "pc": 1156,
+        "mnemonic": "addi",
+        "ops": "ra, ra, -1446"
+      },
+      {
+        "pc": 1160,
+        "mnemonic": "bne",
+        "ops": "t1, ra, 0x580 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x580>"
+      },
+      {
+        "pc": 1164,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 1168,
+        "mnemonic": "addi",
+        "ops": "t4, t4, -1"
+      },
+      {
+        "pc": 1172,
+        "mnemonic": "bnez",
+        "ops": "t4, 0x47c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x47c>"
+      },
+      {
+        "pc": 1176,
+        "mnemonic": "add",
+        "ops": "t0, a4, a5"
+      },
+      {
+        "pc": 1180,
+        "mnemonic": "li",
+        "ops": "t4, 64"
+      },
+      {
+        "pc": 1184,
+        "mnemonic": "lw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 1188,
+        "mnemonic": "lui",
+        "ops": "ra, 678486"
+      },
+      {
+        "pc": 1192,
+        "mnemonic": "addi",
+        "ops": "ra, ra, -1446"
+      },
+      {
+        "pc": 1196,
+        "mnemonic": "bne",
+        "ops": "t1, ra, 0x580 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x580>"
+      },
+      {
+        "pc": 1200,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 1204,
+        "mnemonic": "addi",
+        "ops": "t4, t4, -1"
+      },
+      {
+        "pc": 1208,
+        "mnemonic": "bnez",
+        "ops": "t4, 0x4a0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x4a0>"
+      },
+      {
+        "pc": 1212,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 1216,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1028"
+      },
+      {
+        "pc": 1220,
+        "mnemonic": "lui",
+        "ops": "t1, 43"
+      },
+      {
+        "pc": 1224,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 1228,
+        "mnemonic": "sw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 1232,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 1236,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1032"
+      },
+      {
+        "pc": 1240,
+        "mnemonic": "sw",
+        "ops": "zero, 0(t0)"
+      },
+      {
+        "pc": 1244,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 1248,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1196"
+      },
+      {
+        "pc": 1252,
+        "mnemonic": "sw",
+        "ops": "zero, 0(t0)"
+      },
+      {
+        "pc": 1256,
+        "mnemonic": "sw",
+        "ops": "a0, 72(a7)"
+      },
+      {
+        "pc": 1260,
+        "mnemonic": "sw",
+        "ops": "t2, 76(a7)"
+      },
+      {
+        "pc": 1264,
+        "mnemonic": "mv",
+        "ops": "t0, a4"
+      },
+      {
+        "pc": 1268,
+        "mnemonic": "lw",
+        "ops": "t4, 16(a1)"
+      },
+      {
+        "pc": 1272,
+        "mnemonic": "srli",
+        "ops": "t4, t4, 2"
+      },
+      {
+        "pc": 1276,
+        "mnemonic": "li",
+        "ops": "t2, 0"
+      },
+      {
+        "pc": 1280,
+        "mnemonic": "lw",
+        "ops": "t1, 0(t0)"
+      },
+      {
+        "pc": 1284,
+        "mnemonic": "lui",
+        "ops": "ra, 370090"
+      },
+      {
+        "pc": 1288,
+        "mnemonic": "addi",
+        "ops": "ra, ra, 1445"
+      },
+      {
+        "pc": 1292,
+        "mnemonic": "bne",
+        "ops": "t1, ra, 0x590 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x590>"
+      },
+      {
+        "pc": 1296,
+        "mnemonic": "add",
+        "ops": "t2, t2, t1"
+      },
+      {
+        "pc": 1300,
+        "mnemonic": "slli",
+        "ops": "a0, t2, 5"
+      },
+      {
+        "pc": 1304,
+        "mnemonic": "xor",
+        "ops": "t2, t2, a0"
+      },
+      {
+        "pc": 1308,
+        "mnemonic": "srli",
+        "ops": "a0, t2, 3"
+      },
+      {
+        "pc": 1312,
+        "mnemonic": "xor",
+        "ops": "t2, t2, a0"
+      },
+      {
+        "pc": 1316,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 4"
+      },
+      {
+        "pc": 1320,
+        "mnemonic": "addi",
+        "ops": "t4, t4, -1"
+      },
+      {
+        "pc": 1324,
+        "mnemonic": "bnez",
+        "ops": "t4, 0x500 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x500>"
+      },
+      {
+        "pc": 1328,
+        "mnemonic": "sw",
+        "ops": "t2, 80(a7)"
+      },
+      {
+        "pc": 1332,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1336,
+        "mnemonic": "sw",
+        "ops": "t1, 92(a7)"
+      },
+      {
+        "pc": 1340,
+        "mnemonic": "sw",
+        "ops": "t1, 96(a7)"
+      },
+      {
+        "pc": 1344,
+        "mnemonic": "sw",
+        "ops": "t1, 104(a7)"
+      },
+      {
+        "pc": 1348,
+        "mnemonic": "lui",
+        "ops": "t1, 678486"
+      },
+      {
+        "pc": 1352,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1446"
+      },
+      {
+        "pc": 1356,
+        "mnemonic": "sw",
+        "ops": "t1, 84(a7)"
+      },
+      {
+        "pc": 1360,
+        "mnemonic": "sw",
+        "ops": "t1, 88(a7)"
+      },
+      {
+        "pc": 1364,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1368,
+        "mnemonic": "sw",
+        "ops": "t1, 100(a7)"
+      },
+      {
+        "pc": 1372,
+        "mnemonic": "li",
+        "ops": "a3, 0"
+      },
+      {
+        "pc": 1376,
+        "mnemonic": "li",
+        "ops": "a2, 90"
+      },
+      {
+        "pc": 1380,
+        "mnemonic": "li",
+        "ops": "t6, 0"
+      },
+      {
+        "pc": 1384,
+        "mnemonic": "j",
+        "ops": "0x5b0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x5b0>"
+      },
+      {
+        "pc": 1388,
+        "mnemonic": "j",
+        "ops": "0x850 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x850>"
+      },
+      {
+        "pc": 1392,
+        "mnemonic": "li",
+        "ops": "a3, 1"
+      },
+      {
+        "pc": 1396,
+        "mnemonic": "li",
+        "ops": "a2, 92"
+      },
+      {
+        "pc": 1400,
+        "mnemonic": "li",
+        "ops": "t6, 2"
+      },
+      {
+        "pc": 1404,
+        "mnemonic": "j",
+        "ops": "0x66c <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x66c>"
+      },
+      {
+        "pc": 1408,
+        "mnemonic": "li",
+        "ops": "a3, 5"
+      },
+      {
+        "pc": 1412,
+        "mnemonic": "li",
+        "ops": "a2, 93"
+      },
+      {
+        "pc": 1416,
+        "mnemonic": "li",
+        "ops": "t6, 2"
+      },
+      {
+        "pc": 1420,
+        "mnemonic": "j",
+        "ops": "0x5b0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x5b0>"
+      },
+      {
+        "pc": 1424,
+        "mnemonic": "li",
+        "ops": "a3, 4"
+      },
+      {
+        "pc": 1428,
+        "mnemonic": "li",
+        "ops": "a2, 94"
+      },
+      {
+        "pc": 1432,
+        "mnemonic": "li",
+        "ops": "t6, 2"
+      },
+      {
+        "pc": 1436,
+        "mnemonic": "j",
+        "ops": "0x5b0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x5b0>"
+      },
+      {
+        "pc": 1440,
+        "mnemonic": "li",
+        "ops": "a3, 3"
+      },
+      {
+        "pc": 1444,
+        "mnemonic": "li",
+        "ops": "a2, 94"
+      },
+      {
+        "pc": 1448,
+        "mnemonic": "li",
+        "ops": "t6, 2"
+      },
+      {
+        "pc": 1452,
+        "mnemonic": "j",
+        "ops": "0x5b0 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x5b0>"
+      },
+      {
+        "pc": 1456,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 1460,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1024"
+      },
+      {
+        "pc": 1464,
+        "mnemonic": "lui",
+        "ops": "t1, 43"
+      },
+      {
+        "pc": 1468,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 1472,
+        "mnemonic": "sw",
+        "ops": "t1, 4(t0)"
+      },
+      {
+        "pc": 1476,
+        "mnemonic": "sw",
+        "ops": "zero, 8(t0)"
+      },
+      {
+        "pc": 1480,
+        "mnemonic": "sw",
+        "ops": "zero, 172(t0)"
+      },
+      {
+        "pc": 1484,
+        "mnemonic": "fence",
+        "ops": ""
+      },
+      {
+        "pc": 1488,
+        "mnemonic": "lui",
+        "ops": "t1, 353380"
+      },
+      {
+        "pc": 1492,
+        "mnemonic": "addi",
+        "ops": "t1, t1, 590"
+      },
+      {
+        "pc": 1496,
+        "mnemonic": "sw",
+        "ops": "t1, 0(a7)"
+      },
+      {
+        "pc": 1500,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1504,
+        "mnemonic": "sw",
+        "ops": "t1, 4(a7)"
+      },
+      {
+        "pc": 1508,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1512,
+        "mnemonic": "sw",
+        "ops": "t1, 8(a7)"
+      },
+      {
+        "pc": 1516,
+        "mnemonic": "sw",
+        "ops": "a3, 12(a7)"
+      },
+      {
+        "pc": 1520,
+        "mnemonic": "sw",
+        "ops": "a2, 16(a7)"
+      },
+      {
+        "pc": 1524,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1528,
+        "mnemonic": "sw",
+        "ops": "t1, 20(a7)"
+      },
+      {
+        "pc": 1532,
+        "mnemonic": "li",
+        "ops": "t1, 4"
+      },
+      {
+        "pc": 1536,
+        "mnemonic": "sw",
+        "ops": "t1, 24(a7)"
+      },
+      {
+        "pc": 1540,
+        "mnemonic": "sw",
+        "ops": "a4, 28(a7)"
+      },
+      {
+        "pc": 1544,
+        "mnemonic": "sw",
+        "ops": "a5, 32(a7)"
+      },
+      {
+        "pc": 1548,
+        "mnemonic": "li",
+        "ops": "t1, 256"
+      },
+      {
+        "pc": 1552,
+        "mnemonic": "sw",
+        "ops": "t1, 36(a7)"
+      },
+      {
+        "pc": 1556,
+        "mnemonic": "sw",
+        "ops": "a6, 40(a7)"
+      },
+      {
+        "pc": 1560,
+        "mnemonic": "sw",
+        "ops": "t3, 44(a7)"
+      },
+      {
+        "pc": 1564,
+        "mnemonic": "sw",
+        "ops": "t5, 48(a7)"
+      },
+      {
+        "pc": 1568,
+        "mnemonic": "sw",
+        "ops": "t6, 52(a7)"
+      },
+      {
+        "pc": 1572,
+        "mnemonic": "lui",
+        "ops": "t1, 43"
+      },
+      {
+        "pc": 1576,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 1580,
+        "mnemonic": "sw",
+        "ops": "t1, 56(a7)"
+      },
+      {
+        "pc": 1584,
+        "mnemonic": "sw",
+        "ops": "zero, 60(a7)"
+      },
+      {
+        "pc": 1588,
+        "mnemonic": "sw",
+        "ops": "zero, 64(a7)"
+      },
+      {
+        "pc": 1592,
+        "mnemonic": "lui",
+        "ops": "t1, 328933"
+      },
+      {
+        "pc": 1596,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -957"
+      },
+      {
+        "pc": 1600,
+        "mnemonic": "sw",
+        "ops": "t1, 68(a7)"
+      },
+      {
+        "pc": 1604,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 1608,
+        "mnemonic": "sw",
+        "ops": "t1, 108(a7)"
+      },
+      {
+        "pc": 1612,
+        "mnemonic": "lw",
+        "ops": "t1, 28(a1)"
+      },
+      {
+        "pc": 1616,
+        "mnemonic": "sw",
+        "ops": "t1, 112(a7)"
+      },
+      {
+        "pc": 1620,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1624,
+        "mnemonic": "sw",
+        "ops": "t1, 116(a7)"
+      },
+      {
+        "pc": 1628,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1632,
+        "mnemonic": "sw",
+        "ops": "t1, 120(a7)"
+      },
+      {
+        "pc": 1636,
+        "mnemonic": "sw",
+        "ops": "zero, 124(a7)"
+      },
+      {
+        "pc": 1640,
+        "mnemonic": "j",
+        "ops": "0x850 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x850>"
+      },
+      {
+        "pc": 1644,
+        "mnemonic": "lui",
+        "ops": "t0, 1048322"
+      },
+      {
+        "pc": 1648,
+        "mnemonic": "addi",
+        "ops": "t0, t0, 1024"
+      },
+      {
+        "pc": 1652,
+        "mnemonic": "lui",
+        "ops": "t1, 43"
+      },
+      {
+        "pc": 1656,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 1660,
+        "mnemonic": "sw",
+        "ops": "t1, 4(t0)"
+      },
+      {
+        "pc": 1664,
+        "mnemonic": "sw",
+        "ops": "zero, 8(t0)"
+      },
+      {
+        "pc": 1668,
+        "mnemonic": "sw",
+        "ops": "zero, 172(t0)"
+      },
+      {
+        "pc": 1672,
+        "mnemonic": "fence",
+        "ops": ""
+      },
+      {
+        "pc": 1676,
+        "mnemonic": "lui",
+        "ops": "t1, 353380"
+      },
+      {
+        "pc": 1680,
+        "mnemonic": "addi",
+        "ops": "t1, t1, 590"
+      },
+      {
+        "pc": 1684,
+        "mnemonic": "sw",
+        "ops": "t1, 0(a7)"
+      },
+      {
+        "pc": 1688,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1692,
+        "mnemonic": "sw",
+        "ops": "t1, 4(a7)"
+      },
+      {
+        "pc": 1696,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1700,
+        "mnemonic": "sw",
+        "ops": "t1, 8(a7)"
+      },
+      {
+        "pc": 1704,
+        "mnemonic": "sw",
+        "ops": "a3, 12(a7)"
+      },
+      {
+        "pc": 1708,
+        "mnemonic": "sw",
+        "ops": "a2, 16(a7)"
+      },
+      {
+        "pc": 1712,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1716,
+        "mnemonic": "sw",
+        "ops": "t1, 20(a7)"
+      },
+      {
+        "pc": 1720,
+        "mnemonic": "li",
+        "ops": "t1, 4"
+      },
+      {
+        "pc": 1724,
+        "mnemonic": "sw",
+        "ops": "t1, 24(a7)"
+      },
+      {
+        "pc": 1728,
+        "mnemonic": "sw",
+        "ops": "a4, 28(a7)"
+      },
+      {
+        "pc": 1732,
+        "mnemonic": "sw",
+        "ops": "a5, 32(a7)"
+      },
+      {
+        "pc": 1736,
+        "mnemonic": "li",
+        "ops": "t1, 256"
+      },
+      {
+        "pc": 1740,
+        "mnemonic": "sw",
+        "ops": "t1, 36(a7)"
+      },
+      {
+        "pc": 1744,
+        "mnemonic": "sw",
+        "ops": "a6, 40(a7)"
+      },
+      {
+        "pc": 1748,
+        "mnemonic": "sw",
+        "ops": "t3, 44(a7)"
+      },
+      {
+        "pc": 1752,
+        "mnemonic": "sw",
+        "ops": "t5, 48(a7)"
+      },
+      {
+        "pc": 1756,
+        "mnemonic": "sw",
+        "ops": "t6, 52(a7)"
+      },
+      {
+        "pc": 1760,
+        "mnemonic": "lui",
+        "ops": "t1, 43"
+      },
+      {
+        "pc": 1764,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -1372"
+      },
+      {
+        "pc": 1768,
+        "mnemonic": "sw",
+        "ops": "t1, 56(a7)"
+      },
+      {
+        "pc": 1772,
+        "mnemonic": "sw",
+        "ops": "zero, 60(a7)"
+      },
+      {
+        "pc": 1776,
+        "mnemonic": "sw",
+        "ops": "zero, 64(a7)"
+      },
+      {
+        "pc": 1780,
+        "mnemonic": "lui",
+        "ops": "t1, 328933"
+      },
+      {
+        "pc": 1784,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -957"
+      },
+      {
+        "pc": 1788,
+        "mnemonic": "sw",
+        "ops": "t1, 68(a7)"
+      },
+      {
+        "pc": 1792,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 1796,
+        "mnemonic": "sw",
+        "ops": "t1, 108(a7)"
+      },
+      {
+        "pc": 1800,
+        "mnemonic": "lw",
+        "ops": "t1, 28(a1)"
+      },
+      {
+        "pc": 1804,
+        "mnemonic": "sw",
+        "ops": "t1, 112(a7)"
+      },
+      {
+        "pc": 1808,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 1812,
+        "mnemonic": "sw",
+        "ops": "t1, 116(a7)"
+      },
+      {
+        "pc": 1816,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1820,
+        "mnemonic": "sw",
+        "ops": "t1, 120(a7)"
+      },
+      {
+        "pc": 1824,
+        "mnemonic": "sw",
+        "ops": "zero, 124(a7)"
+      },
+      {
+        "pc": 1828,
+        "mnemonic": "j",
+        "ops": "0x850 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x850>"
+      },
+      {
+        "pc": 1832,
+        "mnemonic": "lui",
+        "ops": "t1, 353380"
+      },
+      {
+        "pc": 1836,
+        "mnemonic": "addi",
+        "ops": "t1, t1, 590"
+      },
+      {
+        "pc": 1840,
+        "mnemonic": "sw",
+        "ops": "t1, 0(a7)"
+      },
+      {
+        "pc": 1844,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1848,
+        "mnemonic": "sw",
+        "ops": "t1, 4(a7)"
+      },
+      {
+        "pc": 1852,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1856,
+        "mnemonic": "sw",
+        "ops": "t1, 8(a7)"
+      },
+      {
+        "pc": 1860,
+        "mnemonic": "sw",
+        "ops": "a3, 12(a7)"
+      },
+      {
+        "pc": 1864,
+        "mnemonic": "sw",
+        "ops": "a2, 16(a7)"
+      },
+      {
+        "pc": 1868,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 1872,
+        "mnemonic": "sw",
+        "ops": "t1, 20(a7)"
+      },
+      {
+        "pc": 1876,
+        "mnemonic": "li",
+        "ops": "t1, 4"
+      },
+      {
+        "pc": 1880,
+        "mnemonic": "sw",
+        "ops": "t1, 24(a7)"
+      },
+      {
+        "pc": 1884,
+        "mnemonic": "sw",
+        "ops": "a4, 28(a7)"
+      },
+      {
+        "pc": 1888,
+        "mnemonic": "sw",
+        "ops": "a5, 32(a7)"
+      },
+      {
+        "pc": 1892,
+        "mnemonic": "li",
+        "ops": "t1, 256"
+      },
+      {
+        "pc": 1896,
+        "mnemonic": "sw",
+        "ops": "t1, 36(a7)"
+      },
+      {
+        "pc": 1900,
+        "mnemonic": "sw",
+        "ops": "a6, 40(a7)"
+      },
+      {
+        "pc": 1904,
+        "mnemonic": "sw",
+        "ops": "t3, 44(a7)"
+      },
+      {
+        "pc": 1908,
+        "mnemonic": "sw",
+        "ops": "t5, 48(a7)"
+      },
+      {
+        "pc": 1912,
+        "mnemonic": "sw",
+        "ops": "t6, 52(a7)"
+      },
+      {
+        "pc": 1916,
+        "mnemonic": "sw",
+        "ops": "zero, 56(a7)"
+      },
+      {
+        "pc": 1920,
+        "mnemonic": "sw",
+        "ops": "zero, 60(a7)"
+      },
+      {
+        "pc": 1924,
+        "mnemonic": "sw",
+        "ops": "zero, 64(a7)"
+      },
+      {
+        "pc": 1928,
+        "mnemonic": "lui",
+        "ops": "t1, 283893"
+      },
+      {
+        "pc": 1932,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -684"
+      },
+      {
+        "pc": 1936,
+        "mnemonic": "sw",
+        "ops": "t1, 68(a7)"
+      },
+      {
+        "pc": 1940,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 1944,
+        "mnemonic": "sw",
+        "ops": "t1, 108(a7)"
+      },
+      {
+        "pc": 1948,
+        "mnemonic": "lw",
+        "ops": "t1, 28(a1)"
+      },
+      {
+        "pc": 1952,
+        "mnemonic": "sw",
+        "ops": "t1, 112(a7)"
+      },
+      {
+        "pc": 1956,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1960,
+        "mnemonic": "sw",
+        "ops": "t1, 116(a7)"
+      },
+      {
+        "pc": 1964,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 1968,
+        "mnemonic": "sw",
+        "ops": "t1, 120(a7)"
+      },
+      {
+        "pc": 1972,
+        "mnemonic": "sw",
+        "ops": "zero, 124(a7)"
+      },
+      {
+        "pc": 1976,
+        "mnemonic": "j",
+        "ops": "0x850 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x850>"
+      },
+      {
+        "pc": 1980,
+        "mnemonic": "lui",
+        "ops": "t1, 353380"
+      },
+      {
+        "pc": 1984,
+        "mnemonic": "addi",
+        "ops": "t1, t1, 590"
+      },
+      {
+        "pc": 1988,
+        "mnemonic": "sw",
+        "ops": "t1, 0(a7)"
+      },
+      {
+        "pc": 1992,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 1996,
+        "mnemonic": "sw",
+        "ops": "t1, 4(a7)"
+      },
+      {
+        "pc": 2000,
+        "mnemonic": "li",
+        "ops": "t1, 2"
+      },
+      {
+        "pc": 2004,
+        "mnemonic": "sw",
+        "ops": "t1, 8(a7)"
+      },
+      {
+        "pc": 2008,
+        "mnemonic": "sw",
+        "ops": "a3, 12(a7)"
+      },
+      {
+        "pc": 2012,
+        "mnemonic": "sw",
+        "ops": "a2, 16(a7)"
+      },
+      {
+        "pc": 2016,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 2020,
+        "mnemonic": "sw",
+        "ops": "t1, 20(a7)"
+      },
+      {
+        "pc": 2024,
+        "mnemonic": "li",
+        "ops": "t1, 4"
+      },
+      {
+        "pc": 2028,
+        "mnemonic": "sw",
+        "ops": "t1, 24(a7)"
+      },
+      {
+        "pc": 2032,
+        "mnemonic": "sw",
+        "ops": "a4, 28(a7)"
+      },
+      {
+        "pc": 2036,
+        "mnemonic": "sw",
+        "ops": "a5, 32(a7)"
+      },
+      {
+        "pc": 2040,
+        "mnemonic": "li",
+        "ops": "t1, 256"
+      },
+      {
+        "pc": 2044,
+        "mnemonic": "sw",
+        "ops": "t1, 36(a7)"
+      },
+      {
+        "pc": 2048,
+        "mnemonic": "sw",
+        "ops": "a6, 40(a7)"
+      },
+      {
+        "pc": 2052,
+        "mnemonic": "sw",
+        "ops": "t3, 44(a7)"
+      },
+      {
+        "pc": 2056,
+        "mnemonic": "sw",
+        "ops": "t5, 48(a7)"
+      },
+      {
+        "pc": 2060,
+        "mnemonic": "sw",
+        "ops": "t6, 52(a7)"
+      },
+      {
+        "pc": 2064,
+        "mnemonic": "sw",
+        "ops": "zero, 56(a7)"
+      },
+      {
+        "pc": 2068,
+        "mnemonic": "sw",
+        "ops": "zero, 60(a7)"
+      },
+      {
+        "pc": 2072,
+        "mnemonic": "sw",
+        "ops": "zero, 64(a7)"
+      },
+      {
+        "pc": 2076,
+        "mnemonic": "lui",
+        "ops": "t1, 283893"
+      },
+      {
+        "pc": 2080,
+        "mnemonic": "addi",
+        "ops": "t1, t1, -684"
+      },
+      {
+        "pc": 2084,
+        "mnemonic": "sw",
+        "ops": "t1, 68(a7)"
+      },
+      {
+        "pc": 2088,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 2092,
+        "mnemonic": "sw",
+        "ops": "t1, 108(a7)"
+      },
+      {
+        "pc": 2096,
+        "mnemonic": "lw",
+        "ops": "t1, 28(a1)"
+      },
+      {
+        "pc": 2100,
+        "mnemonic": "sw",
+        "ops": "t1, 112(a7)"
+      },
+      {
+        "pc": 2104,
+        "mnemonic": "li",
+        "ops": "t1, 3"
+      },
+      {
+        "pc": 2108,
+        "mnemonic": "sw",
+        "ops": "t1, 116(a7)"
+      },
+      {
+        "pc": 2112,
+        "mnemonic": "li",
+        "ops": "t1, 0"
+      },
+      {
+        "pc": 2116,
+        "mnemonic": "sw",
+        "ops": "t1, 120(a7)"
+      },
+      {
+        "pc": 2120,
+        "mnemonic": "sw",
+        "ops": "zero, 124(a7)"
+      },
+      {
+        "pc": 2124,
+        "mnemonic": "j",
+        "ops": "0x850 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x850>"
+      },
+      {
+        "pc": 2128,
+        "mnemonic": "fence",
+        "ops": ""
+      },
+      {
+        "pc": 2132,
+        "mnemonic": "lui",
+        "ops": "t0, 1048320"
+      },
+      {
+        "pc": 2136,
+        "mnemonic": "li",
+        "ops": "t1, 1"
+      },
+      {
+        "pc": 2140,
+        "mnemonic": "sw",
+        "ops": "t1, 96(t0)"
+      },
+      {
+        "pc": 2144,
+        "mnemonic": "j",
+        "ops": "0x860 <_binary__tmp_rk1828_nbuf_dis_yfcbl9uq_code_bin_start+0x860>"
+      }
+    ]
+  },
+  "scenario_audits": {
+    "normal": {
+      "case": "N2",
+      "scenario": "normal",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 3683,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 22,
+        "mmio_writes": [
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            805502976
+          ],
+          [
+            4293928012,
+            134332416
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293922832,
+            28679
+          ],
+          [
+            4293939216,
+            1792
+          ],
+          [
+            4293918744,
+            0
+          ],
+          [
+            4293922820,
+            62
+          ],
+          [
+            4293931012,
+            62
+          ],
+          [
+            4293935108,
+            62
+          ],
+          [
+            4293939204,
+            62
+          ],
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            1879506944
+          ],
+          [
+            4293928108,
+            134479872
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": {
+        "case": "N2",
+        "scenario": "normal",
+        "passed": true,
+        "code": "OFFLINE_AUDIT_PASS",
+        "message": "N2 normal offline diagnostic accepted; hardware_verified=False",
+        "hardware_verified": false,
+        "evidence_level": "vendor_static",
+        "assumes_unverified_capability": false,
+        "prerequisites": [],
+        "checks": {
+          "case_matches": true,
+          "evidence_code": true,
+          "flags": true,
+          "reserved_zero": true,
+          "status_pass": true,
+          "exit_normal": true,
+          "stage_done": true,
+          "task_completed": true,
+          "safe_restore_claimed": true,
+          "cleanup_magic": true,
+          "ack_performed": true,
+          "guard_bytes": true,
+          "size_aligned_range": true,
+          "offset_aligned_range": true,
+          "size_within_nbuf_bounds": true,
+          "poll_limit_positive": true,
+          "no_post_kick_poll": true,
+          "bounds_ok": true,
+          "readback_ok": true,
+          "size_match": true,
+          "offset_match": true,
+          "seed_aux": true,
+          "source_checksum": true,
+          "readback_checksum": true,
+          "shadow_ok": true,
+          "guard_ok": true,
+          "guard_before_word": true,
+          "guard_after_word": true,
+          "shadow_checksum": true
+        }
+      },
+      "diagnostic_bytes_hex": "4e4246560200000002000000000000005a00000001000000040000000000010000010000000100000a000000000000000000000000000000a4aa02000000000000000000434c4e50e31a55f2e31a55f293f742105a5aa5a55a5aa5a5010000000100000001000000010000000000000078563412010000000100000000000000",
+      "result_segment_unchanged": false,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": null,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": true,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": null,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "normal_busy_busy": {
+      "case": "N2",
+      "scenario": "normal_busy_busy",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 3683,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 22,
+        "mmio_writes": [
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            805502976
+          ],
+          [
+            4293928012,
+            134332416
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293922832,
+            28679
+          ],
+          [
+            4293939216,
+            1792
+          ],
+          [
+            4293918744,
+            0
+          ],
+          [
+            4293922820,
+            62
+          ],
+          [
+            4293931012,
+            62
+          ],
+          [
+            4293935108,
+            62
+          ],
+          [
+            4293939204,
+            62
+          ],
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            1879506944
+          ],
+          [
+            4293928108,
+            134479872
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": {
+        "case": "N2",
+        "scenario": "normal",
+        "passed": true,
+        "code": "OFFLINE_AUDIT_PASS",
+        "message": "N2 normal offline diagnostic accepted; hardware_verified=False",
+        "hardware_verified": false,
+        "evidence_level": "vendor_static",
+        "assumes_unverified_capability": false,
+        "prerequisites": [],
+        "checks": {
+          "case_matches": true,
+          "evidence_code": true,
+          "flags": true,
+          "reserved_zero": true,
+          "status_pass": true,
+          "exit_normal": true,
+          "stage_done": true,
+          "task_completed": true,
+          "safe_restore_claimed": true,
+          "cleanup_magic": true,
+          "ack_performed": true,
+          "guard_bytes": true,
+          "size_aligned_range": true,
+          "offset_aligned_range": true,
+          "size_within_nbuf_bounds": true,
+          "poll_limit_positive": true,
+          "no_post_kick_poll": true,
+          "bounds_ok": true,
+          "readback_ok": true,
+          "size_match": true,
+          "offset_match": true,
+          "seed_aux": true,
+          "source_checksum": true,
+          "readback_checksum": true,
+          "shadow_ok": true,
+          "guard_ok": true,
+          "guard_before_word": true,
+          "guard_after_word": true,
+          "shadow_checksum": true
+        }
+      },
+      "diagnostic_bytes_hex": "4e4246560200000002000000000000005a00000001000000040000000000010000010000000100000a000000000000000000000000000000a4aa02000000000000000000434c4e50e31a55f2e31a55f293f742105a5aa5a55a5aa5a5010000000100000001000000010000000000000078563412010000000100000000000000",
+      "result_segment_unchanged": false,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": null,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": true,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": null,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "boundary_edge_normal": {
+      "case": "N2",
+      "scenario": "boundary_edge_normal",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 3691,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 22,
+        "mmio_writes": [
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            805502976
+          ],
+          [
+            4293928012,
+            134332416
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293922832,
+            28679
+          ],
+          [
+            4293939216,
+            1792
+          ],
+          [
+            4293918744,
+            0
+          ],
+          [
+            4293922820,
+            62
+          ],
+          [
+            4293931012,
+            62
+          ],
+          [
+            4293935108,
+            62
+          ],
+          [
+            4293939204,
+            62
+          ],
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            1879506944
+          ],
+          [
+            4293928108,
+            134479872
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": {
+        "case": "N2",
+        "scenario": "normal",
+        "passed": true,
+        "code": "OFFLINE_AUDIT_PASS",
+        "message": "N2 normal offline diagnostic accepted; hardware_verified=False",
+        "hardware_verified": false,
+        "evidence_level": "vendor_static",
+        "assumes_unverified_capability": false,
+        "prerequisites": [],
+        "checks": {
+          "case_matches": true,
+          "evidence_code": true,
+          "flags": true,
+          "reserved_zero": true,
+          "status_pass": true,
+          "exit_normal": true,
+          "stage_done": true,
+          "task_completed": true,
+          "safe_restore_claimed": true,
+          "cleanup_magic": true,
+          "ack_performed": true,
+          "guard_bytes": true,
+          "size_aligned_range": true,
+          "offset_aligned_range": true,
+          "size_within_nbuf_bounds": true,
+          "poll_limit_positive": true,
+          "no_post_kick_poll": true,
+          "bounds_ok": true,
+          "readback_ok": true,
+          "size_match": true,
+          "offset_match": true,
+          "seed_aux": true,
+          "source_checksum": true,
+          "readback_checksum": true,
+          "shadow_ok": true,
+          "guard_ok": true,
+          "guard_before_word": true,
+          "guard_after_word": true,
+          "shadow_checksum": true
+        }
+      },
+      "diagnostic_bytes_hex": "4e4246560200000002000000000000005a0000000100000004000000007e040000010000000100000a000000000000000000000000000000a4aa02000000000000000000434c4e50e31a55f2e31a55f293f742105a5aa5a55a5aa5a5010000000100000001000000010000000000000078563412010000000100000000000000",
+      "result_segment_unchanged": false,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": null,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": true,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": null,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "abnormal": {
+      "case": "N2",
+      "scenario": "abnormal",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 172,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 4,
+        "mmio_writes": [
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": {
+        "case": "N2",
+        "scenario": "abnormal",
+        "passed": true,
+        "code": "OFFLINE_PRESTART_ABNORMAL_PASS",
+        "message": "N2 pre-start abnormal path restored defaults without starting a task",
+        "hardware_verified": false,
+        "evidence_level": "vendor_static",
+        "assumes_unverified_capability": false,
+        "prerequisites": [],
+        "checks": {
+          "case_matches": true,
+          "evidence_code": true,
+          "flags": true,
+          "reserved_zero": true,
+          "status_abnormal": true,
+          "exit_abnormal": true,
+          "stage_abnormal": true,
+          "task_not_started": true,
+          "safe_restore_claimed": true,
+          "cleanup_magic": true,
+          "no_ack_claimed": true
+        }
+      },
+      "diagnostic_bytes_hex": "4e4246560200000002000000010000005c00000001000000040000000000010000010000000100000a000000000000000000000002000000a4aa02000000000000000000434c4e500000000000000000000000000000000000000000000000000000000000000000000000000000000078563412000000000100000000000000",
+      "result_segment_unchanged": false,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": null,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "readiness_timeout_busy": {
+      "case": "N2",
+      "scenario": "readiness_timeout_busy",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 180,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": true,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": {
+        "case": "N2",
+        "scenario": "readiness_timeout",
+        "passed": true,
+        "code": "OFFLINE_READINESS_TIMEOUT_UNKNOWN_PASS",
+        "message": "N2 entry readiness timeout reported pre-existing engine unknown without restore",
+        "hardware_verified": false,
+        "evidence_level": "vendor_static",
+        "assumes_unverified_capability": false,
+        "prerequisites": [],
+        "checks": {
+          "case_matches": true,
+          "evidence_code": true,
+          "flags": true,
+          "reserved_zero": true,
+          "status_readiness_timeout": true,
+          "exit_readiness_timeout": true,
+          "stage_readiness_timeout": true,
+          "task_state_existing_unknown": true,
+          "no_restore_claimed": true,
+          "timeout_final_magic": true,
+          "no_ack_claimed": true,
+          "poll_limit_respected": true
+        }
+      },
+      "diagnostic_bytes_hex": "4e42465602000000020000000600000060000000010000000400000000000100000100000001000003000000030000000000008003000000000000000000000000000000544d4f450000000000000000000000000000000000000000000000000000000000000000000000000000000078563412030000000000000000000000",
+      "result_segment_unchanged": false,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": null,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": true
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "param_invalid_result": {
+      "case": "N2",
+      "scenario": "param_invalid_result",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 37,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": null,
+      "diagnostic_bytes_hex": null,
+      "result_segment_unchanged": null,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": true,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "param_overflow": {
+      "case": "N2",
+      "scenario": "param_overflow",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 59,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": null,
+      "diagnostic_bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "result_segment_unchanged": true,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": true,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "param_overlap_result_src": {
+      "case": "N2",
+      "scenario": "param_overlap_result_src",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 100,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": null,
+      "diagnostic_bytes_hex": null,
+      "result_segment_unchanged": null,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": true,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "param_unaligned_offset": {
+      "case": "N2",
+      "scenario": "param_unaligned_offset",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 55,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": null,
+      "diagnostic_bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "result_segment_unchanged": true,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": true,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "param_boundary_underflow": {
+      "case": "N2",
+      "scenario": "param_boundary_underflow",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 62,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": false,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": null,
+      "diagnostic_bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "result_segment_unchanged": true,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": true,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": null
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "param_invalid_result_existing_busy": {
+      "case": "N2",
+      "scenario": "param_invalid_result_existing_busy",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 37,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": true,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": null,
+      "diagnostic_bytes_hex": null,
+      "result_segment_unchanged": null,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": true,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": true
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    },
+    "abnormal_existing_busy": {
+      "case": "N2",
+      "scenario": "abnormal_existing_busy",
+      "audit_ok": true,
+      "hardware_verified": false,
+      "simulation_only": true,
+      "simulator": {
+        "steps": 180,
+        "completion_seen": true,
+        "kicks": 0,
+        "final_axi_sel": 174756,
+        "final_addr_sel": 0,
+        "final_addr7": 0,
+        "restored_defaults": true,
+        "mmio_write_count": 1,
+        "mmio_writes": [
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "ack_writes": [],
+        "pending_task_at_exit": false,
+        "existing_task_at_exit": true,
+        "path_change_while_active": false,
+        "engine_commits": 0,
+        "completion_csr_value": null
+      },
+      "diagnostic_verdict": {
+        "case": "N2",
+        "scenario": "readiness_timeout",
+        "passed": true,
+        "code": "OFFLINE_READINESS_TIMEOUT_UNKNOWN_PASS",
+        "message": "N2 entry readiness timeout reported pre-existing engine unknown without restore",
+        "hardware_verified": false,
+        "evidence_level": "vendor_static",
+        "assumes_unverified_capability": false,
+        "prerequisites": [],
+        "checks": {
+          "case_matches": true,
+          "evidence_code": true,
+          "flags": true,
+          "reserved_zero": true,
+          "status_readiness_timeout": true,
+          "exit_readiness_timeout": true,
+          "stage_readiness_timeout": true,
+          "task_state_existing_unknown": true,
+          "no_restore_claimed": true,
+          "timeout_final_magic": true,
+          "no_ack_claimed": true,
+          "poll_limit_respected": true
+        }
+      },
+      "diagnostic_bytes_hex": "4e42465602000000020000000600000060000000010000000400000000000100000100000001000003000000030000000000008003000000000000000000000000000000544d4f450000000000000000000000000000000000000000000000000000000000000000000000000000000078563412030000000000000000000000",
+      "result_segment_unchanged": false,
+      "external_checks": {
+        "nbuf_reserved_uncouched": true,
+        "nbuf_full_unchanged": true,
+        "nbuf_outside_target_unchanged": true,
+        "nbuf_target_ok": null,
+        "nbuf_guards_ok": true,
+        "dram_shadow_unchanged": true,
+        "dram_source_unchanged": true,
+        "dram_dest_guard_unchanged": true,
+        "dram_dest_data_ok": true,
+        "fatal_no_result_write": null,
+        "ack_writes_ok": true,
+        "expected_state_ok": true,
+        "path_change_while_active": false,
+        "existing_task_state_ok": true
+      },
+      "expected_checksum": 4065663715,
+      "expected_shadow_checksum": 272824211
+    }
+  },
+  "scenarios_covered": [
+    "normal",
+    "normal_busy_busy",
+    "boundary_edge_normal",
+    "abnormal",
+    "readiness_timeout_busy",
+    "param_invalid_result",
+    "param_overflow",
+    "param_overlap_result_src",
+    "param_unaligned_offset",
+    "param_boundary_underflow",
+    "param_invalid_result_existing_busy",
+    "abnormal_existing_busy"
+  ],
+  "bundle_independence_ok": true,
+  "bundle_independence_errors": []
+}

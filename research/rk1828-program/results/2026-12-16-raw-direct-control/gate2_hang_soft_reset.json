@@ -1,0 +1,48 @@
+{
+  "gate": "Gate 2",
+  "pass": true,
+  "power_cycles_used": 0,
+  "fault_and_reset_tests": [
+    {
+      "core_id": 0,
+      "status": -110,
+      "host_recovery_ms": 27.904,
+      "card_elapsed_us": 26619.25,
+      "expected_halted_pc_hex": "0x00080264",
+      "captured_halted_pc_hex": "0x00080264",
+      "entry_point_hex": "0x00000000",
+      "reg44_hex": "0x00000000",
+      "raw_status_hex": "0x00000000",
+      "reg60_hex": "0x00000000",
+      "stamp_verified": true
+    },
+    {
+      "core_id": 2,
+      "status": -110,
+      "host_recovery_ms": 27.952,
+      "card_elapsed_us": 26616.625,
+      "expected_halted_pc_hex": "0x0141a564",
+      "captured_halted_pc_hex": "0x0141a564",
+      "entry_point_hex": "0x00000000",
+      "reg44_hex": "0x00000000",
+      "raw_status_hex": "0x00000000",
+      "reg60_hex": "0x00000000",
+      "stamp_verified": true
+    }
+  ],
+  "post_reset_consecutive_runs": {
+    "passed": 100,
+    "total": 100,
+    "median_card_us": 105.292,
+    "max_card_us": 107.333
+  },
+  "mobilenet_post_reset_coexistence": {
+    "simulated": false,
+    "vid": 1,
+    "output_bytes": 1024,
+    "fnv1a64_hex": "0x15ad8318e64ce586",
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "exact_match": true,
+    "elapsed_ms": 132.047
+  }
+}

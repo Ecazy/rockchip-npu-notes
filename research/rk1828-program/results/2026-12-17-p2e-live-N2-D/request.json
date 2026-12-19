@@ -1,0 +1,33 @@
+{
+  "addresses": {
+    "arg_local": 556288,
+    "dst_local": 558336,
+    "image_local": 547584,
+    "result_local": 556800,
+    "shadow_local": 559104,
+    "src_local": 557312
+  },
+  "archive_root": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2f-shadow-variants",
+  "arg_block_sha256": "add1b58ec61a221414398d900622cd7d53ea4b8bb81b1a43fbbdaa5f13b9942e",
+  "bank_id": 0,
+  "base_case": "N2",
+  "binding": "full_expected_* + manifest/image hash + result clear before submit",
+  "case": "N2-D",
+  "code_sha256": "6e96dc039acef2b7ef36e41aa2044d025da2d5deb2bb7c84b1b1ebee6fc1b20a",
+  "core_id": 0,
+  "expected_readback_checksum": 604572364,
+  "expected_shadow_checksum": 3373706706,
+  "expected_source_checksum": 604572364,
+  "guard_bytes": 256,
+  "image_sha256": "7ca6ecc9f647018cfa5195bf5e88122cc57b1ced5d2ee7e575065aacf307effe",
+  "pattern_fp16_nan_count": 0,
+  "poll_limit": 1000000,
+  "request_id": "e6a7a03db59a0eb583d8b2cfc1ddbe7b",
+  "result_cleared_bytes": 128,
+  "same_offset_alias_isolation": "unverified",
+  "seed": 17677,
+  "shadow_mode": "independent_dram",
+  "shadow_variant": true,
+  "test_offset": 65536,
+  "test_size": 128
+}

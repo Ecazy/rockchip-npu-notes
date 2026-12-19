@@ -7,6 +7,7 @@ Every new or modified hardware-touching script MUST pass this gate before touchi
 from __future__ import annotations
 
 import argparse
+import ast
 import builtins
 import hashlib
 import json
@@ -28,9 +29,13 @@ import test_device_gate as TDG  # noqa: E402
 DEFAULT_PY_TARGETS = [
     "tools/rk1828_host_client.py",
     "tools/rk1828_fw_loader.py",
+    "tools/rk1828_raw_fw_patch.py",
+    "tools/rk1828_raw_device.py",
+    "tools/rk1828_raw_verify_gates.py",
     "tools/rk1828_host_regression.py",
     "tools/rk1828_device_gate.py",
     "tests/test_host_client.py",
+    "tests/test_raw_direct.py",
     "tests/test_device_gate.py",
     "results/2026-12-15-host-r/scripts_wo3b/m1_verify.py",
     "results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py",
@@ -116,10 +121,17 @@ def main(argv: list[str] | None = None) -> int:
         rel = str(pt.relative_to(PROG_ROOT)) if pt.is_relative_to(PROG_ROOT) else str(pt)
         file_hashes[rel] = sha256_file(pt)
         sym_issues.extend(check_symtable(pt))
-        if pt.name not in ("rk1828_device_gate.py", "test_host_client.py", "test_device_gate.py"):
+        if pt.name not in ("rk1828_device_gate.py", "test_host_client.py", "test_raw_direct.py", "test_device_gate.py"):
             # Only enforce ioctl audit on scripts defining ioctl constants
-            src = pt.read_text(encoding="utf-8")
-            if any(k in src for k in TDG.SCRIPT_IOCTL_ALIASES):
+            tree = ast.parse(pt.read_text(encoding="utf-8"), filename=str(pt))
+            defined_names = {
+                t.id
+                for node in tree.body
+                if isinstance(node, ast.Assign)
+                for t in node.targets
+                if isinstance(t, ast.Name)
+            }
+            if defined_names & set(TDG.SCRIPT_IOCTL_ALIASES):
                 ioctl_mismatches.extend(TDG.audit_script_ioctl_constants(pt, kh["ioctls"]))
 
     sh_issues: list[str] = []
@@ -134,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
 
     suite = unittest.TestSuite()
     loader = unittest.TestLoader()
-    for pat in ("test_host_client.py", "test_device_gate.py", "test_claims_ledger.py"):
+    for pat in ("test_host_client.py", "test_raw_direct.py", "test_device_gate.py", "test_claims_ledger.py"):
         suite.addTests(loader.discover(str(PROG_ROOT / "tests"), pattern=pat))
     runner = unittest.TextTestRunner(verbosity=2)
     ut_res = runner.run(suite)

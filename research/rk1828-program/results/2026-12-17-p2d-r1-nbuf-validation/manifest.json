@@ -1,0 +1,74 @@
+{
+  "format": "rk1828-p2d-r1-offline-validation-v2",
+  "protocol_revision": "P2-D-R1",
+  "diagnostic_version": 2,
+  "hardware_verified": false,
+  "note": "offline R1 machine-code audit only; not a device result and not a Gate 4B pass",
+  "cases": {
+    "N0": {
+      "archive": "N0",
+      "archive_dir": "N0",
+      "hardware_verified": false,
+      "offline_audit_ok": true,
+      "prerequisites": [],
+      "files": {
+        "N0.asm": "294a251ef15515d2f7b2cede72cdda96388c5a825ec92b54b594bb653d47d845",
+        "N0.code.bin": "fb2e2c4cdeff12c045d7ab37b081fa053540d79f0329cf7511b5103b451269d6",
+        "N0.disasm.txt": "c8ceb622b3727dde5d2dab191acd40a676e46a2a64867d2261a3151646d8275e",
+        "N0.image.bin": "ea6816cf86e26d17673da8985412adf11e4f36d6fbcf0214981899b6c84fff9b",
+        "audit.json": "8d585b38880612c3b96e002239951063614c9b0d2947494ea2a931f8ac041593",
+        "metadata.json": "34c7f9777113395f6e5daa084908e0122ef462da3b09aa759c22e7b6397d7764"
+      }
+    },
+    "N1": {
+      "archive": "N1",
+      "archive_dir": "N1",
+      "hardware_verified": false,
+      "offline_audit_ok": true,
+      "prerequisites": [
+        "N2"
+      ],
+      "files": {
+        "N1.asm": "fc28a4351db4a2dc5171c1a574a85d8677f23772305597cda8a91435756adde6",
+        "N1.code.bin": "5f8dab5b5fc85c9df3291ab42f9a03c4ece2a06d40d2e486b4a55df1335c2c32",
+        "N1.disasm.txt": "ac29172109bdfeb35a754c84a28bf2b87d53c9b8330cf964c35c79ae14ada4e7",
+        "N1.image.bin": "2cf8416746f663572f57e95d756a580e6ed264a89523322cf3060f316a3e9ae2",
+        "audit.json": "04fcc48686b25702507d92f2f5845021a7cb6589889491abea5444a1ce0b3d7a",
+        "metadata.json": "800212752b03d6ff06dbeabd6ed04068e5c9c8ea068e3b7559dd92dbaa3e44aa"
+      }
+    },
+    "N2": {
+      "archive": "N2",
+      "archive_dir": "N2",
+      "hardware_verified": false,
+      "offline_audit_ok": true,
+      "prerequisites": [],
+      "files": {
+        "N2.asm": "a8b8f7f025f21070a9dfe9cf562d6e9a3e118e686a8530a4838505675314f1ae",
+        "N2.code.bin": "482bd30139e37c758e9c0887cd8e1c5e5c2ae748ecd76d8eb067da52ce927e6f",
+        "N2.disasm.txt": "517275817ee46f7495fa755d77b3952bb789d2b262f59c1f4b12b9359ed2d4e0",
+        "N2.image.bin": "f79552b7a8c607d6170701254aefa15d24060c209e24d1cc5aa146f90db3ec66",
+        "audit.json": "abb5f92ca6b7b52082f5862dc04470ea77eb727af4b549acefd0d7d526868688",
+        "metadata.json": "587b36ce489be835874e6f7fc6faf20cd095f2f7d5e60dfd62c5f8595d14eccf"
+      }
+    },
+    "N3": {
+      "archive": "N3",
+      "archive_dir": "N3",
+      "hardware_verified": false,
+      "offline_audit_ok": true,
+      "prerequisites": [
+        "N2"
+      ],
+      "files": {
+        "N3.asm": "9cd26bb7debacea81a8344092604f851c5633add91af5b5c0bdc8d63b7ddb55f",
+        "N3.code.bin": "e0a568f3575303e1c652aa5f676f271364b6262ac6a07c69eaae419e1b57597e",
+        "N3.disasm.txt": "ecb5a641925e5f5ea39328f842204317d4b635843b5e6588fec4836f20fa860f",
+        "N3.image.bin": "1ba9ef1d5dc69ffc6b0178f38ccbd96d5effe29cac6c2757d7dd66d27b5119ed",
+        "audit.json": "64d2248a8cc409858f4d68f6ec7c7a9b017b84b424e12b0d7da8c2f789afb818",
+        "metadata.json": "32e506738465d557ed93abb2f6411dc92163107ce1201b1df50912c7cf0ef1c7"
+      }
+    }
+  },
+  "bundle_independence_ok": true
+}

@@ -1,0 +1,549 @@
+
+/tmp/rk1828_nbuf_dis_r92q0mtu/code.o:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00000000 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start>:
+       0:      	auipc	a0, 0
+       4:      	addi	a0, a0, -256
+       8:      	lw	a1, 16(a0)
+       c:      	li	a2, 0
+      10:      	li	a3, 0
+      14:      	li	a4, 0
+      18:      	li	a5, 0
+      1c:      	li	a6, 0
+      20:      	li	a7, 0
+      24:      	li	t3, 0
+      28:      	li	t5, 0
+      2c:      	li	t6, 0
+      30:      	lui	t0, 262142
+      34:      	bltu	t0, a0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      38:      	beqz	a1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      3c:      	andi	t0, a1, 63
+      40:      	bnez	t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      44:      	lui	t0, 262144
+      48:      	addi	t0, t0, -64
+      4c:      	bltu	t0, a1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      50:      	lui	t2, 2
+      54:      	add	t0, a0, t2
+      58:      	bgeu	a1, t0, 0x64 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x64>
+      5c:      	addi	t1, a1, 64
+      60:      	bltu	a0, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      64:      	lw	a7, 8(a1)
+      68:      	lw	a4, 12(a1)
+      6c:      	lw	a5, 16(a1)
+      70:      	lw	a6, 32(a1)
+      74:      	lw	t3, 40(a1)
+      78:      	beqz	a7, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      7c:      	andi	t0, a7, 63
+      80:      	bnez	t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      84:      	lui	t0, 262144
+      88:      	addi	t0, t0, -128
+      8c:      	bltu	t0, a7, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      90:      	lui	t2, 2
+      94:      	add	t0, a0, t2
+      98:      	bgeu	a7, t0, 0xa4 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0xa4>
+      9c:      	addi	t1, a7, 128
+      a0:      	bltu	a0, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      a4:      	addi	t0, a1, 64
+      a8:      	bgeu	a7, t0, 0xb4 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0xb4>
+      ac:      	addi	t1, a7, 128
+      b0:      	bltu	a1, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      b4:      	li	t0, 4
+      b8:      	bltu	a5, t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      bc:      	lui	t0, 16
+      c0:      	bltu	t0, a5, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      c4:      	andi	t0, a5, 3
+      c8:      	bnez	t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      cc:      	andi	t0, a4, 3
+      d0:      	bnez	t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      d4:      	li	t0, 256
+      d8:      	bltu	a4, t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      dc:      	lui	t0, 72
+      e0:      	bgeu	a4, t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      e4:      	lui	t0, 72
+      e8:      	addi	t0, t0, -256
+      ec:      	bltu	t0, a4, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      f0:      	sub	t0, t0, a4
+      f4:      	bltu	t0, a5, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+      f8:      	andi	t0, t3, 3
+      fc:      	bnez	t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     100:      	lui	t0, 262144
+     104:      	sub	t0, t0, a5
+     108:      	bltu	t0, t3, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     10c:      	lw	t4, 20(a1)
+     110:      	andi	t0, t4, 3
+     114:      	bnez	t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     118:      	lui	t0, 262144
+     11c:      	sub	t0, t0, a5
+     120:      	bltu	t0, t4, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     124:      	lw	ra, 24(a1)
+     128:      	andi	t0, ra, 3
+     12c:      	bnez	t0, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     130:      	lui	t0, 262144
+     134:      	sub	t0, t0, a5
+     138:      	bltu	t0, ra, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     13c:      	addi	t0, a1, 64
+     140:      	bgeu	a0, t0, 0x150 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x150>
+     144:      	lui	t2, 2
+     148:      	add	t1, a0, t2
+     14c:      	bltu	a1, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     150:      	addi	t0, a7, 128
+     154:      	bgeu	a0, t0, 0x164 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x164>
+     158:      	lui	t2, 2
+     15c:      	add	t1, a0, t2
+     160:      	bltu	a7, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     164:      	add	t0, t4, a5
+     168:      	bgeu	a0, t0, 0x178 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x178>
+     16c:      	lui	t2, 2
+     170:      	add	t1, a0, t2
+     174:      	bltu	t4, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     178:      	add	t0, ra, a5
+     17c:      	bgeu	a0, t0, 0x18c <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x18c>
+     180:      	lui	t2, 2
+     184:      	add	t1, a0, t2
+     188:      	bltu	ra, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     18c:      	add	t0, t3, a5
+     190:      	bgeu	a0, t0, 0x1a0 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x1a0>
+     194:      	lui	t2, 2
+     198:      	add	t1, a0, t2
+     19c:      	bltu	t3, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     1a0:      	addi	t0, a7, 128
+     1a4:      	bgeu	a1, t0, 0x1b0 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x1b0>
+     1a8:      	addi	t1, a1, 64
+     1ac:      	bltu	a7, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     1b0:      	add	t0, t4, a5
+     1b4:      	bgeu	a1, t0, 0x1c0 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x1c0>
+     1b8:      	addi	t1, a1, 64
+     1bc:      	bltu	t4, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     1c0:      	add	t0, ra, a5
+     1c4:      	bgeu	a1, t0, 0x1d0 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x1d0>
+     1c8:      	addi	t1, a1, 64
+     1cc:      	bltu	ra, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     1d0:      	add	t0, t3, a5
+     1d4:      	bgeu	a1, t0, 0x1e0 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x1e0>
+     1d8:      	addi	t1, a1, 64
+     1dc:      	bltu	t3, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     1e0:      	add	t0, t4, a5
+     1e4:      	bgeu	a7, t0, 0x1f0 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x1f0>
+     1e8:      	addi	t1, a7, 128
+     1ec:      	bltu	t4, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     1f0:      	add	t0, ra, a5
+     1f4:      	bgeu	a7, t0, 0x200 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x200>
+     1f8:      	addi	t1, a7, 128
+     1fc:      	bltu	ra, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     200:      	add	t0, t3, a5
+     204:      	bgeu	a7, t0, 0x210 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x210>
+     208:      	addi	t1, a7, 128
+     20c:      	bltu	t3, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     210:      	add	t0, ra, a5
+     214:      	bgeu	t4, t0, 0x220 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x220>
+     218:      	add	t1, t4, a5
+     21c:      	bltu	ra, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     220:      	add	t0, t3, a5
+     224:      	bgeu	t4, t0, 0x230 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x230>
+     228:      	add	t1, t4, a5
+     22c:      	bltu	t3, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     230:      	add	t0, t3, a5
+     234:      	bgeu	ra, t0, 0x240 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x240>
+     238:      	add	t1, ra, a5
+     23c:      	bltu	t3, t1, 0x584 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x584>
+     240:      	li	a2, 1
+     244:      	li	t3, 0
+     248:      	li	t5, 0
+     24c:      	csrr	t5, 2000
+     250:      	beqz	t5, 0x2a8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x2a8>
+     254:      	lui	t1, 524288
+     258:      	addi	t1, t1, 768
+     25c:      	and	t0, t5, t1
+     260:      	lui	t2, 524288
+     264:      	beq	t0, t2, 0x290 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x290>
+     268:      	lui	t0, 1048320
+     26c:      	addi	t0, t0, 64
+     270:      	lui	t1, 2048
+     274:      	addi	t1, t1, -1
+     278:      	sw	t1, 0(t0)
+     27c:      	lui	t0, 1048321
+     280:      	addi	t0, t0, -2044
+     284:      	li	t1, 1
+     288:      	sw	t1, 0(t0)
+     28c:      	j	0x2a8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x2a8>
+     290:      	addi	t3, t3, 1
+     294:      	bltu	t3, a6, 0x24c <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x24c>
+     298:      	li	a3, 6
+     29c:      	li	a2, 96
+     2a0:      	li	t6, 3
+     2a4:      	j	0x7d4 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x7d4>
+     2a8:      	li	t3, 0
+     2ac:      	li	t5, 0
+     2b0:      	li	t6, 0
+     2b4:      	lw	t0, 0(a1)
+     2b8:      	lui	t1, 267620
+     2bc:      	addi	t1, t1, 590
+     2c0:      	bne	t0, t1, 0x588 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x588>
+     2c4:      	lw	t0, 4(a1)
+     2c8:      	li	t1, 2
+     2cc:      	bne	t0, t1, 0x588 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x588>
+     2d0:      	lw	t0, 36(a1)
+     2d4:      	li	t1, 256
+     2d8:      	bne	t0, t1, 0x588 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x588>
+     2dc:      	beqz	a6, 0x588 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x588>
+     2e0:      	li	a2, 1
+     2e4:      	li	a2, 10
+     2e8:      	lui	t0, 1048322
+     2ec:      	addi	t0, t0, 1024
+     2f0:      	lui	t1, 60
+     2f4:      	addi	t1, t1, -1372
+     2f8:      	sw	t1, 4(t0)
+     2fc:      	lui	t1, 196656
+     300:      	sw	t1, 8(t0)
+     304:      	lui	t1, 32796
+     308:      	sw	t1, 76(t0)
+     30c:      	lw	t1, 4(zero)
+     310:      	srli	t1, t1, 16
+     314:      	sw	t1, 112(zero)
+     318:      	lui	t1, 43
+     31c:      	addi	t1, t1, -1372
+     320:      	sw	t1, 4(t0)
+     324:      	sw	zero, 8(t0)
+     328:      	lui	t0, 1048321
+     32c:      	addi	t0, t0, 16
+     330:      	lui	t1, 7
+     334:      	addi	t1, t1, 7
+     338:      	sw	t1, 0(t0)
+     33c:      	lui	t0, 1048325
+     340:      	addi	t0, t0, 16
+     344:      	li	t1, 1792
+     348:      	sw	t1, 0(t0)
+     34c:      	lui	t0, 1048320
+     350:      	addi	t0, t0, 24
+     354:      	li	t1, 0
+     358:      	sw	t1, 0(t0)
+     35c:      	lui	t0, 1048321
+     360:      	addi	t0, t0, 4
+     364:      	li	t1, 62
+     368:      	sw	t1, 0(t0)
+     36c:      	lui	t0, 1048323
+     370:      	addi	t0, t0, 4
+     374:      	li	t1, 62
+     378:      	sw	t1, 0(t0)
+     37c:      	lui	t0, 1048324
+     380:      	addi	t0, t0, 4
+     384:      	li	t1, 62
+     388:      	sw	t1, 0(t0)
+     38c:      	lui	t0, 1048325
+     390:      	addi	t0, t0, 4
+     394:      	li	t1, 62
+     398:      	sw	t1, 0(t0)
+     39c:      	lw	a0, 28(a1)
+     3a0:      	li	a2, 20
+     3a4:      	lui	t0, 1048322
+     3a8:      	addi	t0, t0, 1028
+     3ac:      	lui	t1, 60
+     3b0:      	addi	t1, t1, -1372
+     3b4:      	sw	t1, 0(t0)
+     3b8:      	lui	t0, 1048322
+     3bc:      	addi	t0, t0, 1032
+     3c0:      	lui	t1, 458864
+     3c4:      	sw	t1, 0(t0)
+     3c8:      	lui	t0, 1048322
+     3cc:      	addi	t0, t0, 1196
+     3d0:      	lui	t1, 32832
+     3d4:      	sw	t1, 0(t0)
+     3d8:      	addi	t0, a4, -256
+     3dc:      	lui	t1, 678486
+     3e0:      	addi	t1, t1, -1446
+     3e4:      	li	t4, 64
+     3e8:      	sw	t1, 0(t0)
+     3ec:      	addi	t0, t0, 4
+     3f0:      	addi	t4, t4, -1
+     3f4:      	bnez	t4, 0x3e8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x3e8>
+     3f8:      	add	t0, a4, a5
+     3fc:      	lui	t1, 678486
+     400:      	addi	t1, t1, -1446
+     404:      	li	t4, 64
+     408:      	sw	t1, 0(t0)
+     40c:      	addi	t0, t0, 4
+     410:      	addi	t4, t4, -1
+     414:      	bnez	t4, 0x408 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x408>
+     418:      	mv	t0, a4
+     41c:      	srli	t4, a5, 2
+     420:      	lui	t1, 648056
+     424:      	addi	t1, t1, -1607
+     428:      	li	t2, 0
+     42c:      	sw	a0, 0(t0)
+     430:      	add	t2, t2, a0
+     434:      	slli	ra, t2, 5
+     438:      	xor	t2, t2, ra
+     43c:      	srli	ra, t2, 3
+     440:      	xor	t2, t2, ra
+     444:      	add	a0, a0, t1
+     448:      	addi	t0, t0, 4
+     44c:      	addi	t4, t4, -1
+     450:      	bnez	t4, 0x42c <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x42c>
+     454:      	mv	a0, t2
+     458:      	mv	t0, a4
+     45c:      	srli	t4, a5, 2
+     460:      	li	t2, 0
+     464:      	lw	t1, 0(t0)
+     468:      	add	t2, t2, t1
+     46c:      	slli	ra, t2, 5
+     470:      	xor	t2, t2, ra
+     474:      	srli	ra, t2, 3
+     478:      	xor	t2, t2, ra
+     47c:      	addi	t0, t0, 4
+     480:      	addi	t4, t4, -1
+     484:      	bnez	t4, 0x464 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x464>
+     488:      	bne	t2, a0, 0x5a8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x5a8>
+     48c:      	addi	t0, a4, -256
+     490:      	li	t4, 64
+     494:      	lw	t1, 0(t0)
+     498:      	lui	ra, 678486
+     49c:      	addi	ra, ra, -1446
+     4a0:      	bne	t1, ra, 0x598 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x598>
+     4a4:      	addi	t0, t0, 4
+     4a8:      	addi	t4, t4, -1
+     4ac:      	bnez	t4, 0x494 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x494>
+     4b0:      	add	t0, a4, a5
+     4b4:      	li	t4, 64
+     4b8:      	lw	t1, 0(t0)
+     4bc:      	lui	ra, 678486
+     4c0:      	addi	ra, ra, -1446
+     4c4:      	bne	t1, ra, 0x598 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x598>
+     4c8:      	addi	t0, t0, 4
+     4cc:      	addi	t4, t4, -1
+     4d0:      	bnez	t4, 0x4b8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x4b8>
+     4d4:      	lui	t0, 1048322
+     4d8:      	addi	t0, t0, 1028
+     4dc:      	lui	t1, 43
+     4e0:      	addi	t1, t1, -1372
+     4e4:      	sw	t1, 0(t0)
+     4e8:      	lui	t0, 1048322
+     4ec:      	addi	t0, t0, 1032
+     4f0:      	sw	zero, 0(t0)
+     4f4:      	lui	t0, 1048322
+     4f8:      	addi	t0, t0, 1196
+     4fc:      	sw	zero, 0(t0)
+     500:      	sw	a0, 72(a7)
+     504:      	sw	t2, 76(a7)
+     508:      	lw	t0, 40(a1)
+     50c:      	lw	t4, 16(a1)
+     510:      	srli	t4, t4, 2
+     514:      	li	t2, 0
+     518:      	lw	t1, 0(t0)
+     51c:      	lui	ra, 370090
+     520:      	addi	ra, ra, 1445
+     524:      	bne	t1, ra, 0x5a8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x5a8>
+     528:      	add	t2, t2, t1
+     52c:      	slli	a0, t2, 5
+     530:      	xor	t2, t2, a0
+     534:      	srli	a0, t2, 3
+     538:      	xor	t2, t2, a0
+     53c:      	addi	t0, t0, 4
+     540:      	addi	t4, t4, -1
+     544:      	bnez	t4, 0x518 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x518>
+     548:      	sw	t2, 80(a7)
+     54c:      	li	t1, 1
+     550:      	sw	t1, 92(a7)
+     554:      	sw	t1, 96(a7)
+     558:      	sw	t1, 104(a7)
+     55c:      	lui	t1, 678486
+     560:      	addi	t1, t1, -1446
+     564:      	sw	t1, 84(a7)
+     568:      	sw	t1, 88(a7)
+     56c:      	li	t1, 1
+     570:      	sw	t1, 100(a7)
+     574:      	li	a3, 0
+     578:      	li	a2, 90
+     57c:      	li	t6, 0
+     580:      	j	0x5c8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x5c8>
+     584:      	j	0x868 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x868>
+     588:      	li	a3, 1
+     58c:      	li	a2, 92
+     590:      	li	t6, 2
+     594:      	j	0x684 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x684>
+     598:      	li	a3, 5
+     59c:      	li	a2, 93
+     5a0:      	li	t6, 2
+     5a4:      	j	0x5c8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x5c8>
+     5a8:      	li	a3, 4
+     5ac:      	li	a2, 94
+     5b0:      	li	t6, 2
+     5b4:      	j	0x5c8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x5c8>
+     5b8:      	li	a3, 3
+     5bc:      	li	a2, 94
+     5c0:      	li	t6, 2
+     5c4:      	j	0x5c8 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x5c8>
+     5c8:      	lui	t0, 1048322
+     5cc:      	addi	t0, t0, 1024
+     5d0:      	lui	t1, 43
+     5d4:      	addi	t1, t1, -1372
+     5d8:      	sw	t1, 4(t0)
+     5dc:      	sw	zero, 8(t0)
+     5e0:      	sw	zero, 172(t0)
+     5e4:      	fence
+     5e8:      	lui	t1, 353380
+     5ec:      	addi	t1, t1, 590
+     5f0:      	sw	t1, 0(a7)
+     5f4:      	li	t1, 2
+     5f8:      	sw	t1, 4(a7)
+     5fc:      	li	t1, 2
+     600:      	sw	t1, 8(a7)
+     604:      	sw	a3, 12(a7)
+     608:      	sw	a2, 16(a7)
+     60c:      	li	t1, 1
+     610:      	sw	t1, 20(a7)
+     614:      	li	t1, 28
+     618:      	sw	t1, 24(a7)
+     61c:      	sw	a4, 28(a7)
+     620:      	sw	a5, 32(a7)
+     624:      	li	t1, 256
+     628:      	sw	t1, 36(a7)
+     62c:      	sw	a6, 40(a7)
+     630:      	sw	t3, 44(a7)
+     634:      	sw	t5, 48(a7)
+     638:      	sw	t6, 52(a7)
+     63c:      	lui	t1, 43
+     640:      	addi	t1, t1, -1372
+     644:      	sw	t1, 56(a7)
+     648:      	sw	zero, 60(a7)
+     64c:      	sw	zero, 64(a7)
+     650:      	lui	t1, 328933
+     654:      	addi	t1, t1, -957
+     658:      	sw	t1, 68(a7)
+     65c:      	li	t1, 0
+     660:      	sw	t1, 108(a7)
+     664:      	lw	t1, 28(a1)
+     668:      	sw	t1, 112(a7)
+     66c:      	li	t1, 1
+     670:      	sw	t1, 116(a7)
+     674:      	li	t1, 1
+     678:      	sw	t1, 120(a7)
+     67c:      	sw	zero, 124(a7)
+     680:      	j	0x868 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x868>
+     684:      	lui	t0, 1048322
+     688:      	addi	t0, t0, 1024
+     68c:      	lui	t1, 43
+     690:      	addi	t1, t1, -1372
+     694:      	sw	t1, 4(t0)
+     698:      	sw	zero, 8(t0)
+     69c:      	sw	zero, 172(t0)
+     6a0:      	fence
+     6a4:      	lui	t1, 353380
+     6a8:      	addi	t1, t1, 590
+     6ac:      	sw	t1, 0(a7)
+     6b0:      	li	t1, 2
+     6b4:      	sw	t1, 4(a7)
+     6b8:      	li	t1, 2
+     6bc:      	sw	t1, 8(a7)
+     6c0:      	sw	a3, 12(a7)
+     6c4:      	sw	a2, 16(a7)
+     6c8:      	li	t1, 1
+     6cc:      	sw	t1, 20(a7)
+     6d0:      	li	t1, 28
+     6d4:      	sw	t1, 24(a7)
+     6d8:      	sw	a4, 28(a7)
+     6dc:      	sw	a5, 32(a7)
+     6e0:      	li	t1, 256
+     6e4:      	sw	t1, 36(a7)
+     6e8:      	sw	a6, 40(a7)
+     6ec:      	sw	t3, 44(a7)
+     6f0:      	sw	t5, 48(a7)
+     6f4:      	sw	t6, 52(a7)
+     6f8:      	lui	t1, 43
+     6fc:      	addi	t1, t1, -1372
+     700:      	sw	t1, 56(a7)
+     704:      	sw	zero, 60(a7)
+     708:      	sw	zero, 64(a7)
+     70c:      	lui	t1, 328933
+     710:      	addi	t1, t1, -957
+     714:      	sw	t1, 68(a7)
+     718:      	li	t1, 0
+     71c:      	sw	t1, 108(a7)
+     720:      	lw	t1, 28(a1)
+     724:      	sw	t1, 112(a7)
+     728:      	li	t1, 0
+     72c:      	sw	t1, 116(a7)
+     730:      	li	t1, 1
+     734:      	sw	t1, 120(a7)
+     738:      	sw	zero, 124(a7)
+     73c:      	j	0x868 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x868>
+     740:      	lui	t1, 353380
+     744:      	addi	t1, t1, 590
+     748:      	sw	t1, 0(a7)
+     74c:      	li	t1, 2
+     750:      	sw	t1, 4(a7)
+     754:      	li	t1, 2
+     758:      	sw	t1, 8(a7)
+     75c:      	sw	a3, 12(a7)
+     760:      	sw	a2, 16(a7)
+     764:      	li	t1, 1
+     768:      	sw	t1, 20(a7)
+     76c:      	li	t1, 28
+     770:      	sw	t1, 24(a7)
+     774:      	sw	a4, 28(a7)
+     778:      	sw	a5, 32(a7)
+     77c:      	li	t1, 256
+     780:      	sw	t1, 36(a7)
+     784:      	sw	a6, 40(a7)
+     788:      	sw	t3, 44(a7)
+     78c:      	sw	t5, 48(a7)
+     790:      	sw	t6, 52(a7)
+     794:      	sw	zero, 56(a7)
+     798:      	sw	zero, 60(a7)
+     79c:      	sw	zero, 64(a7)
+     7a0:      	lui	t1, 283893
+     7a4:      	addi	t1, t1, -684
+     7a8:      	sw	t1, 68(a7)
+     7ac:      	li	t1, 0
+     7b0:      	sw	t1, 108(a7)
+     7b4:      	lw	t1, 28(a1)
+     7b8:      	sw	t1, 112(a7)
+     7bc:      	li	t1, 2
+     7c0:      	sw	t1, 116(a7)
+     7c4:      	li	t1, 0
+     7c8:      	sw	t1, 120(a7)
+     7cc:      	sw	zero, 124(a7)
+     7d0:      	j	0x868 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x868>
+     7d4:      	lui	t1, 353380
+     7d8:      	addi	t1, t1, 590
+     7dc:      	sw	t1, 0(a7)
+     7e0:      	li	t1, 2
+     7e4:      	sw	t1, 4(a7)
+     7e8:      	li	t1, 2
+     7ec:      	sw	t1, 8(a7)
+     7f0:      	sw	a3, 12(a7)
+     7f4:      	sw	a2, 16(a7)
+     7f8:      	li	t1, 1
+     7fc:      	sw	t1, 20(a7)
+     800:      	li	t1, 28
+     804:      	sw	t1, 24(a7)
+     808:      	sw	a4, 28(a7)
+     80c:      	sw	a5, 32(a7)
+     810:      	li	t1, 256
+     814:      	sw	t1, 36(a7)
+     818:      	sw	a6, 40(a7)
+     81c:      	sw	t3, 44(a7)
+     820:      	sw	t5, 48(a7)
+     824:      	sw	t6, 52(a7)
+     828:      	sw	zero, 56(a7)
+     82c:      	sw	zero, 60(a7)
+     830:      	sw	zero, 64(a7)
+     834:      	lui	t1, 283893
+     838:      	addi	t1, t1, -684
+     83c:      	sw	t1, 68(a7)
+     840:      	li	t1, 0
+     844:      	sw	t1, 108(a7)
+     848:      	lw	t1, 28(a1)
+     84c:      	sw	t1, 112(a7)
+     850:      	li	t1, 3
+     854:      	sw	t1, 116(a7)
+     858:      	li	t1, 0
+     85c:      	sw	t1, 120(a7)
+     860:      	sw	zero, 124(a7)
+     864:      	j	0x868 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x868>
+     868:      	fence
+     86c:      	lui	t0, 1048320
+     870:      	li	t1, 1
+     874:      	sw	t1, 96(t0)
+     878:      	j	0x878 <_binary__tmp_rk1828_nbuf_dis_r92q0mtu_code_bin_start+0x878>

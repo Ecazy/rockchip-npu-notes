@@ -1,0 +1,310 @@
+{
+  "case": "N2",
+  "diagnostic": {
+    "ack_performed": 0,
+    "aux0": 305419897,
+    "bounds_ok": 1,
+    "case": "N2",
+    "case_id": 2,
+    "cleanup_magic": 1347308611,
+    "evidence": "vendor_static",
+    "evidence_code": 1,
+    "exit_path": "normal",
+    "exit_path_code": 0,
+    "flags": 4,
+    "guard_after_word": 2779077210,
+    "guard_before_word": 2779077210,
+    "guard_bytes": 256,
+    "guard_ok": 1,
+    "last_csr": 0,
+    "magic": 1447445070,
+    "poll_iters": 0,
+    "poll_limit": 10,
+    "readback_checksum": 2580281521,
+    "readback_ok": 1,
+    "reserved_zero": 0,
+    "restore_addr7": 0,
+    "restore_addr_sel": 0,
+    "restore_axi_sel": 174756,
+    "restore_performed": 1,
+    "shadow_checksum": 272824211,
+    "shadow_ok": 1,
+    "source_checksum": 2580281521,
+    "stage": 90,
+    "status": 0,
+    "status_name": "pass",
+    "task_state": "completed",
+    "task_state_code": 1,
+    "test_offset": 75264,
+    "test_size": 256,
+    "version": 2,
+    "words": [
+      1447445070,
+      2,
+      2,
+      0,
+      90,
+      1,
+      4,
+      75264,
+      256,
+      256,
+      10,
+      0,
+      0,
+      0,
+      174756,
+      0,
+      0,
+      1347308611,
+      2580281521,
+      2580281521,
+      272824211,
+      2779077210,
+      2779077210,
+      1,
+      1,
+      1,
+      1,
+      0,
+      305419897,
+      1,
+      1,
+      0
+    ]
+  },
+  "diagnostic_hex": "4e4246560200000002000000000000005a00000001000000040000000026010000010000000100000a000000000000000000000000000000a4aa02000000000000000000434c4e50b1f8cb99b1f8cb9993f742105a5aa5a55a5aa5a5010000000100000001000000010000000000000079563412010000000100000000000000",
+  "diagnostic_verdict": {
+    "assumes_unverified_capability": false,
+    "case": "N2",
+    "checks": {
+      "ack_performed": true,
+      "bounds_ok": true,
+      "case_matches": true,
+      "cleanup_magic": true,
+      "evidence_code": true,
+      "exit_normal": true,
+      "flags": true,
+      "guard_after_word": true,
+      "guard_before_word": true,
+      "guard_bytes": true,
+      "guard_ok": true,
+      "no_post_kick_poll": true,
+      "offset_aligned_range": true,
+      "offset_match": true,
+      "poll_limit_match": true,
+      "poll_limit_positive": true,
+      "readback_checksum": true,
+      "readback_ok": true,
+      "reserved_zero": true,
+      "safe_restore_claimed": true,
+      "seed_aux": true,
+      "shadow_checksum": true,
+      "shadow_ok": true,
+      "size_aligned_range": true,
+      "size_match": true,
+      "size_within_nbuf_bounds": true,
+      "source_checksum": true,
+      "stage_done": true,
+      "status_pass": true,
+      "task_completed": true
+    },
+    "code": "OFFLINE_AUDIT_PASS",
+    "evidence_level": "vendor_static",
+    "hardware_verified": false,
+    "message": "N2 normal offline diagnostic accepted; hardware_verified=False",
+    "passed": true,
+    "prerequisites": [],
+    "scenario": "normal"
+  },
+  "engine_state_known": true,
+  "external_checks": {
+    "dst_guard_after_unchanged": true,
+    "dst_guard_before_unchanged": true,
+    "dst_payload_expected": true,
+    "result_block_cleared_before_submit": true,
+    "shadow_unchanged": true,
+    "source_unchanged": true
+  },
+  "hardware_verified": false,
+  "job": {
+    "core_ids": [
+      0
+    ],
+    "detail": {
+      "offline_sim": {
+        "ack_writes": [],
+        "completion_csr_value": null,
+        "completion_seen": true,
+        "engine_commits": 0,
+        "existing_task_at_exit": false,
+        "final_addr7": 0,
+        "final_addr_sel": 0,
+        "final_axi_sel": 174756,
+        "kicks": 0,
+        "mmio_write_count": 22,
+        "mmio_writes": [
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            805502976
+          ],
+          [
+            4293928012,
+            134332416
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293922832,
+            28679
+          ],
+          [
+            4293939216,
+            1792
+          ],
+          [
+            4293918744,
+            0
+          ],
+          [
+            4293922820,
+            62
+          ],
+          [
+            4293931012,
+            62
+          ],
+          [
+            4293935108,
+            62
+          ],
+          [
+            4293939204,
+            62
+          ],
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            1879506944
+          ],
+          [
+            4293928108,
+            134479872
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "path_change_while_active": false,
+        "pending_task_at_exit": false,
+        "restored_defaults": true,
+        "steps": 3710
+      }
+    },
+    "done_mask": 1,
+    "raw_rc": 0,
+    "status": 0,
+    "task_count": 1,
+    "task_states": [
+      3
+    ],
+    "was_reset": [
+      false
+    ]
+  },
+  "lifecycle_decision": {
+    "cleanup_magic": 1347308611,
+    "diagnostic_code": "OFFLINE_AUDIT_PASS",
+    "engine_state_known": true,
+    "hardware_verified": false,
+    "may_reuse_resources": true,
+    "reason": "VALIDATED_COMPLETED",
+    "restore_performed": 1,
+    "task_state": "completed",
+    "validation_success": true
+  },
+  "may_reuse_resources": true,
+  "offline_only": true,
+  "ok": true,
+  "protocol_revision": "P2-D-R3",
+  "reason": "VALIDATED_COMPLETED",
+  "request": {
+    "addresses": {
+      "arg_local": 73792,
+      "dst_local": 74688,
+      "image_local": 65536,
+      "result_local": 73920,
+      "shadow_local": 75264,
+      "src_local": 74112
+    },
+    "archive_root": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2d-r3-nbuf-validation",
+    "arg_block_sha256": "eeec2edf2049eaf2eb76899ddd680cad1d40d5f567de1a7e39a6380ee9bbdc2c",
+    "bank_id": 0,
+    "binding": "full_expected_* + manifest/image hash + result clear before submit",
+    "case": "N2",
+    "code_sha256": "999a8404771d7e11c0d9baa24ceb945bfb50ec7aec7760eee8c82fb7c06188f1",
+    "core_id": 0,
+    "expected_readback_checksum": 2580281521,
+    "expected_shadow_checksum": 272824211,
+    "expected_source_checksum": 2580281521,
+    "guard_bytes": 256,
+    "image_sha256": "0eb2b339d09887feb7109f0fe9ea14fb614df9b0be1fdaa5dfdbae297ac7e729",
+    "poll_limit": 10,
+    "request_id": "c96e577fe998455ce7c02e24cc3915f9",
+    "result_cleared_bytes": 128,
+    "seed": 305419897,
+    "test_offset": 75264,
+    "test_size": 256
+  },
+  "request_id": "c96e577fe998455ce7c02e24cc3915f9",
+  "resource_errors": [],
+  "resource_names": [
+    "arg",
+    "dst",
+    "image",
+    "result",
+    "shadow",
+    "src"
+  ],
+  "resource_state": "released",
+  "stage": "completed",
+  "validation_success": true
+}

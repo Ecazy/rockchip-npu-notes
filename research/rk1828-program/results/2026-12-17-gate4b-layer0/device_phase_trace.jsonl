@@ -1,0 +1,36 @@
+{"phase": "gate4b.device_open.enter", "phase_seq": 1, "rpc_seq": 0, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.268037}
+{"phase": "gate4b.device_open.done", "phase_seq": 2, "rpc_seq": 0, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.316092}
+{"core_id": 0, "image_local_hex": "0x1bbd00", "phase": "gate4b.rmsnorm.submit.enter", "phase_seq": 3, "rpc_seq": 6, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.405117, "timeout_ms": 2000}
+{"card_elapsed_us": 89.25, "job_id": 4, "job_status": 0, "phase": "gate4b.rmsnorm.submit.done", "phase_seq": 4, "rpc_seq": 7, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.410586}
+{"core_id": 0, "image_local_hex": "0x1bff00", "phase": "gate4b.q_projection.submit.enter", "phase_seq": 5, "rpc_seq": 17, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.512576, "timeout_ms": 2000}
+{"card_elapsed_us": 783.417, "job_id": 5, "job_status": 0, "phase": "gate4b.q_projection.submit.done", "phase_seq": 6, "rpc_seq": 18, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.519679}
+{"core_id": 0, "image_local_hex": "0x11f700", "phase": "gate4b.k_projection.submit.enter", "phase_seq": 7, "rpc_seq": 27, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.573314, "timeout_ms": 2000}
+{"card_elapsed_us": 91.875, "job_id": 6, "job_status": 0, "phase": "gate4b.k_projection.submit.done", "phase_seq": 8, "rpc_seq": 28, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.579582}
+{"core_id": 0, "image_local_hex": "0x11f700", "phase": "gate4b.v_projection.submit.enter", "phase_seq": 9, "rpc_seq": 37, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.626734, "timeout_ms": 2000}
+{"card_elapsed_us": 91.583, "job_id": 7, "job_status": 0, "phase": "gate4b.v_projection.submit.done", "phase_seq": 10, "rpc_seq": 38, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.632554}
+{"core_id": 0, "image_local_hex": "0x20ed00", "phase": "gate4b.o_residual.submit.enter", "phase_seq": 11, "rpc_seq": 48, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.681376, "timeout_ms": 2000}
+{"card_elapsed_us": 1066.625, "job_id": 8, "job_status": 0, "phase": "gate4b.o_residual.submit.done", "phase_seq": 12, "rpc_seq": 49, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.688556}
+{"core_id": 0, "image_local_hex": "0xb7700", "phase": "gate4b.rope_dram.submit.enter", "phase_seq": 13, "rpc_seq": 63, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.737497, "timeout_ms": 2000}
+{"card_elapsed_us": 23.333, "job_id": 9, "job_status": 0, "phase": "gate4b.rope_dram.submit.done", "phase_seq": 14, "rpc_seq": 64, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.743589}
+{"core_id": 0, "image_local_hex": "0xa3900", "phase": "gate4b.rope_cbuf_staged.submit.enter", "phase_seq": 15, "rpc_seq": 81, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.790278, "timeout_ms": 2000}
+{"card_elapsed_us": 31.5, "job_id": 10, "job_status": 0, "phase": "gate4b.rope_cbuf_staged.submit.done", "phase_seq": 16, "rpc_seq": 82, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.796572}
+{"exception_message": "RoPE(cbuf_staged) max_abs=2.0320305824279785", "exception_type": "AssertionError", "phase": "gate4b.exception.observed", "phase_seq": 17, "rc": null, "rpc_seq": 82, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.801865}
+{"owned_allocations": 8, "phase": "gate4b.close.enter", "phase_seq": 18, "rpc_seq": 82, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.817716}
+{"ep_paddr": "0x4000a3900", "phase": "gate4b.close.free.enter", "phase_seq": 19, "rpc_seq": 82, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.822937}
+{"ep_paddr": "0x4000a3900", "phase": "gate4b.close.free.done", "phase_seq": 20, "rpc_seq": 83, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.828555}
+{"ep_paddr": "0x1040012000", "phase": "gate4b.close.free.enter", "phase_seq": 21, "rpc_seq": 83, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.833481}
+{"ep_paddr": "0x1040012000", "phase": "gate4b.close.free.done", "phase_seq": 22, "rpc_seq": 84, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.838974}
+{"ep_paddr": "0x40009ab00", "phase": "gate4b.close.free.enter", "phase_seq": 23, "rpc_seq": 84, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.844074}
+{"ep_paddr": "0x40009ab00", "phase": "gate4b.close.free.done", "phase_seq": 24, "rpc_seq": 85, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.849527}
+{"ep_paddr": "0x400091d00", "phase": "gate4b.close.free.enter", "phase_seq": 25, "rpc_seq": 85, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.854825}
+{"ep_paddr": "0x400091d00", "phase": "gate4b.close.free.done", "phase_seq": 26, "rpc_seq": 86, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.861524}
+{"ep_paddr": "0x1040009200", "phase": "gate4b.close.free.enter", "phase_seq": 27, "rpc_seq": 86, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.866705}
+{"ep_paddr": "0x1040009200", "phase": "gate4b.close.free.done", "phase_seq": 28, "rpc_seq": 87, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.872542}
+{"ep_paddr": "0x1040000400", "phase": "gate4b.close.free.enter", "phase_seq": 29, "rpc_seq": 87, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.877465}
+{"ep_paddr": "0x1040000400", "phase": "gate4b.close.free.done", "phase_seq": 30, "rpc_seq": 88, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.883566}
+{"ep_paddr": "0x400088f00", "phase": "gate4b.close.free.enter", "phase_seq": 31, "rpc_seq": 88, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.888463}
+{"ep_paddr": "0x400088f00", "phase": "gate4b.close.free.done", "phase_seq": 32, "rpc_seq": 89, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.894618}
+{"ep_paddr": "0x400080100", "phase": "gate4b.close.free.enter", "phase_seq": 33, "rpc_seq": 89, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.899701}
+{"ep_paddr": "0x400080100", "phase": "gate4b.close.free.done", "phase_seq": 34, "rpc_seq": 90, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.905529}
+{"phase": "gate4b.close.backend.enter", "phase_seq": 35, "rpc_seq": 90, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.91051}
+{"phase": "gate4b.close.done", "phase_seq": 36, "rpc_seq": 0, "time": "2026-12-17T19:05:30", "time_epoch": 1797505530.93742}

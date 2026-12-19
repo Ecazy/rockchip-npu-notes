@@ -1,0 +1,22 @@
+{"phase": "gate4c.device_open.enter", "phase_seq": 1, "rpc_seq": 0, "time": "2026-12-17T21:19:10", "time_epoch": 1797513550.889685}
+{"phase": "gate4c.device_open.done", "phase_seq": 2, "rpc_seq": 0, "time": "2026-12-17T21:19:10", "time_epoch": 1797513550.931493}
+{"cbuf_bytes": 16384, "cbuf_image_local_hex": "0x9c700", "dram_bytes": 36864, "dram_image_local_hex": "0x97f00", "phase": "gate4c.probe_workloads.ready", "phase_seq": 3, "rpc_seq": 8, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.068304}
+{"addr_max": "0x54029ea3c", "addr_min": "0x54029e950", "ops_count": 52, "phase": "gate4c.probe.discover.enter", "phase_seq": 4, "rpc_seq": 8, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.073754}
+{"ops_count": 52, "phase": "gate4c.probe.discover.done", "phase_seq": 5, "rdtime": 192980170153, "returned_ops": 52, "rpc_seq": 9, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.079645}
+{"phase": "gate4c.probe.discover.rejected", "phase_seq": 6, "probe_unavailable": true, "raw_u64_count": 26, "reason": "all_zero_table", "rpc_seq": 9, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.085555}
+{"exception_message": "NoC probe unavailable (all_zero_table); raw_u64_hex=['0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000']", "exception_type": "NocProbeUnavailable", "phase": "gate4c.exception.observed", "phase_seq": 7, "rc": null, "rpc_seq": 9, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.091112}
+{"owned_allocations": 6, "phase": "gate4c.close.enter", "phase_seq": 8, "rpc_seq": 9, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.110102}
+{"ep_paddr": "0x40009c700", "phase": "gate4c.close.free.enter", "phase_seq": 9, "rpc_seq": 9, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.115386}
+{"ep_paddr": "0x40009c700", "phase": "gate4c.close.free.done", "phase_seq": 10, "rpc_seq": 10, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.121336}
+{"ep_paddr": "0x400098500", "phase": "gate4c.close.free.enter", "phase_seq": 11, "rpc_seq": 10, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.126372}
+{"ep_paddr": "0x400098500", "phase": "gate4c.close.free.done", "phase_seq": 12, "rpc_seq": 11, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.131533}
+{"ep_paddr": "0x1040000400", "phase": "gate4c.close.free.enter", "phase_seq": 13, "rpc_seq": 11, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.136561}
+{"ep_paddr": "0x1040000400", "phase": "gate4c.close.free.done", "phase_seq": 14, "rpc_seq": 12, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.141729}
+{"ep_paddr": "0x400097f00", "phase": "gate4c.close.free.enter", "phase_seq": 15, "rpc_seq": 12, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.146658}
+{"ep_paddr": "0x400097f00", "phase": "gate4c.close.free.done", "phase_seq": 16, "rpc_seq": 13, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.151802}
+{"ep_paddr": "0x40008ed00", "phase": "gate4c.close.free.enter", "phase_seq": 17, "rpc_seq": 13, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.156762}
+{"ep_paddr": "0x40008ed00", "phase": "gate4c.close.free.done", "phase_seq": 18, "rpc_seq": 14, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.162324}
+{"ep_paddr": "0x400085b00", "phase": "gate4c.close.free.enter", "phase_seq": 19, "rpc_seq": 14, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.167778}
+{"ep_paddr": "0x400085b00", "phase": "gate4c.close.free.done", "phase_seq": 20, "rpc_seq": 15, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.17326}
+{"phase": "gate4c.close.backend.enter", "phase_seq": 21, "rpc_seq": 15, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.178593}
+{"phase": "gate4c.close.done", "phase_seq": 22, "rpc_seq": 0, "time": "2026-12-17T21:19:11", "time_epoch": 1797513551.206136}

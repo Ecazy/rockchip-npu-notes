@@ -1,0 +1,55 @@
+{
+  "buffers": {
+    "p_cos": {
+      "ep_paddr": 17180525824,
+      "local_addr": 656640,
+      "size": 35840
+    },
+    "p_sin": {
+      "ep_paddr": 17180562176,
+      "local_addr": 692992,
+      "size": 35840
+    },
+    "src_cos": {
+      "ep_paddr": 17180453120,
+      "local_addr": 583936,
+      "size": 35840
+    },
+    "src_input": {
+      "ep_paddr": 17180416768,
+      "local_addr": 547584,
+      "size": 35840
+    },
+    "src_sin": {
+      "ep_paddr": 17180489472,
+      "local_addr": 620288,
+      "size": 35840
+    }
+  },
+  "cos_sha256": "73f9a9cd575a57328687965257ef153f7a81f91c714bbe3c25cb9b1ed05efaca",
+  "input_sha256": "216f4e18dad445c34b696b770534180ca3a690bb46e1f02d471f13025a91e281",
+  "l1_header": {
+    "op_count": 65,
+    "polls": 0
+  },
+  "l1_image_sha256": "6b1d5710d63e027dd67ef0e663471f9d7f21f82c2b5ce448e8b6b3c2e143a3db",
+  "layout": {
+    "cos_nbuf_offset": 35840,
+    "input_nbuf_offset": 0,
+    "nbuf_data_bytes": 107520,
+    "nbuf_end": 107520,
+    "sin_nbuf_offset": 71680,
+    "tolerance": 0.03
+  },
+  "level": "multiply",
+  "protocol": "ropenbuf-v1",
+  "request_id": "58554cce23526649dae3bb04ad97b6fb",
+  "rot_sha256": "3e625ca0a8e0d2e6a1595cd9795656c44119cfa24cbe1f87f1f86a1b7c40e236",
+  "same_offset_alias_isolation": "unverified",
+  "seed": 20261217,
+  "shape": [
+    280,
+    64
+  ],
+  "sin_sha256": "9c3c9b6090472e6a92ea8f0eb8a068a7ade7203f4e9098831db6f56b6122b4b1"
+}

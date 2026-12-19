@@ -1,0 +1,52 @@
+{
+  "buffers": {
+    "guard_after_out": {
+      "ep_paddr": 17180491008,
+      "local_addr": 621824,
+      "size": 256
+    },
+    "guard_before_out": {
+      "ep_paddr": 17180490240,
+      "local_addr": 621056,
+      "size": 256
+    },
+    "guard_src": {
+      "ep_paddr": 17180489472,
+      "local_addr": 620288,
+      "size": 256
+    },
+    "out": {
+      "ep_paddr": 17180453120,
+      "local_addr": 583936,
+      "size": 35840
+    },
+    "src": {
+      "ep_paddr": 17180416768,
+      "local_addr": 547584,
+      "size": 35840
+    }
+  },
+  "guard_sha256": "8bfe96b7ab7217459a0d2f0b4b020a21e5976fec991eba4803711536093ca1b2",
+  "l1_header": {
+    "op_count": 66,
+    "polls": 0
+  },
+  "l1_image_sha256": "13538a66afe7eb48d8048f5c79767270cd5a0500f5cdff54d465efd97ce2a8f1",
+  "layout": {
+    "crosses_bank_0_1": true,
+    "guard_bytes": 256,
+    "guard_offsets": [
+      0,
+      36096
+    ],
+    "nbuf_end": 36096,
+    "nbuf_offset": 256,
+    "nbytes": 35840
+  },
+  "level": "copy35k",
+  "protocol": "ropenbuf-v1",
+  "request_id": "6239001469b676912a7bf62741926e0f",
+  "same_offset_alias_isolation": "unverified",
+  "seed": 20261218,
+  "source_sha256": "5ab58f6d51f5e9cebc81c7b1517554ae512c9ec72665105d5436255b8a40a6a6"
+}

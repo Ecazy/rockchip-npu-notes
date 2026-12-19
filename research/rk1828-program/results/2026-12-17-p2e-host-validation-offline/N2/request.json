@@ -1,0 +1,28 @@
+{
+  "case": "N2",
+  "core_id": 0,
+  "bank_id": 0,
+  "seed": 305419897,
+  "test_size": 256,
+  "test_offset": 75264,
+  "poll_limit": 10,
+  "guard_bytes": 256,
+  "expected_source_checksum": 2580281521,
+  "expected_readback_checksum": 2580281521,
+  "expected_shadow_checksum": 272824211,
+  "image_sha256": "0eb2b339d09887feb7109f0fe9ea14fb614df9b0be1fdaa5dfdbae297ac7e729",
+  "code_sha256": "999a8404771d7e11c0d9baa24ceb945bfb50ec7aec7760eee8c82fb7c06188f1",
+  "archive_root": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2d-r3-nbuf-validation",
+  "addresses": {
+    "image_local": 65536,
+    "arg_local": 73792,
+    "result_local": 73920,
+    "src_local": 74112,
+    "dst_local": 74688,
+    "shadow_local": 75264
+  },
+  "arg_block_sha256": "eeec2edf2049eaf2eb76899ddd680cad1d40d5f567de1a7e39a6380ee9bbdc2c",
+  "result_cleared_bytes": 128,
+  "binding": "full_expected_* + manifest/image hash + result clear before submit",
+  "request_id": "c96e577fe998455ce7c02e24cc3915f9"
+}

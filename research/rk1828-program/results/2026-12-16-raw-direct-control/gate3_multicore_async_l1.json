@@ -1,0 +1,68 @@
+{
+  "gate": "Gate 3",
+  "pass": true,
+  "concurrent_4core_async_copy_32k": {
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "card_elapsed_us": 632.042,
+    "byte_exact_all_4_cores": true
+  },
+  "non_contiguous_async_l1_gemm": [
+    {
+      "cores": [
+        0,
+        2
+      ],
+      "core_mask_hex": "0x5",
+      "card_elapsed_us": 645.75,
+      "per_core": [
+        {
+          "core_id": 0,
+          "max_abs_err": 0.003906
+        },
+        {
+          "core_id": 2,
+          "max_abs_err": 0.001953
+        }
+      ]
+    },
+    {
+      "cores": [
+        1,
+        3
+      ],
+      "core_mask_hex": "0xa",
+      "card_elapsed_us": 648.958,
+      "per_core": [
+        {
+          "core_id": 1,
+          "max_abs_err": 0.001953
+        },
+        {
+          "core_id": 3,
+          "max_abs_err": 0.001953
+        }
+      ]
+    }
+  ],
+  "zero_memory_leak_verified": {
+    "dram_used_before": [
+      412316860416,
+      412316860416,
+      412316860416,
+      412316860416
+    ],
+    "dram_used_after": [
+      412316860416,
+      412316860416,
+      412316860416,
+      412316860416
+    ],
+    "cbuf_used_before": 400,
+    "cbuf_used_after": 400
+  }
+}

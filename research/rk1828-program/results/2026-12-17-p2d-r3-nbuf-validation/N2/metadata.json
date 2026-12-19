@@ -1,0 +1,31 @@
+{
+  "case": "N2",
+  "case_id": 2,
+  "entry_off": 256,
+  "image_base_default": 16777216,
+  "image_bytes": 2432,
+  "code_bytes": 2148,
+  "code_sha256": "999a8404771d7e11c0d9baa24ceb945bfb50ec7aec7760eee8c82fb7c06188f1",
+  "image_sha256": "0eb2b339d09887feb7109f0fe9ea14fb614df9b0be1fdaa5dfdbae297ac7e729",
+  "ddma_config": {
+    "axi_sel": 244388,
+    "addr_sel": 1879506944,
+    "addr7": 134479872
+  },
+  "evidence_level": "vendor_static",
+  "flags": 4,
+  "prerequisites": [],
+  "assumes_unverified_capability": false,
+  "requires_hardware_validation": true,
+  "hardware_verified": false,
+  "submission_path": "independent_offline_only",
+  "official_gate": false,
+  "diagnostic_version": 2,
+  "protocol_revision": "P2-D-R3",
+  "build": {
+    "generator": "tools/rk1828_nbuf_validation_programs.py",
+    "abi": "NBVA-v1",
+    "rule_u10_gprs": "zero,ra,t0..t6,a0..a7",
+    "uncompressed": true
+  }
+}

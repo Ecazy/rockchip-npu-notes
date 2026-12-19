@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-17",
+  "delivery_status": "COMPUTE_MAINLINE_DELIVERED_INDEPENDENT_OF_GATE4C",
+  "evidence_boundaries": [
+    "Route 2 compute mainline is independently delivered even if Gate 4C remains incomplete.",
+    "Original Gate 4B failure record and all historical archives are preserved, never rewritten.",
+    "All NBUF live paths keep same_offset_alias_isolation=unverified; original R3 same-offset N1/N2/N3 acceptance criteria are not replaced; N3 original same-offset status remains provisional_assumed.",
+    "All live runs used device lock, pre/post vendor coexistence health oracle 0x15ad8318e64ce586, and RawNpuDevice default HOLD protection."
+  ],
+  "overall_gate_status": "PARTIAL_GATE4C_INCOMPLETE",
+  "performance": {
+    "copy35k_card_elapsed_us": 26.833,
+    "full_max_abs_vs_fp32": 0.0017113685607910156,
+    "full_rope_card_elapsed_us": 41.417,
+    "multiply_card_elapsed_us": 35.0,
+    "nbuf_rope_vs_dram_reference_ratio": 1.775,
+    "note": "NBUF full RoPE includes extra staging copies; correctness/performance boundary documented, no performance benefit claim",
+    "prior_dram_rope_reference_us": 23.333,
+    "tolerance": 0.03
+  },
+  "preserved_failures_or_incomplete": [
+    {
+      "archive": "results/2026-12-17-gate4b-layer0/",
+      "item": "Gate 4B original node2_sram/CBUF RoPE",
+      "status": "FAIL_PRESERVED"
+    },
+    {
+      "archive": "results/2026-12-17-gate4c-noc-telemetry/",
+      "item": "Gate 4C NoC PacketProbe telemetry",
+      "reason": "NocProbeUnavailable: all_zero_table",
+      "status": "FAIL_CLOSED_INCOMPLETE"
+    }
+  ],
+  "route": "Route 2 (NBUF on-chip compute mainline)",
+  "unverified_capabilities": [
+    "same_offset_alias_isolation (DRAM same-offset alias proof; unverified)",
+    "Gate 4C NoC bandwidth telemetry (incomplete)",
+    "CNA activation/weight NBUF residency (N5/N6 out of scope)",
+    "mixed-domain DPU read (N4 rejected/out of scope)",
+    "multi-core NBUF ownership/concurrency (out of scope)",
+    "NBUF RoPE performance optimization/data reuse (not claimed)"
+  ],
+  "verified_items": [
+    {
+      "item": "Gate 1 cold boot/DMA/4-core L0",
+      "status": "PASS_REFERENCE"
+    },
+    {
+      "item": "Gate 2 timeout soft reset/recovery",
+      "status": "PASS_REFERENCE"
+    },
+    {
+      "item": "Gate 3 multi-core async Copy/GEMM",
+      "status": "PASS_REFERENCE"
+    },
+    {
+      "archive": "results/2026-12-17-gate4a-s0/",
+      "item": "Gate 4A S0 Golden",
+      "status": "PASS_REFERENCE"
+    },
+    {
+      "item": "Gate 4B DRAM operators",
+      "status": "PASS_REFERENCE"
+    },
+    {
+      "archive": "results/2026-12-17-gate4b-nbuf-independent/",
+      "item": "Gate 4B-NBUF independent RoPE alternative",
+      "levels": {
+        "copy35k_us": 26.833,
+        "full_max_abs": 0.0017113685607910156,
+        "full_us": 41.417,
+        "multiply_us": 35.0
+      },
+      "status": "PASS"
+    },
+    {
+      "archives": [
+        "results/2026-12-17-p2e-live-N0/",
+        "results/2026-12-17-p2e-live-N2-D/",
+        "results/2026-12-17-p2e-live-N1-D/",
+        "results/2026-12-17-p2e-live-N3-D/"
+      ],
+      "item": "NBUF live data-path matrix N0/N2-D/N1-D/N3-D",
+      "status": "PASS"
+    }
+  ]
+}

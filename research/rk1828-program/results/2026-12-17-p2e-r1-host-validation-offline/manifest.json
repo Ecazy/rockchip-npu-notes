@@ -1,0 +1,67 @@
+{
+  "format": "rk1828-p2e-r1-host-offline-validation-v1",
+  "hardware_verified": false,
+  "note": "P2-E-R1 offline host-entry regression; not a device result",
+  "cases": {
+    "N0": {
+      "case": "N0",
+      "offline_audit_ok": true,
+      "hardware_verified": false,
+      "validation_success": true,
+      "resource_state": "released",
+      "request_id": "7544ab3b41c634e7d10e03d0cf8a3d35",
+      "files": {
+        "README.md": "9eb2b2566e7046752b8844c4f8a59cf4ef512e252d380c34dc3d79b521c66b2e",
+        "diagnostic.bin": "7a2115e20f2490e84b26f1a17a3ad1211e7b064878f8a6199e0b81b1c958f78c",
+        "phases.jsonl": "75bec453f0f91a97770a7dda99c8b6e49db2f572b8c063d5663262d05083efa1",
+        "request.json": "021e07da28116991cd1e9ddb92da91bccc4f3476ec569fdbbcde8ca7c9ff5206",
+        "result.json": "55d509f878bbe1856a36f19fa29b575f2bf044c94c66e6f5d88db44c1413ddcc"
+      }
+    },
+    "N2": {
+      "case": "N2",
+      "offline_audit_ok": true,
+      "hardware_verified": false,
+      "validation_success": true,
+      "resource_state": "released",
+      "request_id": "9d9c59d04b00ccd43db4c5bccc166cef",
+      "files": {
+        "README.md": "e6e45140431a34a965b7887abc73f2fff37a2268cac314815a563667bd6e5c88",
+        "diagnostic.bin": "2b120cd699d11be7ee4822a85515da8f4114ec9fb6067ddc73bc9a1d94893732",
+        "phases.jsonl": "2118d2519d78cdce8f7d4ca2187a24cc2175a83ebaeb52fd94fc4a4788a0bf8e",
+        "request.json": "cff7b58dfca96012be7f6669ef8515abbd591118d41ea6c20825141e4e48ec2e",
+        "result.json": "632e100781609449b9072498047a4c52d47c0783b2d12a0283d9e877247ea854"
+      }
+    },
+    "N1": {
+      "case": "N1",
+      "offline_audit_ok": true,
+      "hardware_verified": false,
+      "validation_success": true,
+      "resource_state": "released",
+      "request_id": "382f1a9454f64f98160f3dbe9ef78160",
+      "files": {
+        "README.md": "07929d8714c24b33985ee9fbe5b90833f9920c21716e6c0978b3e6c7224de69d",
+        "diagnostic.bin": "87f7a2de3a1aece6ad891b11db997427806a0afc29bfe2a7de81633e0722f542",
+        "phases.jsonl": "7f8ca247f0b858bdd55fa70998a15b3a9b67915c614a9c208f2e43becea935e1",
+        "request.json": "ec508f4a1b6b5b8ea69c86810d3161552ea16206776a2a4566880684e2583f25",
+        "result.json": "7c288d44c4797e44cd899249c2f1d8902cc689f0db1b57388401eed2495611eb"
+      }
+    },
+    "N3": {
+      "case": "N3",
+      "offline_audit_ok": true,
+      "hardware_verified": false,
+      "validation_success": true,
+      "resource_state": "released",
+      "request_id": "b953d6cc8038c623b31143e46df7b24b",
+      "files": {
+        "README.md": "53e58ba107ecad0e6af019f9e7223a6330dd13671c5afd13e1eeb0bb69a96c7a",
+        "diagnostic.bin": "0df5bbf070a284698f99a3e8ba0004b85754b9ae284706b94c49d9c5859271ef",
+        "phases.jsonl": "6f3f0ced85d9b4e8c022c5de2347e79a3504a7c28c4c02fc335dafee67e3eff1",
+        "request.json": "27ee98b9c2c58e5acc5cca8f5d33e56cd40b4f3ca6958278e712c1434b578131",
+        "result.json": "3b70ad52ffa058e92fcf71a44abc9d489bef67c9cbca7d56989d125c741690be"
+      }
+    }
+  }
+}

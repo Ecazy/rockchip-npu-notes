@@ -1,0 +1,27 @@
+{
+  "stage": "Gate 4B live",
+  "timestamp": "2026-12-17T19:05:31",
+  "disk_fw_sha256_before": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+  "disk_fw_sha256_after": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+  "disk_fw_unchanged": true,
+  "health_before": {
+    "simulated": false,
+    "vid": 1,
+    "output_bytes": 1024,
+    "fnv1a64_hex": "0x15ad8318e64ce586",
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "exact_match": true,
+    "elapsed_ms": 118.582
+  },
+  "health_after": {
+    "simulated": false,
+    "vid": 1,
+    "output_bytes": 1024,
+    "fnv1a64_hex": "0x15ad8318e64ce586",
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "exact_match": true,
+    "elapsed_ms": 124.522
+  },
+  "gate4b_pass": false,
+  "exception": "Traceback (most recent call last):\n  File \"/tmp/opencode/run_gate4b_live.py\", line 29, in <module>\n    g4b = RVG.run_gate4b(dev_path=RD.DEFAULT_DEV, live=True, out_dir=OUT)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_verify_gates.py\", line 920, in run_gate4b\n    assert np.isfinite(got_rp).all() and rp_err < 0.03, f\"RoPE({storage_mode}) max_abs={rp_err}\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: RoPE(cbuf_staged) max_abs=2.0320305824279785\n"
+}

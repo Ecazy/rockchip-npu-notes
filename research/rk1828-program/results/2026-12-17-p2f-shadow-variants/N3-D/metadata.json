@@ -1,0 +1,38 @@
+{
+  "case": "N3-D",
+  "base_case": "N3",
+  "case_id": 3,
+  "entry_off": 256,
+  "image_base_default": 16777216,
+  "image_bytes": 3392,
+  "code_bytes": 3128,
+  "code_sha256": "7b8049dc41f9038e9bd811af5e411df1f0af8f723df55f1e5c37b4b65185cddd",
+  "image_sha256": "16c18982cce4647807214705ccc99ecd0fea0c99037c6d23e0e9304096ce2ef0",
+  "ddma_config": {
+    "axi_sel": 175012,
+    "addr_sel": 28672,
+    "addr7": 134479872
+  },
+  "evidence_level": "provisional_assumed",
+  "flags": 31,
+  "prerequisites": [
+    "N2-D"
+  ],
+  "assumes_unverified_capability": true,
+  "requires_hardware_validation": true,
+  "hardware_verified": false,
+  "submission_path": "independent_offline_only",
+  "official_gate": false,
+  "diagnostic_version": 2,
+  "protocol_revision": "P2-F",
+  "shadow_variant": true,
+  "shadow_mode": "independent_dram",
+  "same_offset_alias_isolation": "unverified",
+  "build": {
+    "generator": "tools/rk1828_nbuf_validation_programs.py",
+    "abi": "NBVA-v1",
+    "rule_u10_gprs": "zero,ra,t0..t6,a0..a7",
+    "uncompressed": true,
+    "shadow_arg_offset": 40
+  }
+}

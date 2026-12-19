@@ -948,18 +948,34 @@ def load_firmware(
     expected_sha256: str | None = EXPECTED_STOCK_FW_SHA256,
     req_timeout_s: float = 5.0,
     ready_timeout_s: float = 12.0,
-    nnservice_settle_s: float = 0.5,
+    nnservice_settle_s: float | None = None,
+    patch_raw_service: bool = False,
     uuid_factory: Callable[[], bytes] | None = None,
 ) -> dict:
-    """Load stock `/lib/firmware/rknn3_rk1820.img` onto RK1828 in RAM (idempotent & leak-free)."""
-    t0 = time.monotonic()
+    """Load `/lib/firmware/rknn3_rk1820.img` onto RK1828 in RAM (optional RawNpuService RAM patch)."""
+    t_prep0 = time.monotonic()
     fw_bytes = Path(fw_path).read_bytes()
-    parsed = parse_rkfw_image(fw_bytes, expected_sha256=expected_sha256)
+    patch_summary: dict | None = None
+    if patch_raw_service:
+        try:
+            from tools.rk1828_raw_fw_patch import patch_rkfw_bytes
+        except ImportError:
+            from rk1828_raw_fw_patch import patch_rkfw_bytes  # type: ignore
+        fw_bytes, patch_summary = patch_rkfw_bytes(
+            fw_bytes, expected_stock_sha256=expected_sha256
+        )
+        parsed = parse_rkfw_image(fw_bytes, expected_sha256=None)
+    else:
+        parsed = parse_rkfw_image(fw_bytes, expected_sha256=expected_sha256)
+    if nnservice_settle_s is None:
+        nnservice_settle_s = 0.08 if patch_raw_service else 0.5
     idb_buf = build_idb_buffer(parsed)
     param_items = [it for it in parsed.rkaf_items if it.name == "parameter"]
     if len(param_items) != 1:
         raise ValueError(f"expected exactly 1 parameter item in RKAF, got {len(param_items)}")
     gpt_specs = parse_mtdparts_parameter(param_items[0].data)
+    host_prep_ms = round((time.monotonic() - t_prep0) * 1000.0, 3)
+    t0 = time.monotonic()
 
     be = backend if backend is not None else RealFwLoaderBackend(dev_path)
 
@@ -973,6 +989,8 @@ def load_firmware(
                 "already_loaded": True,
                 "fw_path": str(fw_path),
                 "fw_sha256": parsed.sha256,
+                "patch_raw_service": patch_raw_service,
+                "patch_summary": patch_summary,
                 "elapsed_ms": round((time.monotonic() - t0) * 1000.0, 3),
                 "obj_info": ready,
             }
@@ -1131,7 +1149,7 @@ def load_firmware(
                 )
             time.sleep(0.01)
 
-        if not isinstance(be, SimulatedFwBootBackend):
+        if not isinstance(be, SimulatedFwBootBackend) and not patch_raw_service:
             t_mnt_start = time.monotonic()
             deadline_mnt = min(deadline_rdy, t_mnt_start + 6.5)
             while not ready_info["ulog"].get("fs_mount_done"):
@@ -1157,6 +1175,8 @@ def load_firmware(
         "already_loaded": False,
         "fw_path": str(fw_path),
         "fw_sha256": parsed.sha256,
+        "patch_raw_service": patch_raw_service,
+        "patch_summary": patch_summary,
         "stage1_performed": stage1_performed,
         "coh_dma_phys_hex": f"0x{coh_phys:x}",
         "transfer_addr_hex": f"0x{transfer_addr:x}",
@@ -1164,6 +1184,7 @@ def load_firmware(
         "flash_sectors_hex": f"0x{flash_sectors:x}",
         "stage2_segments": stage2_segments,
         "timings_ms": {
+            "host_prep_ms": host_prep_ms,
             "stage1_ms": t_stage1_ms,
             "stage2_ms": t_stage2_ms,
             "apprdy_wait_ms": round(max(0.0, (t_settle_start - t_rdy_start) * 1000.0 - fs_mount_wait_ms), 3),
@@ -1319,6 +1340,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default=DEFAULT_DEV, help="pcie-rkep character device path")
     ap.add_argument("--ready-timeout", type=float, default=10.0, help="APPRDY wait timeout (s)")
     ap.add_argument("--check-only", action="store_true", help="Offline parse + IDB/GPT validation only")
+    ap.add_argument("--patch-raw-service", action="store_true", help="Apply in-memory RawNpuService + <1s fast-boot RAM patch")
     ap.add_argument("--dry-run", action="store_true", help="Run full Stage 1+2 over SimulatedFwBootBackend")
     ap.add_argument("--verify-d2-dir", type=Path, help="Compare dry-run against a Stage D2 trace folder")
     ap.add_argument("--out", type=Path, help="Optional JSON report output path")
@@ -1351,7 +1373,7 @@ def main(argv: list[str] | None = None) -> int:
         report = compare_with_d2_capture(args.verify_d2_dir, args.firmware)
     elif args.dry_run:
         sim = SimulatedFwBootBackend()
-        report = load_firmware(args.firmware, backend=sim, uuid_factory=lambda: bytes(range(16)))
+        report = load_firmware(args.firmware, backend=sim, patch_raw_service=args.patch_raw_service, uuid_factory=lambda: bytes(range(16)))
         report["sim_summary"] = {
             "bar_writes": len(sim.bar_writes),
             "dma_transfers": len(sim.dma_transfers),
@@ -1361,7 +1383,10 @@ def main(argv: list[str] | None = None) -> int:
         }
     else:
         report = load_firmware(
-            args.firmware, dev_path=args.device, ready_timeout_s=args.ready_timeout
+            args.firmware,
+            dev_path=args.device,
+            ready_timeout_s=args.ready_timeout,
+            patch_raw_service=args.patch_raw_service,
         )
 
     out_txt = json.dumps(report, indent=2)

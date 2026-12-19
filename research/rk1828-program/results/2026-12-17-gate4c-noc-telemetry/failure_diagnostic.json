@@ -1,0 +1,187 @@
+{
+  "exception_diagnostic": {
+    "discovery_report": {
+      "expected_source": "stock_subsoc_os_probe_sys_0x540163680_0x540162944",
+      "ok": false,
+      "raw_tables": {
+        "cbuf": [
+          "0x0000000000000000",
+          "0x0000000000000000"
+        ],
+        "dram": [
+          [
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000"
+          ],
+          [
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000"
+          ],
+          [
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000"
+          ],
+          [
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000",
+            "0x0000000000000000"
+          ]
+        ],
+        "local_noc": [
+          "0x0000000000000000",
+          "0x0000000000000000",
+          "0x0000000000000000",
+          "0x0000000000000000"
+        ]
+      },
+      "raw_u64_hex": [
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000",
+        "0x0000000000000000"
+      ],
+      "reason": "all_zero_table"
+    },
+    "error_type": "NocProbeUnavailable",
+    "probe_unavailable": true,
+    "raw_discovery_u64_hex": [
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000",
+      "0x0000000000000000"
+    ],
+    "reason": "all_zero_table"
+  },
+  "exception_message": "NoC probe unavailable (all_zero_table); raw_u64_hex=['0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000']",
+  "exception_type": "NocProbeUnavailable",
+  "ok": false,
+  "persisted_before_close": true,
+  "phase": "pre_close_failure",
+  "phase_log_path": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-gate4c-noc-telemetry/device_phase_trace.jsonl",
+  "phase_prefix": "gate4c",
+  "recent_device_job_history": [],
+  "recent_phase_trace": [
+    {
+      "phase": "gate4c.device_open.enter",
+      "phase_seq": 1,
+      "rpc_seq": 0,
+      "time": "2026-12-17T21:19:10",
+      "time_epoch": 1797513550.889685
+    },
+    {
+      "phase": "gate4c.device_open.done",
+      "phase_seq": 2,
+      "rpc_seq": 0,
+      "time": "2026-12-17T21:19:10",
+      "time_epoch": 1797513550.931493
+    },
+    {
+      "cbuf_bytes": 16384,
+      "cbuf_image_local_hex": "0x9c700",
+      "dram_bytes": 36864,
+      "dram_image_local_hex": "0x97f00",
+      "phase": "gate4c.probe_workloads.ready",
+      "phase_seq": 3,
+      "rpc_seq": 8,
+      "time": "2026-12-17T21:19:11",
+      "time_epoch": 1797513551.068304
+    },
+    {
+      "addr_max": "0x54029ea3c",
+      "addr_min": "0x54029e950",
+      "ops_count": 52,
+      "phase": "gate4c.probe.discover.enter",
+      "phase_seq": 4,
+      "rpc_seq": 8,
+      "time": "2026-12-17T21:19:11",
+      "time_epoch": 1797513551.073754
+    },
+    {
+      "ops_count": 52,
+      "phase": "gate4c.probe.discover.done",
+      "phase_seq": 5,
+      "rdtime": 192980170153,
+      "returned_ops": 52,
+      "rpc_seq": 9,
+      "time": "2026-12-17T21:19:11",
+      "time_epoch": 1797513551.079645
+    },
+    {
+      "phase": "gate4c.probe.discover.rejected",
+      "phase_seq": 6,
+      "probe_unavailable": true,
+      "raw_u64_count": 26,
+      "reason": "all_zero_table",
+      "rpc_seq": 9,
+      "time": "2026-12-17T21:19:11",
+      "time_epoch": 1797513551.085555
+    },
+    {
+      "exception_message": "NoC probe unavailable (all_zero_table); raw_u64_hex=['0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000']",
+      "exception_type": "NocProbeUnavailable",
+      "phase": "gate4c.exception.observed",
+      "phase_seq": 7,
+      "rc": null,
+      "rpc_seq": 9,
+      "time": "2026-12-17T21:19:11",
+      "time_epoch": 1797513551.091112
+    }
+  ],
+  "timestamp": "2026-12-17T21:19:11",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_verify_gates.py\", line 985, in run_gate4c\n    probe.start()\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_device.py\", line 2715, in start\n    self.discover_from_firmware()\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_device.py\", line 2683, in discover_from_firmware\n    specs, expected_local, report = validate_noc_discovery_values(u64s)\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_device.py\", line 2055, in validate_noc_discovery_values\n    raise NocProbeUnavailable(reason, raw, report)\nrk1828_raw_device.NocProbeUnavailable: NoC probe unavailable (all_zero_table); raw_u64_hex=['0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000', '0x0000000000000000']\n"
+}

@@ -1,0 +1,178 @@
+{
+  "evidence_archives": [
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2e-live-rope-copy35k",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2e-live-rope-multiply",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2e-live-rope-full",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2e-live-N0",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2e-live-N2-D",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2e-live-N1-D",
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2e-live-N3-D"
+  ],
+  "evidence_boundary": [
+    "Independent high-address DRAM shadow tests data integrity only; cannot prove absence of DRAM same-offset alias access.",
+    "Original R3 N1/N2/N3 same-offset acceptance criteria remain not lowered/replaced.",
+    "N3 original same-offset asset status remains provisional_assumed."
+  ],
+  "gate": "Gate 4B-NBUF independent alternative acceptance",
+  "gate4b_original_status": "FAIL_PRESERVED",
+  "hardware_verified": true,
+  "nbuf_prerequisite_live_checks": {
+    "N0": {
+      "archive": "results/2026-12-17-p2e-live-N0",
+      "hardware_verified": true,
+      "health_after_ok": true,
+      "health_before_ok": true,
+      "ok": true,
+      "resource_state": "released",
+      "result_sha256": "42ae1abbd4ad69cc8477695fa00032dcbb82b8bb49193423afb706ab9850012a",
+      "same_offset_alias_isolation": "not_applicable"
+    },
+    "N1-D": {
+      "archive": "results/2026-12-17-p2e-live-N1-D",
+      "hardware_verified": true,
+      "health_after_ok": true,
+      "health_before_ok": true,
+      "ok": true,
+      "resource_state": "released",
+      "result_sha256": "e71a35b237b6e952ad3f94b6d45e6882756d5ef195fdb1c917bc8a3314e7c473",
+      "same_offset_alias_isolation": "unverified"
+    },
+    "N2-D": {
+      "archive": "results/2026-12-17-p2e-live-N2-D",
+      "hardware_verified": true,
+      "health_after_ok": true,
+      "health_before_ok": true,
+      "ok": true,
+      "resource_state": "released",
+      "result_sha256": "fca403e61a26204cc471514112be8660297ff28426885f5413b34a3389ce8fcb",
+      "same_offset_alias_isolation": "unverified"
+    },
+    "N3-D": {
+      "archive": "results/2026-12-17-p2e-live-N3-D",
+      "hardware_verified": true,
+      "health_after_ok": true,
+      "health_before_ok": true,
+      "ok": true,
+      "resource_state": "released",
+      "result_sha256": "b69e9d116340cb5923c1c56067179e8f107424d6ddf85c0d342608e2145cf9b1",
+      "same_offset_alias_isolation": "unverified"
+    }
+  },
+  "nbuf_rope_levels": {
+    "rope-copy35k": {
+      "archive": "results/2026-12-17-p2e-live-rope-copy35k",
+      "card_elapsed_us": 26.833,
+      "diagnostic_sha256": null,
+      "hardware_verified": true,
+      "health_after_ok": true,
+      "health_before_ok": true,
+      "layout": {
+        "crosses_bank_0_1": true,
+        "guard_bytes": 256,
+        "guard_offsets": [
+          0,
+          36096
+        ],
+        "nbuf_end": 36096,
+        "nbuf_offset": 256,
+        "nbytes": 35840
+      },
+      "metrics": {
+        "bytes": 35840,
+        "crosses_bank_0_1": true,
+        "data_exact": true,
+        "guard_after_ok": true,
+        "guard_before_ok": true,
+        "output_sha256": "5ab58f6d51f5e9cebc81c7b1517554ae512c9ec72665105d5436255b8a40a6a6",
+        "source_sha256": "5ab58f6d51f5e9cebc81c7b1517554ae512c9ec72665105d5436255b8a40a6a6"
+      },
+      "ok": true,
+      "result_sha256": "97c3100677a0fb9d297f987833085902a993ec4cf634471756f68e1e6ee63cb1",
+      "same_offset_alias_isolation": "unverified"
+    },
+    "rope-full": {
+      "archive": "results/2026-12-17-p2e-live-rope-full",
+      "card_elapsed_us": 41.417,
+      "diagnostic_sha256": null,
+      "hardware_verified": true,
+      "health_after_ok": true,
+      "health_before_ok": true,
+      "layout": {
+        "cos_nbuf_offset": 35840,
+        "input_nbuf_offset": 0,
+        "nbuf_data_bytes": 107520,
+        "nbuf_end": 107520,
+        "sin_nbuf_offset": 71680,
+        "tolerance": 0.03
+      },
+      "metrics": {
+        "output_finite": true,
+        "output_max_abs_vs_fp32": 0.0017113685607910156,
+        "output_sha256": "c8a56c850f92ccff1faaa052f8d8f4bade38b3d46109ae6ee6ca55eee92f97e8",
+        "p_cos_finite": true,
+        "p_cos_max_abs_vs_fp32": 0.0007600784301757812,
+        "p_cos_sha256": "4ed4f1b030e6be2ead5f012397e0a5ab0d49e03f37ee6b37c6b3e87ec2ef885f",
+        "p_sin_finite": true,
+        "p_sin_max_abs_vs_fp32": 0.00048828125,
+        "p_sin_sha256": "e3de9b3659b03d421e22bf76e6459fd71e1ee69b41ab69b3137622c1d30970d2",
+        "reference_formula": "(input*sin)@r_wt + input*cos",
+        "tolerance": 0.03
+      },
+      "ok": true,
+      "result_sha256": "50efc4ff03709804d60cc429ea10c8be842dee0fbc1fdef0183541d2c3f4ff72",
+      "same_offset_alias_isolation": "unverified"
+    },
+    "rope-multiply": {
+      "archive": "results/2026-12-17-p2e-live-rope-multiply",
+      "card_elapsed_us": 35.0,
+      "diagnostic_sha256": null,
+      "hardware_verified": true,
+      "health_after_ok": true,
+      "health_before_ok": true,
+      "layout": {
+        "cos_nbuf_offset": 35840,
+        "input_nbuf_offset": 0,
+        "nbuf_data_bytes": 107520,
+        "nbuf_end": 107520,
+        "sin_nbuf_offset": 71680,
+        "tolerance": 0.03
+      },
+      "metrics": {
+        "p_cos_finite": true,
+        "p_cos_max_abs_vs_fp32": 0.0007600784301757812,
+        "p_cos_sha256": "4ed4f1b030e6be2ead5f012397e0a5ab0d49e03f37ee6b37c6b3e87ec2ef885f",
+        "p_sin_finite": true,
+        "p_sin_max_abs_vs_fp32": 0.00048828125,
+        "p_sin_sha256": "e3de9b3659b03d421e22bf76e6459fd71e1ee69b41ab69b3137622c1d30970d2",
+        "tolerance": 0.03
+      },
+      "ok": true,
+      "result_sha256": "8d334a502f55364ab95aa090c7030cda86ead4f98690a8a777909104cc15362e",
+      "same_offset_alias_isolation": "unverified"
+    }
+  },
+  "original_dram_operator_subset": "previously accepted DRAM operator subset unchanged; not modified by this archive",
+  "original_gate4b_failed_item": "RoPE(cbuf_staged) max_abs=2.0320305824279785; node2_sram/CBUF route failure preserved",
+  "original_gate4b_failure_archive": "results/2026-12-17-gate4b-layer0/",
+  "pass": true,
+  "performance": {
+    "copy35k_card_elapsed_us": 26.833,
+    "full_rope_card_elapsed_us": 41.417,
+    "multiply_card_elapsed_us": 35.0,
+    "nbuf_rope_vs_dram_reference_ratio": 1.775,
+    "note": "NBUF timings include staging copies; correctness proven, performance benefit requires data-reuse optimization and is not claimed",
+    "prior_dram_rope_reference_us": 23.333
+  },
+  "same_offset_alias_isolation": "unverified",
+  "scope": "Independent NBUF RoPE replacement under P2-E P2-F decoupled-shadow boundary; does not change original Gate 4B criteria or turn original Gate 4B into PASS",
+  "status": "PASS_NBUF_ALTERNATIVE",
+  "timestamp": "2026-12-17",
+  "unverified_or_out_of_scope": [
+    "same_offset_alias_isolation",
+    "CNA weight/activation NBUF residency (N5/N6)",
+    "mixed-domain DPU reads (N4)",
+    "multi-core NBUF ownership/concurrency",
+    "NBUF RoPE performance optimization/data reuse",
+    "Gate 4C NoC telemetry (independent, incomplete)"
+  ]
+}

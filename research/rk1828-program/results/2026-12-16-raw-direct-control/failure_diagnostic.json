@@ -1,0 +1,158 @@
+{
+  "ok": false,
+  "mode": "live_hardware",
+  "timestamp": "2026-12-17T18:01:19",
+  "elapsed_before_failure_s": 3.557,
+  "completed_gates": [],
+  "exception_type": "RawJobValidationError",
+  "exception_message": "JobResult integrity check failed: expected status=0, got -110 | job={\"card_elapsed_us\": 1001844.083, \"done_mask\": 0, \"done_mask_hex\": \"0x0\", \"done_rdtime\": 74523012, \"host_elapsed_ms\": 1003.076, \"job_id\": 5, \"last_error\": \"\", \"raw_rc\": 0, \"status\": -110, \"submit_rdtime\": 50478754, \"task_count\": 1, \"tasks\": [{\"core_id\": 0, \"entry_point_hex\": \"0x00000000\", \"pc_hex\": \"0x000927e4\", \"raw_status_hex\": \"0x80000000\", \"reg44_hex\": \"0x00000000\", \"reg60_hex\": \"0x00000000\", \"task_state\": 4, \"was_reset\": true}]}",
+  "exception_diagnostic": null,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_verify_gates.py\", line 860, in run_all_gates\n    g1 = run_gate1(dev_path=dev_path, fw_path=fw_path, live=live)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_verify_gates.py\", line 247, in run_gate1\n    RD.validate_job_result(jr_cp, expected_cores=[0], expected_status=0)\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_raw_device.py\", line 346, in validate_job_result\n    raise RawJobValidationError(\nrk1828_raw_device.RawJobValidationError: JobResult integrity check failed: expected status=0, got -110 | job={\"card_elapsed_us\": 1001844.083, \"done_mask\": 0, \"done_mask_hex\": \"0x0\", \"done_rdtime\": 74523012, \"host_elapsed_ms\": 1003.076, \"job_id\": 5, \"last_error\": \"\", \"raw_rc\": 0, \"status\": -110, \"submit_rdtime\": 50478754, \"task_count\": 1, \"tasks\": [{\"core_id\": 0, \"entry_point_hex\": \"0x00000000\", \"pc_hex\": \"0x000927e4\", \"raw_status_hex\": \"0x80000000\", \"reg44_hex\": \"0x00000000\", \"reg60_hex\": \"0x00000000\", \"task_state\": 4, \"was_reset\": true}]}\n",
+  "recent_device_job_history": [
+    {
+      "call": "raw_submit_rv32(core=0, sync=True, tmo=1000)",
+      "ok": true,
+      "job": {
+        "status": 0,
+        "raw_rc": 0,
+        "job_id": 1,
+        "task_count": 1,
+        "done_mask": 1,
+        "done_mask_hex": "0x1",
+        "submit_rdtime": 48130583,
+        "done_rdtime": 48172121,
+        "card_elapsed_us": 1730.75,
+        "host_elapsed_ms": 3.219,
+        "last_error": "",
+        "tasks": [
+          {
+            "core_id": 0,
+            "task_state": 3,
+            "entry_point_hex": "0x00000000",
+            "pc_hex": "0x00000000",
+            "reg44_hex": "0x00000000",
+            "raw_status_hex": "0x00000000",
+            "reg60_hex": "0x00000000",
+            "was_reset": false
+          }
+        ]
+      }
+    },
+    {
+      "call": "raw_submit_rv32(core=1, sync=True, tmo=1000)",
+      "ok": true,
+      "job": {
+        "status": 0,
+        "raw_rc": 0,
+        "job_id": 2,
+        "task_count": 1,
+        "done_mask": 1,
+        "done_mask_hex": "0x1",
+        "submit_rdtime": 48298933,
+        "done_rdtime": 48340086,
+        "card_elapsed_us": 1714.708,
+        "host_elapsed_ms": 2.779,
+        "last_error": "",
+        "tasks": [
+          {
+            "core_id": 1,
+            "task_state": 3,
+            "entry_point_hex": "0x00000000",
+            "pc_hex": "0x00000000",
+            "reg44_hex": "0x00000000",
+            "raw_status_hex": "0x00000000",
+            "reg60_hex": "0x00000000",
+            "was_reset": false
+          }
+        ]
+      }
+    },
+    {
+      "call": "raw_submit_rv32(core=2, sync=True, tmo=1000)",
+      "ok": true,
+      "job": {
+        "status": 0,
+        "raw_rc": 0,
+        "job_id": 3,
+        "task_count": 1,
+        "done_mask": 1,
+        "done_mask_hex": "0x1",
+        "submit_rdtime": 48431597,
+        "done_rdtime": 48460094,
+        "card_elapsed_us": 1187.375,
+        "host_elapsed_ms": 2.228,
+        "last_error": "",
+        "tasks": [
+          {
+            "core_id": 2,
+            "task_state": 3,
+            "entry_point_hex": "0x00000000",
+            "pc_hex": "0x00000000",
+            "reg44_hex": "0x00000000",
+            "raw_status_hex": "0x00000000",
+            "reg60_hex": "0x00000000",
+            "was_reset": false
+          }
+        ]
+      }
+    },
+    {
+      "call": "raw_submit_rv32(core=3, sync=True, tmo=1000)",
+      "ok": true,
+      "job": {
+        "status": 0,
+        "raw_rc": 0,
+        "job_id": 4,
+        "task_count": 1,
+        "done_mask": 1,
+        "done_mask_hex": "0x1",
+        "submit_rdtime": 48587438,
+        "done_rdtime": 48628087,
+        "card_elapsed_us": 1693.708,
+        "host_elapsed_ms": 2.773,
+        "last_error": "",
+        "tasks": [
+          {
+            "core_id": 3,
+            "task_state": 3,
+            "entry_point_hex": "0x00000000",
+            "pc_hex": "0x00000000",
+            "reg44_hex": "0x00000000",
+            "raw_status_hex": "0x00000000",
+            "reg60_hex": "0x00000000",
+            "was_reset": false
+          }
+        ]
+      }
+    },
+    {
+      "call": "raw_submit_descriptors(core=0, sync=True, tmo=1000)",
+      "ok": true,
+      "job": {
+        "status": -110,
+        "raw_rc": 0,
+        "job_id": 5,
+        "task_count": 1,
+        "done_mask": 0,
+        "done_mask_hex": "0x0",
+        "submit_rdtime": 50478754,
+        "done_rdtime": 74523012,
+        "card_elapsed_us": 1001844.083,
+        "host_elapsed_ms": 1003.076,
+        "last_error": "",
+        "tasks": [
+          {
+            "core_id": 0,
+            "task_state": 4,
+            "entry_point_hex": "0x00000000",
+            "pc_hex": "0x000927e4",
+            "reg44_hex": "0x00000000",
+            "raw_status_hex": "0x80000000",
+            "reg60_hex": "0x00000000",
+            "was_reset": true
+          }
+        ]
+      }
+    }
+  ]
+}

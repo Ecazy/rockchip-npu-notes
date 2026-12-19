@@ -1,0 +1,32 @@
+{
+  "gate": "Gate 4A",
+  "pass": true,
+  "noc_dependency": false,
+  "rknn_containers_used": 0,
+  "s0_192x128x96": [
+    {
+      "case": "W1_x_X1",
+      "output_sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+      "expected_sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+      "byte_exact_golden": true,
+      "max_abs_vs_fp32": 0.003874,
+      "card_elapsed_us": 39.375
+    },
+    {
+      "case": "W1_x_X2",
+      "output_sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4",
+      "expected_sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4",
+      "byte_exact_golden": true,
+      "max_abs_vs_fp32": 0.003894,
+      "card_elapsed_us": 39.375
+    },
+    {
+      "case": "W2_x_X3",
+      "output_sha256": "2bdb2ad00161b2dc48eed3f2cfba8418c8680e31a7ad3b8df6bcc4a61368ade9",
+      "expected_sha256": null,
+      "byte_exact_golden": null,
+      "max_abs_vs_fp32": 0.003904,
+      "card_elapsed_us": 39.375
+    }
+  ]
+}

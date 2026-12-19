@@ -1,0 +1,91 @@
+{
+  "archive_root": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2d-r3-nbuf-validation",
+  "case": "N0",
+  "device": "/dev/pcie-rkep-0000:02:00.0",
+  "end_timestamp": "2026-12-17T21:04:56",
+  "exception": null,
+  "finished": true,
+  "hardware_verified": false,
+  "health_after": {
+    "elapsed_ms": 132.252,
+    "exact_match": true,
+    "fnv1a64_hex": "0x15ad8318e64ce586",
+    "output_bytes": 1024,
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "simulated": false,
+    "vid": 1
+  },
+  "health_before": {
+    "elapsed_ms": 136.442,
+    "exact_match": true,
+    "fnv1a64_hex": "0x15ad8318e64ce586",
+    "output_bytes": 1024,
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "simulated": false,
+    "vid": 1
+  },
+  "health_ok": true,
+  "host_validation_ok": false,
+  "may_reuse_resources": false,
+  "mode": "live",
+  "raw_ping": {
+    "abi_version_hex": "0x00010000",
+    "active_core_count": 4,
+    "active_jobs": 0,
+    "card_rdtime_24m": 172474782898,
+    "cbuf_paddr_base_hex": "0x1040000000",
+    "cbuf_total_bytes": 131072,
+    "cbuf_used_bytes": 400,
+    "dram_banks": [
+      {
+        "bank_id": 0,
+        "total_bytes": 2880051961703432192,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 1,
+        "total_bytes": 2880051961703432193,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 2,
+        "total_bytes": 2791771348475576322,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 3,
+        "total_bytes": 2880051961703432195,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 4,
+        "total_bytes": 2791771348475576324,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 5,
+        "total_bytes": 2767461971019169797,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 6,
+        "total_bytes": 2880051961703432198,
+        "used_bytes": 412316860416
+      },
+      {
+        "bank_id": 7,
+        "total_bytes": 2880051961703432199,
+        "used_bytes": 412316860416
+      }
+    ],
+    "service_magic_hex": "0x52415732",
+    "status": 0,
+    "total_core_resets": 0,
+    "total_submits": 11
+  },
+  "resource_state": "quarantined",
+  "same_offset_alias_isolation": "not_applicable",
+  "started": true,
+  "timestamp": "2026-12-17T21:04:56",
+  "validation_success": false
+}

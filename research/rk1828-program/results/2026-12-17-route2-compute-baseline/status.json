@@ -1,0 +1,65 @@
+{
+  "baseline": "route2-compute-baseline-2026-12-17",
+  "compute_mainline_status": "DELIVERED_PASS",
+  "evidence_directories": [
+    "results/2026-12-17-gate4a-s0",
+    "results/2026-12-17-gate4b-layer0",
+    "results/2026-12-17-gate4b-nbuf-independent",
+    "results/2026-12-17-gate4c-noc-telemetry",
+    "results/2026-12-17-p2d-nbuf-validation",
+    "results/2026-12-17-p2d-r1-nbuf-validation",
+    "results/2026-12-17-p2d-r2-nbuf-validation",
+    "results/2026-12-17-p2d-r3-nbuf-validation",
+    "results/2026-12-17-p2e-host-validation-offline",
+    "results/2026-12-17-p2e-live-N0",
+    "results/2026-12-17-p2e-live-N0-attempt1",
+    "results/2026-12-17-p2e-live-N0-attempt2",
+    "results/2026-12-17-p2e-live-N1-D",
+    "results/2026-12-17-p2e-live-N2-D",
+    "results/2026-12-17-p2e-live-N3-D",
+    "results/2026-12-17-p2e-live-rope-copy35k",
+    "results/2026-12-17-p2e-live-rope-full",
+    "results/2026-12-17-p2e-live-rope-multiply",
+    "results/2026-12-17-p2e-r1-host-validation-offline",
+    "results/2026-12-17-p2f-shadow-variants",
+    "results/2026-12-17-route2-final-acceptance"
+  ],
+  "evidence_file_count": 268,
+  "freeze_policy": [
+    "Preserve all success, failure, and unverified evidence archives without rewriting.",
+    "No additional hardware experiments under this baseline; Gate 4C paused.",
+    "Performance optimization and telemetry research require a separate future project.",
+    "Default submission paths, firmware disk image, address masks and Gate criteria unchanged by closeout."
+  ],
+  "frozen": true,
+  "gate4c_status": "PAUSED_INCOMPLETE_NO_MORE_DEVICE_EXPERIMENTS",
+  "overall_gate_status": "PARTIAL_GATE4C_INCOMPLETE",
+  "performance_frozen": {
+    "nbuf_rope_vs_dram_reference_ratio": 1.775,
+    "note": "NBUF full includes staging; no performance-benefit claim",
+    "prior_dram_rope_reference_us": 23.333,
+    "rope_copy35k_us": 26.833,
+    "rope_full_max_abs_vs_fp32": 0.0017113685607910156,
+    "rope_full_us": 41.417,
+    "rope_multiply_us": 35.0,
+    "rope_tolerance": 0.03
+  },
+  "preserved_failures_and_unverified": [
+    "Original Gate 4B node2_sram/CBUF RoPE failure (results/2026-12-17-gate4b-layer0/)",
+    "Gate 4C live fail-closed all_zero_table attempt (results/2026-12-17-gate4c-noc-telemetry/)",
+    "N0 first/second live attempts failed on FP16 NaN pattern (results/2026-12-17-p2e-live-N0-attempt1|attempt2/)",
+    "same_offset_alias_isolation unverified; original R3 N1/N2/N3 same-offset criterion not replaced; N3 original status provisional_assumed"
+  ],
+  "same_offset_alias_isolation": "unverified",
+  "status_sha256": null,
+  "verified_compute_mainline": [
+    "Gate 1 cold boot/DMA/4-core L0 (existing PASS)",
+    "Gate 2 timeout soft reset/recovery (existing PASS)",
+    "Gate 3 multi-core async Copy/GEMM (existing PASS)",
+    "Gate 4A S0 Golden (existing PASS, results/2026-12-17-gate4a-s0/)",
+    "Gate 4B DRAM operator subset (existing PASS, unchanged)",
+    "Gate 4B-NBUF independent RoPE alternative (PASS_NBUF_ALTERNATIVE, results/2026-12-17-gate4b-nbuf-independent/)",
+    "NBUF live data paths N0/N2-D/N1-D/N3-D (results/2026-12-17-p2e-live-*/)",
+    "NBUF RoPE live three levels copy35k/multiply/full (results/2026-12-17-p2e-live-rope-*/)"
+  ]
+}

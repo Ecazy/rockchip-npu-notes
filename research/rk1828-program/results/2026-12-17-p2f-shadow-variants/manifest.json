@@ -1,0 +1,60 @@
+{
+  "format": "rk1828-p2f-shadow-offline-validation-v1",
+  "protocol_revision": "P2-F",
+  "diagnostic_version": 2,
+  "hardware_verified": false,
+  "same_offset_alias_isolation": "unverified",
+  "bundle_independence_ok": true,
+  "note": "offline P2-F decoupled-shadow machine-code audit only; same_offset_alias_isolation=unverified",
+  "cases": {
+    "N1-D": {
+      "archive": "N1-D",
+      "archive_dir": "N1-D",
+      "hardware_verified": false,
+      "offline_audit_ok": true,
+      "prerequisites": [
+        "N2-D"
+      ],
+      "files": {
+        "N1-D.asm": "ae7dbc298040b08e45495ce0210ad98f232faadcd38fd5d9e884d7ef8fea83f6",
+        "N1-D.code.bin": "745808082c6967517ee50a1f7b8467568658e532e961780894f88053008e53bb",
+        "N1-D.disasm.txt": "5bde1c8641b31ad541279e2eb1af6ebf063ea698f05800faba2d90f3a80f08cc",
+        "N1-D.image.bin": "2fa1ce89efc79e234844bcbd34e255cc598c1638a9b04665631a2d6093aff4c0",
+        "audit.json": "725b9b51a6543c651640e9cd125234867a5e11252fee4a83b57ec6ef12a651c6",
+        "metadata.json": "54bde021c6930490f1588f2b85f2afa126556227a129fb9b51269d1d085d213b"
+      }
+    },
+    "N2-D": {
+      "archive": "N2-D",
+      "archive_dir": "N2-D",
+      "hardware_verified": false,
+      "offline_audit_ok": true,
+      "prerequisites": [],
+      "files": {
+        "N2-D.asm": "1c97df0dac5a8b573faac58b9a95eab6a14e5fba20325e0b1c067287b9eafe5c",
+        "N2-D.code.bin": "6e96dc039acef2b7ef36e41aa2044d025da2d5deb2bb7c84b1b1ebee6fc1b20a",
+        "N2-D.disasm.txt": "0031a59f068411bdd5e4f76a01f46b4ef7c1e387cba61ee5a2effc91c39d5389",
+        "N2-D.image.bin": "7ca6ecc9f647018cfa5195bf5e88122cc57b1ced5d2ee7e575065aacf307effe",
+        "audit.json": "a7e776263170e6cc2ea450fdd8a71fff828998807aefa4036f5cdffb94cabf3a",
+        "metadata.json": "f89b9ebd574dcd0bf2c128d27cc2d0b6c4e01fdd88ce38f9520292f9bf5875b2"
+      }
+    },
+    "N3-D": {
+      "archive": "N3-D",
+      "archive_dir": "N3-D",
+      "hardware_verified": false,
+      "offline_audit_ok": true,
+      "prerequisites": [
+        "N2-D"
+      ],
+      "files": {
+        "N3-D.asm": "3bb9306de6cecd81675ebc76b54fbeb65d1be5332a6059428f9dc6acc6ac43eb",
+        "N3-D.code.bin": "7b8049dc41f9038e9bd811af5e411df1f0af8f723df55f1e5c37b4b65185cddd",
+        "N3-D.disasm.txt": "990b4714e1d352c4169c7ec3bd6ad9e89387135302b39bacf919c59dcda24942",
+        "N3-D.image.bin": "16c18982cce4647807214705ccc99ecd0fea0c99037c6d23e0e9304096ce2ef0",
+        "audit.json": "aa4dde8c596b4702901c7ebaa773a9f0b7e3b0e957a769fa779636fc9313521e",
+        "metadata.json": "a287edb5038eb6bb2919cfc867bb32bfb136177df4f20b8d3f22defbef30947e"
+      }
+    }
+  }
+}

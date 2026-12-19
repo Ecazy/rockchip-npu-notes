@@ -1,0 +1,32 @@
+{
+  "case": "N0",
+  "base_case": "N0",
+  "shadow_variant": false,
+  "shadow_mode": "not_applicable",
+  "same_offset_alias_isolation": "not_applicable",
+  "core_id": 0,
+  "bank_id": 0,
+  "seed": 305419896,
+  "test_size": 256,
+  "test_offset": 256,
+  "poll_limit": 1000000,
+  "guard_bytes": 256,
+  "expected_source_checksum": 4065663715,
+  "expected_readback_checksum": 4065663715,
+  "expected_shadow_checksum": 272824211,
+  "image_sha256": "c3aca4e197029fe78a33df0c8e7cea944687a3a5f7231898586609f01d2b2b66",
+  "code_sha256": "92110d390c51c2c481f79d85b096420fd55974bde57146a7901a9eff0c04b734",
+  "archive_root": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2d-r3-nbuf-validation",
+  "addresses": {
+    "image_local": 524544,
+    "arg_local": 533120,
+    "result_local": 533504,
+    "src_local": 533952,
+    "dst_local": 534784,
+    "shadow_local": null
+  },
+  "arg_block_sha256": "93f06ce7acc5e78e07cf640e21c68648638d2780d6e6f5496aea88816dc7af17",
+  "result_cleared_bytes": 128,
+  "binding": "full_expected_* + manifest/image hash + result clear before submit",
+  "request_id": "63e7919ef8a89263e78e5a1b1c54818f"
+}

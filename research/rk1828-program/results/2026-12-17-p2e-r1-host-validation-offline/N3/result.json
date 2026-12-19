@@ -1,0 +1,686 @@
+{
+  "case": "N3",
+  "cleared_readback_hex": null,
+  "diagnostic": {
+    "ack_performed": 1,
+    "aux0": 305419899,
+    "bounds_ok": 1,
+    "case": "N3",
+    "case_id": 3,
+    "cleanup_magic": 1347308611,
+    "evidence": "provisional_assumed",
+    "evidence_code": 2,
+    "exit_path": "normal",
+    "exit_path_code": 0,
+    "flags": 7,
+    "guard_after_word": 2779077210,
+    "guard_before_word": 2779077210,
+    "guard_bytes": 256,
+    "guard_ok": 1,
+    "last_csr": 2147483904,
+    "magic": 1447445070,
+    "poll_iters": 2,
+    "poll_limit": 1000000,
+    "readback_checksum": 3366144110,
+    "readback_ok": 1,
+    "reserved_zero": 0,
+    "restore_addr7": 0,
+    "restore_addr_sel": 0,
+    "restore_axi_sel": 174756,
+    "restore_performed": 1,
+    "shadow_checksum": 272824211,
+    "shadow_ok": 1,
+    "source_checksum": 3366144110,
+    "stage": 90,
+    "status": 0,
+    "status_name": "pass",
+    "task_state": "completed",
+    "task_state_code": 1,
+    "test_offset": 75264,
+    "test_size": 256,
+    "version": 2,
+    "words": [
+      1447445070,
+      2,
+      3,
+      0,
+      90,
+      2,
+      7,
+      75264,
+      256,
+      256,
+      1000000,
+      2,
+      2147483904,
+      0,
+      174756,
+      0,
+      0,
+      1347308611,
+      3366144110,
+      3366144110,
+      272824211,
+      2779077210,
+      2779077210,
+      1,
+      1,
+      1,
+      1,
+      0,
+      305419899,
+      1,
+      1,
+      1
+    ]
+  },
+  "diagnostic_hex": "4e4246560200000003000000000000005a000000020000000700000000260100000100000001000040420f00020000000001008000000000a4aa02000000000000000000434c4e506e48a3c86e48a3c893f742105a5aa5a55a5aa5a501000000010000000100000001000000000000007b563412010000000100000001000000",
+  "diagnostic_verdict": {
+    "assumes_unverified_capability": true,
+    "case": "N3",
+    "checks": {
+      "ack_performed": true,
+      "bounds_ok": true,
+      "case_matches": true,
+      "cleanup_magic": true,
+      "completion_csr_nonzero_nonbusy": true,
+      "evidence_code": true,
+      "exit_normal": true,
+      "flags": true,
+      "guard_after_word": true,
+      "guard_before_word": true,
+      "guard_bytes": true,
+      "guard_ok": true,
+      "offset_aligned_range": true,
+      "offset_match": true,
+      "poll_iters_below_limit": true,
+      "poll_limit_match": true,
+      "poll_limit_positive": true,
+      "readback_checksum": true,
+      "readback_ok": true,
+      "reserved_zero": true,
+      "safe_restore_claimed": true,
+      "seed_aux": true,
+      "shadow_checksum": true,
+      "shadow_ok": true,
+      "size_aligned_range": true,
+      "size_match": true,
+      "size_within_nbuf_bounds": true,
+      "source_checksum": true,
+      "stage_done": true,
+      "status_pass": true,
+      "task_completed": true
+    },
+    "code": "OFFLINE_AUDIT_PASS_PROVISIONAL",
+    "evidence_level": "provisional_assumed",
+    "hardware_verified": false,
+    "message": "N3 normal offline diagnostic accepted; hardware_verified=False",
+    "passed": true,
+    "prerequisites": [
+      "N2"
+    ],
+    "scenario": "normal"
+  },
+  "engine_state_known": true,
+  "external_checks": {
+    "dst_guard_after_unchanged": true,
+    "dst_guard_before_unchanged": true,
+    "dst_payload_expected": true,
+    "result_block_cleared_before_submit": true,
+    "shadow_unchanged": true,
+    "source_unchanged": true
+  },
+  "hardware_verified": false,
+  "job": {
+    "core_ids": [
+      0
+    ],
+    "detail": {
+      "offline_sim": {
+        "ack_writes": [
+          [
+            67668,
+            4293918784,
+            8388607
+          ],
+          [
+            67684,
+            4293920772,
+            1
+          ]
+        ],
+        "completion_csr_value": 2147483904,
+        "completion_seen": true,
+        "engine_commits": 1,
+        "existing_task_at_exit": false,
+        "final_addr7": 0,
+        "final_addr_sel": 0,
+        "final_axi_sel": 174756,
+        "kicks": 1,
+        "mmio_write_count": 103,
+        "mmio_writes": [
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            805502976
+          ],
+          [
+            4293928012,
+            134332416
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293922832,
+            28679
+          ],
+          [
+            4293939216,
+            1792
+          ],
+          [
+            4293918744,
+            0
+          ],
+          [
+            4293922820,
+            62
+          ],
+          [
+            4293931012,
+            62
+          ],
+          [
+            4293935108,
+            62
+          ],
+          [
+            4293939204,
+            62
+          ],
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            1879506944
+          ],
+          [
+            4293928108,
+            134479872
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293935120,
+            1082139153
+          ],
+          [
+            4293935124,
+            4160749568
+          ],
+          [
+            4293935128,
+            0
+          ],
+          [
+            4293935132,
+            0
+          ],
+          [
+            4293935136,
+            0
+          ],
+          [
+            4293935140,
+            8323199
+          ],
+          [
+            4293935144,
+            0
+          ],
+          [
+            4293935148,
+            0
+          ],
+          [
+            4293935152,
+            0
+          ],
+          [
+            4293935156,
+            0
+          ],
+          [
+            4293935160,
+            1
+          ],
+          [
+            4293935164,
+            0
+          ],
+          [
+            4293935168,
+            1
+          ],
+          [
+            4293935172,
+            0
+          ],
+          [
+            4293935176,
+            0
+          ],
+          [
+            4293935180,
+            0
+          ],
+          [
+            4293935184,
+            9437215
+          ],
+          [
+            4293935188,
+            31
+          ],
+          [
+            4293935192,
+            0
+          ],
+          [
+            4293935196,
+            0
+          ],
+          [
+            4293935200,
+            12319
+          ],
+          [
+            4293935204,
+            1
+          ],
+          [
+            4293935208,
+            1
+          ],
+          [
+            4293935212,
+            0
+          ],
+          [
+            4293935216,
+            2147483648
+          ],
+          [
+            4293935220,
+            2147483647
+          ],
+          [
+            4293935224,
+            2147483648
+          ],
+          [
+            4293935228,
+            2147483647
+          ],
+          [
+            4293935232,
+            984320
+          ],
+          [
+            4293935236,
+            0
+          ],
+          [
+            4293935240,
+            0
+          ],
+          [
+            4293935244,
+            0
+          ],
+          [
+            4293935248,
+            0
+          ],
+          [
+            4293935252,
+            0
+          ],
+          [
+            4293935256,
+            0
+          ],
+          [
+            4293935260,
+            0
+          ],
+          [
+            4293939232,
+            2228229
+          ],
+          [
+            4293939236,
+            2048
+          ],
+          [
+            4293939240,
+            1
+          ],
+          [
+            4293939244,
+            2048
+          ],
+          [
+            4293939248,
+            0
+          ],
+          [
+            4293939252,
+            0
+          ],
+          [
+            4293939256,
+            127
+          ],
+          [
+            4293939260,
+            0
+          ],
+          [
+            4293939264,
+            0
+          ],
+          [
+            4293939268,
+            0
+          ],
+          [
+            4293939272,
+            0
+          ],
+          [
+            4293939276,
+            0
+          ],
+          [
+            4293939280,
+            0
+          ],
+          [
+            4293939284,
+            0
+          ],
+          [
+            4293939288,
+            0
+          ],
+          [
+            4293939292,
+            0
+          ],
+          [
+            4293939296,
+            0
+          ],
+          [
+            4293939300,
+            0
+          ],
+          [
+            4293939304,
+            0
+          ],
+          [
+            4293939308,
+            0
+          ],
+          [
+            4293939312,
+            0
+          ],
+          [
+            4293939316,
+            0
+          ],
+          [
+            4293939320,
+            0
+          ],
+          [
+            4293939324,
+            0
+          ],
+          [
+            4293939328,
+            0
+          ],
+          [
+            4293939332,
+            0
+          ],
+          [
+            4293939336,
+            0
+          ],
+          [
+            4293939340,
+            0
+          ],
+          [
+            4293935152,
+            74688
+          ],
+          [
+            4293939284,
+            75264
+          ],
+          [
+            4293927940,
+            175012
+          ],
+          [
+            4293927944,
+            28672
+          ],
+          [
+            4293928108,
+            134479872
+          ],
+          [
+            4293920776,
+            24
+          ],
+          [
+            4293918784,
+            8388607
+          ],
+          [
+            4293920772,
+            1
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293927940,
+            244388
+          ],
+          [
+            4293927944,
+            1879506944
+          ],
+          [
+            4293928108,
+            134479872
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293927940,
+            174756
+          ],
+          [
+            4293927944,
+            0
+          ],
+          [
+            4293928108,
+            0
+          ],
+          [
+            4293918816,
+            1
+          ]
+        ],
+        "path_change_while_active": false,
+        "pending_task_at_exit": false,
+        "restored_defaults": true,
+        "steps": 3956
+      }
+    },
+    "done_mask": 1,
+    "raw_rc": 0,
+    "status": 0,
+    "task_count": 1,
+    "task_states": [
+      3
+    ],
+    "was_reset": [
+      false
+    ]
+  },
+  "lifecycle_decision": {
+    "cleanup_magic": 1347308611,
+    "diagnostic_code": "OFFLINE_AUDIT_PASS_PROVISIONAL",
+    "engine_state_known": true,
+    "hardware_verified": false,
+    "may_reuse_resources": true,
+    "reason": "VALIDATED_COMPLETED",
+    "restore_performed": 1,
+    "task_state": "completed",
+    "validation_success": true
+  },
+  "may_reuse_resources": true,
+  "offline_only": true,
+  "ok": true,
+  "phase_trace": [
+    {
+      "phase": "request.persisted",
+      "request_id": "b953d6cc8038c623b31143e46df7b24b",
+      "time": "2026-12-17T20:57:06",
+      "time_epoch": 1797512226.411808
+    },
+    {
+      "phase": "prepare.done",
+      "result_cleared_verified": true,
+      "time": "2026-12-17T20:57:06",
+      "time_epoch": 1797512226.417543
+    },
+    {
+      "phase": "submit.enter",
+      "request_id": "b953d6cc8038c623b31143e46df7b24b",
+      "time": "2026-12-17T20:57:06",
+      "time_epoch": 1797512226.422801
+    },
+    {
+      "done_mask": 1,
+      "phase": "submit.returned",
+      "status": 0,
+      "time": "2026-12-17T20:57:06",
+      "time_epoch": 1797512226.459351
+    },
+    {
+      "ok": true,
+      "phase": "result.done",
+      "resource_state": "released",
+      "time": "2026-12-17T20:57:06",
+      "time_epoch": 1797512226.464623,
+      "validation_success": true
+    }
+  ],
+  "protocol_revision": "P2-D-R3",
+  "reason": "VALIDATED_COMPLETED",
+  "request": {
+    "addresses": {
+      "arg_local": 73792,
+      "dst_local": 74688,
+      "image_local": 65536,
+      "result_local": 73920,
+      "shadow_local": 75264,
+      "src_local": 74112
+    },
+    "archive_root": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-17-p2d-r3-nbuf-validation",
+    "arg_block_sha256": "d132fb42a3314b8f9fbeeb5652b870eac6c92e47e7671ad5270519c1579bb1dc",
+    "bank_id": 0,
+    "binding": "full_expected_* + manifest/image hash + result clear before submit",
+    "case": "N3",
+    "code_sha256": "4c337754f3892e25db448740853ad1f89a43c6adaec5b7cd882956df48aeaa23",
+    "core_id": 0,
+    "expected_readback_checksum": 3366144110,
+    "expected_shadow_checksum": 272824211,
+    "expected_source_checksum": 3366144110,
+    "guard_bytes": 256,
+    "image_sha256": "92051a3f47c012a744b690d7cbbae1cb9eda1d17cc9fb0ea7c18f48b46ab9fa9",
+    "poll_limit": 1000000,
+    "request_id": "b953d6cc8038c623b31143e46df7b24b",
+    "result_cleared_bytes": 128,
+    "seed": 305419899,
+    "test_offset": 75264,
+    "test_size": 256
+  },
+  "request_id": "b953d6cc8038c623b31143e46df7b24b",
+  "request_persisted_before_submit": true,
+  "resource_errors": [],
+  "resource_names": [
+    "arg",
+    "dst",
+    "image",
+    "result",
+    "shadow",
+    "src"
+  ],
+  "resource_state": "released",
+  "result_cleared_verified": true,
+  "stage": "completed",
+  "validation_success": true
+}
