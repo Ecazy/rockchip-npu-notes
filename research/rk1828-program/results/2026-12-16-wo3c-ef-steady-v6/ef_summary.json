@@ -1,0 +1,852 @@
+{
+  "tool": "WO-3c Stage E + Stage F steady-state verification",
+  "purpose": "WO-3c Stage E+F steady-state verification 2026-12-16-wo3c-ef-steady-v6",
+  "lock_text": "pid=131394 purpose=WO-3c Stage E+F steady-state verification 2026-12-16-wo3c-ef-steady-v6 at=2026-12-16T15:17:34",
+  "started_at": "2026-12-16T15:17:34",
+  "status": "STAGE_E_AND_F_ALL_PASS",
+  "pre_health": {
+    "tag": "pre",
+    "checksum": "0x15ad8318e64ce586",
+    "exit_code": 0,
+    "ok": true,
+    "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3c-ef-steady-v6/health-pre.log",
+    "wall_s": 1.117,
+    "oracle": "0x15ad8318e64ce586",
+    "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+    "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+    "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "e1_models": {
+    "pass": true,
+    "count": 5,
+    "models": [
+      {
+        "id": "conv3x3_w8a8_qdq",
+        "category": "INT8 input/output W8A8",
+        "rknn": "research/rk1828-program/results/2026-11-23-qdq/conv3x3-w8a8-qdq/model.rknn",
+        "weight": "research/rk1828-program/results/2026-11-23-qdq/conv3x3-w8a8-qdq/model.weight",
+        "weight_bytes": 6144,
+        "n_inputs": 1,
+        "n_outputs": 1,
+        "output_bytes": [
+          1024
+        ],
+        "vendor_sha256": [
+          "49ec826d65501b6059f733b8f3130d2a5284294a6aa2ddb2e7b3a68d6bf6a98d"
+        ],
+        "ours_sha256": [
+          "49ec826d65501b6059f733b8f3130d2a5284294a6aa2ddb2e7b3a68d6bf6a98d"
+        ],
+        "byte_exact_per_output": [
+          true
+        ],
+        "byte_exact": true
+      },
+      {
+        "id": "nup_vendor",
+        "category": "FP16 output 860,160 B (>256 KiB, 4-slot reply)",
+        "rknn": "research/rk1828-program/containers/nup-vendor/model.rknn",
+        "weight": "research/rk1828-program/containers/nup-vendor/model.weight",
+        "weight_bytes": 1769984,
+        "n_inputs": 1,
+        "n_outputs": 1,
+        "output_bytes": [
+          860160
+        ],
+        "vendor_sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ],
+        "ours_sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ],
+        "byte_exact_per_output": [
+          true
+        ],
+        "byte_exact": true
+      },
+      {
+        "id": "s5_3in_fp16",
+        "category": "Multi-input (3 FP16 inputs -> 1 output 322,560 B >256 KiB)",
+        "rknn": "research/rk1828-program/results/2026-12-07-layer0-rv32/compose/s5/vendor/model_s5.rknn",
+        "weight": "research/rk1828-program/results/2026-12-07-layer0-rv32/compose/s5/vendor/model_s5.weight",
+        "weight_bytes": 278528,
+        "n_inputs": 3,
+        "n_outputs": 1,
+        "output_bytes": [
+          322560
+        ],
+        "vendor_sha256": [
+          "40a193a796c4bbc67c1e5c8d5859ba1555245e37b6f474e140afeba03c44c8fb"
+        ],
+        "ours_sha256": [
+          "40a193a796c4bbc67c1e5c8d5859ba1555245e37b6f474e140afeba03c44c8fb"
+        ],
+        "byte_exact_per_output": [
+          true
+        ],
+        "byte_exact": true
+      },
+      {
+        "id": "s1qkv_3out_fp16",
+        "category": "Multi-output (1 FP16 input -> 3 outputs, max 322,560 B >256 KiB)",
+        "rknn": "research/rk1828-program/results/2026-12-07-layer0-rv32/compose/s1qkv/vendor/model_s1qkv.rknn",
+        "weight": "research/rk1828-program/results/2026-12-07-layer0-rv32/compose/s1qkv/vendor/model_s1qkv.weight",
+        "weight_bytes": 1107968,
+        "n_inputs": 1,
+        "n_outputs": 3,
+        "output_bytes": [
+          322560,
+          107520,
+          107520
+        ],
+        "vendor_sha256": [
+          "08d6cf925098f44e678578a32232561624f92f7c7baf3f73571e9e2957d3e98b",
+          "f49edfe74b238ea49644daf3baf8e1624a6857d99f14435581e60a104974d192",
+          "ce3680d10c82a0e28b01fabec4eaf50528fc8f98e353f8fd86edeff916851f81"
+        ],
+        "ours_sha256": [
+          "08d6cf925098f44e678578a32232561624f92f7c7baf3f73571e9e2957d3e98b",
+          "f49edfe74b238ea49644daf3baf8e1624a6857d99f14435581e60a104974d192",
+          "ce3680d10c82a0e28b01fabec4eaf50528fc8f98e353f8fd86edeff916851f81"
+        ],
+        "byte_exact_per_output": [
+          true,
+          true,
+          true
+        ],
+        "byte_exact": true
+      },
+      {
+        "id": "layerfinal_2in_3out_7m4",
+        "category": "Weight 7.37 MB (>3.7 MB, 4x 2MiB DMA) + 2 FP16 inputs + 3 outputs (3x 322,560 B)",
+        "rknn": "research/rk1828-program/results/2026-12-05-numeric-convention/layerfinal/vendor/model_lf.rknn",
+        "weight": "research/rk1828-program/results/2026-12-05-numeric-convention/layerfinal/vendor/model_lf.weight",
+        "weight_bytes": 7367680,
+        "n_inputs": 2,
+        "n_outputs": 3,
+        "output_bytes": [
+          322560,
+          322560,
+          322560
+        ],
+        "vendor_sha256": [
+          "e6d3ee9b43b51b4458235bbe4e008f246f01c2ac46ad16c8ccdc154182762c7f",
+          "9ae466baae360b376b6d936160c7cf09bdf524755e8c020a9c4b03f616e0a176",
+          "6875fc8326d4e2ca07e30350ac6011b139fb577e220821f236a76055d97e79f3"
+        ],
+        "ours_sha256": [
+          "e6d3ee9b43b51b4458235bbe4e008f246f01c2ac46ad16c8ccdc154182762c7f",
+          "9ae466baae360b376b6d936160c7cf09bdf524755e8c020a9c4b03f616e0a176",
+          "6875fc8326d4e2ca07e30350ac6011b139fb577e220821f236a76055d97e79f3"
+        ],
+        "byte_exact_per_output": [
+          true,
+          true,
+          true
+        ],
+        "byte_exact": true
+      }
+    ]
+  },
+  "e2_core_mask": {
+    "pass": true,
+    "cases": [
+      {
+        "model": "mobilenet",
+        "npu_core_number": 1,
+        "core_mask": "0x1",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+        ]
+      },
+      {
+        "model": "nup_vendor",
+        "npu_core_number": 1,
+        "core_mask": "0x1",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ]
+      },
+      {
+        "model": "mobilenet",
+        "npu_core_number": 1,
+        "core_mask": "0x2",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+        ]
+      },
+      {
+        "model": "nup_vendor",
+        "npu_core_number": 1,
+        "core_mask": "0x2",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ]
+      },
+      {
+        "model": "mobilenet",
+        "npu_core_number": 1,
+        "core_mask": "0x4",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+        ]
+      },
+      {
+        "model": "nup_vendor",
+        "npu_core_number": 1,
+        "core_mask": "0x4",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ]
+      },
+      {
+        "model": "mobilenet",
+        "npu_core_number": 1,
+        "core_mask": "0x8",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+        ]
+      },
+      {
+        "model": "nup_vendor",
+        "npu_core_number": 1,
+        "core_mask": "0x8",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ]
+      },
+      {
+        "model": "dual_pipeline_2core",
+        "npu_core_number": 2,
+        "core_mask": "0x3",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "a7dcf7af790c2161063eb6cb04324bd05f77e14ab4a607cc4f3ed6f91cb3ccb2",
+          "39d374ab32e87bde801e8f4f613b8c80bdd763f728c3ae7a6f9729051705c169"
+        ]
+      },
+      {
+        "model": "dual_pipeline_2core",
+        "npu_core_number": 2,
+        "core_mask": "0x6",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "a7dcf7af790c2161063eb6cb04324bd05f77e14ab4a607cc4f3ed6f91cb3ccb2",
+          "fc6c9cc1e64975a7b0fdcadf7683b8d4f0b9fa9e3ef624251ca3af2c8b04e031"
+        ]
+      },
+      {
+        "model": "dual_pipeline_2core",
+        "npu_core_number": 2,
+        "core_mask": "0xc",
+        "expected": "execute_byte_exact",
+        "byte_exact": true,
+        "sha256": [
+          "6a6b967a9f7053c175fbc0315f02a04ccd97ce0c60bd86c6f94ee784d370bb90",
+          "fc6c9cc1e64975a7b0fdcadf7683b8d4f0b9fa9e3ef624251ca3af2c8b04e031"
+        ]
+      },
+      {
+        "model": "mobilenet",
+        "npu_core_number": 1,
+        "core_mask": "0x3",
+        "expected": "reject_both",
+        "vendor_rc": 5,
+        "ours_rc": 1,
+        "vendor_err_tail": "generic_runner: unknown option /home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+        "ours_err_tail": "828-program/tools/rk1828_host_client.py\", line 234, in validate_core_mask\n    raise ValueError(\nValueError: core_mask 0x03 popcount (2) does not match container npu_core_number (1)",
+        "residual_clean": true,
+        "parity": true
+      },
+      {
+        "model": "mobilenet",
+        "npu_core_number": 1,
+        "core_mask": "0x5",
+        "expected": "reject_both",
+        "vendor_rc": 5,
+        "ours_rc": 1,
+        "vendor_err_tail": "generic_runner: unknown option /home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+        "ours_err_tail": "search/rk1828-program/tools/rk1828_host_client.py\", line 228, in validate_core_mask\n    raise ValueError(\nValueError: core_mask 0x05 is not contiguous; set bits must be consecutive",
+        "residual_clean": true,
+        "parity": true
+      },
+      {
+        "model": "mobilenet",
+        "npu_core_number": 1,
+        "core_mask": "0xf",
+        "expected": "reject_both",
+        "vendor_rc": 5,
+        "ours_rc": 1,
+        "vendor_err_tail": "generic_runner: unknown option /home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+        "ours_err_tail": "828-program/tools/rk1828_host_client.py\", line 234, in validate_core_mask\n    raise ValueError(\nValueError: core_mask 0x0f popcount (4) does not match container npu_core_number (1)",
+        "residual_clean": true,
+        "parity": true
+      },
+      {
+        "model": "dual_pipeline_2core",
+        "npu_core_number": 2,
+        "core_mask": "0x5",
+        "expected": "reject_both",
+        "vendor_rc": 5,
+        "ours_rc": 2,
+        "vendor_err_tail": "generic_runner: unknown option /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-29-dual-pipeline/model/model.rknn",
+        "ours_err_tail": "_host_client.py: error: unrecognized arguments: /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3c-ef-steady-v6/e2_core_mask/dual_in1.bin",
+        "residual_clean": true,
+        "parity": true
+      },
+      {
+        "model": "dual_pipeline_2core",
+        "npu_core_number": 2,
+        "core_mask": "0xf",
+        "expected": "reject_both",
+        "vendor_rc": 5,
+        "ours_rc": 2,
+        "vendor_err_tail": "generic_runner: unknown option /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-29-dual-pipeline/model/model.rknn",
+        "ours_err_tail": "_host_client.py: error: unrecognized arguments: /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3c-ef-steady-v6/e2_core_mask/dual_in1.bin",
+        "residual_clean": true,
+        "parity": true
+      }
+    ]
+  },
+  "e3_errors": {
+    "pass": true,
+    "cases": [
+      {
+        "case": "bad_container",
+        "caught": "ValueError('invalid .rknn container: missing RKNX magic')",
+        "elapsed_ms": 80.65,
+        "residual_clean": true,
+        "pre_health_ok": true,
+        "post_health_ok": true,
+        "pass": true
+      },
+      {
+        "case": "input_size_mismatch",
+        "caught": "ValueError(\"input input[0] size mismatch for tensor 'x': got 17 B, expected [49152] B\")",
+        "elapsed_ms": 90.56,
+        "residual_clean": true,
+        "pre_health_ok": true,
+        "post_health_ok": true,
+        "pass": true
+      },
+      {
+        "case": "firmware_no_reply",
+        "caught": "TimeoutError('timeout waiting for SEND reply (got 0/None B)')",
+        "elapsed_ms": 311.17,
+        "residual_clean": true,
+        "pre_health_ok": true,
+        "post_health_ok": true,
+        "pass": true
+      },
+      {
+        "case": "rpc_timeout",
+        "caught": "TimeoutError('timeout waiting for SEND reply (got 0/None B)')",
+        "elapsed_ms": 181.51,
+        "residual_clean": true,
+        "pre_health_ok": true,
+        "post_health_ok": true,
+        "pass": true
+      }
+    ]
+  },
+  "e5_mutex": {
+    "pass": true,
+    "second_client_rc": 1,
+    "second_client_stderr_tail": "x()\n  File \"/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py\", line 1112, in _acquire_client_mutex\n    raise RuntimeError(\nRuntimeError: Active RK1828 client already holds channel mutex '/tmp/rk1828-host-client.lock' (firmware recvThread is singleton)",
+    "first_client_output_sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "residual_after": {
+      "non_proxy_holders": [],
+      "client_rings_vid2_to_7": {
+        "vid2": {
+          "initialized": true,
+          "init": 0,
+          "ack": 0
+        },
+        "vid3": {
+          "initialized": false,
+          "init": 112,
+          "ack": 111
+        },
+        "vid4": {
+          "initialized": false,
+          "init": 35,
+          "ack": 219
+        },
+        "vid5": {
+          "initialized": false,
+          "init": 0,
+          "ack": 0
+        },
+        "vid6": {
+          "initialized": false,
+          "init": 69,
+          "ack": 32
+        },
+        "vid7": {
+          "initialized": false,
+          "init": 1,
+          "ack": 160
+        }
+      },
+      "probe_coherent_dma_addr": "0xffc40000",
+      "err_event_nonzero": {},
+      "clean": true
+    }
+  },
+  "e4_long_haul": {
+    "pass": true,
+    "in_process_target": 1000,
+    "in_process_exact": 1000,
+    "in_process_wall_ms": 4722.99,
+    "residual_after_in_process": {
+      "non_proxy_holders": [],
+      "client_rings_vid2_to_7": {
+        "vid2": {
+          "initialized": true,
+          "init": 0,
+          "ack": 0
+        },
+        "vid3": {
+          "initialized": false,
+          "init": 112,
+          "ack": 111
+        },
+        "vid4": {
+          "initialized": false,
+          "init": 35,
+          "ack": 219
+        },
+        "vid5": {
+          "initialized": false,
+          "init": 0,
+          "ack": 0
+        },
+        "vid6": {
+          "initialized": false,
+          "init": 69,
+          "ack": 32
+        },
+        "vid7": {
+          "initialized": false,
+          "init": 1,
+          "ack": 160
+        }
+      },
+      "probe_coherent_dma_addr": "0xffc40000",
+      "err_event_nonzero": {},
+      "clean": true
+    },
+    "subprocess_target": 100,
+    "subprocess_exact": 100,
+    "subprocess_wall_ms": 16733.91,
+    "residual_after_subprocesses": {
+      "non_proxy_holders": [],
+      "client_rings_vid2_to_7": {
+        "vid2": {
+          "initialized": true,
+          "init": 0,
+          "ack": 0
+        },
+        "vid3": {
+          "initialized": false,
+          "init": 112,
+          "ack": 111
+        },
+        "vid4": {
+          "initialized": false,
+          "init": 35,
+          "ack": 219
+        },
+        "vid5": {
+          "initialized": false,
+          "init": 0,
+          "ack": 0
+        },
+        "vid6": {
+          "initialized": false,
+          "init": 69,
+          "ack": 32
+        },
+        "vid7": {
+          "initialized": false,
+          "init": 1,
+          "ack": 160
+        }
+      },
+      "probe_coherent_dma_addr": "0xffc40000",
+      "err_event_nonzero": {},
+      "clean": true
+    }
+  },
+  "f_benchmark": {
+    "mobilenet_v2": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 4.3899,
+        "vendor_ci95_ms": [
+          4.3293,
+          4.4867
+        ],
+        "ours_median_ms": 4.629,
+        "ours_ci95_ms": [
+          4.608,
+          4.639
+        ],
+        "median_diff_ours_minus_vendor_ms": 0.2305,
+        "diff_ci95_ms": [
+          0.1573,
+          0.3027
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 864.781,
+        "vendor_ci95_ms": [
+          862.738,
+          869.981
+        ],
+        "ours_median_ms": 125.745,
+        "ours_ci95_ms": [
+          125.36,
+          125.83
+        ],
+        "median_diff_ours_minus_vendor_ms": -740.0055,
+        "diff_ci95_ms": [
+          -744.351,
+          -737.954
+        ],
+        "two_sided_signflip_p_value": 0.0003,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 816.7355,
+          "ours_median_ms": 36.723
+        },
+        "load_ms": {
+          "vendor_median_ms": 33.8638,
+          "ours_median_ms": 32.704
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 1.0549,
+          "ours_median_ms": 1.382
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 1.0164,
+          "ours_median_ms": 1.119
+        },
+        "run_ms": {
+          "vendor_median_ms": 3.0006,
+          "ours_median_ms": 2.885
+        },
+        "readback_ms": {
+          "vendor_median_ms": 0.3775,
+          "ours_median_ms": 0.6235
+        },
+        "release_ms": {
+          "vendor_median_ms": 2.5309,
+          "ours_median_ms": 44.9155
+        },
+        "total_ms": {
+          "vendor_median_ms": 864.781,
+          "ours_median_ms": 125.745
+        }
+      }
+    },
+    "s0_selfbuilt": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 1.1096,
+        "vendor_ci95_ms": [
+          0.9984,
+          1.358
+        ],
+        "ours_median_ms": 1.9005,
+        "ours_ci95_ms": [
+          1.853,
+          1.978
+        ],
+        "median_diff_ours_minus_vendor_ms": 0.7929,
+        "diff_ci95_ms": [
+          0.5948,
+          0.8596
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 825.555,
+        "vendor_ci95_ms": [
+          824.479,
+          834.949
+        ],
+        "ours_median_ms": 98.765,
+        "ours_ci95_ms": [
+          95.55,
+          109.03
+        ],
+        "median_diff_ours_minus_vendor_ms": -727.51,
+        "diff_ci95_ms": [
+          -729.099,
+          -725.83
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 812.056,
+          "ours_median_ms": 36.0055
+        },
+        "load_ms": {
+          "vendor_median_ms": 7.9438,
+          "ours_median_ms": 6.4015
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 1.1093,
+          "ours_median_ms": 1.9105
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 0.3943,
+          "ours_median_ms": 0.7205
+        },
+        "run_ms": {
+          "vendor_median_ms": 0.3568,
+          "ours_median_ms": 0.584
+        },
+        "readback_ms": {
+          "vendor_median_ms": 0.3813,
+          "ours_median_ms": 0.5965
+        },
+        "release_ms": {
+          "vendor_median_ms": 2.1269,
+          "ours_median_ms": 44.662
+        },
+        "total_ms": {
+          "vendor_median_ms": 825.555,
+          "ours_median_ms": 98.765
+        }
+      }
+    },
+    "nup_vendor": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 7.3029,
+        "vendor_ci95_ms": [
+          7.0566,
+          7.4688
+        ],
+        "ours_median_ms": 6.754,
+        "ours_ci95_ms": [
+          6.699,
+          7.246
+        ],
+        "median_diff_ours_minus_vendor_ms": -0.3852,
+        "diff_ci95_ms": [
+          -0.5043,
+          0.0472
+        ],
+        "two_sided_signflip_p_value": 0.0038,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 865.573,
+        "vendor_ci95_ms": [
+          863.921,
+          868.81
+        ],
+        "ours_median_ms": 216.915,
+        "ours_ci95_ms": [
+          216.21,
+          218.83
+        ],
+        "median_diff_ours_minus_vendor_ms": -648.4775,
+        "diff_ci95_ms": [
+          -650.948,
+          -647.225
+        ],
+        "two_sided_signflip_p_value": 0.0001,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 816.4195,
+          "ours_median_ms": 36.02
+        },
+        "load_ms": {
+          "vendor_median_ms": 22.4762,
+          "ours_median_ms": 18.431
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 6.0441,
+          "ours_median_ms": 6.7735
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 1.6626,
+          "ours_median_ms": 2.291
+        },
+        "run_ms": {
+          "vendor_median_ms": 1.7295,
+          "ours_median_ms": 1.6955
+        },
+        "readback_ms": {
+          "vendor_median_ms": 3.8907,
+          "ours_median_ms": 3.032
+        },
+        "release_ms": {
+          "vendor_median_ms": 2.9135,
+          "ours_median_ms": 44.9685
+        },
+        "total_ms": {
+          "vendor_median_ms": 865.573,
+          "ours_median_ms": 216.915
+        }
+      }
+    },
+    "layerfinal_2in_3out_7m4": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 26.5164,
+        "vendor_ci95_ms": [
+          26.2155,
+          26.6986
+        ],
+        "ours_median_ms": 24.641,
+        "ours_ci95_ms": [
+          24.568,
+          25.059
+        ],
+        "median_diff_ours_minus_vendor_ms": -1.65,
+        "diff_ci95_ms": [
+          -2.0053,
+          -1.3615
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 937.6435,
+        "vendor_ci95_ms": [
+          935.596,
+          940.595
+        ],
+        "ours_median_ms": 318.155,
+        "ours_ci95_ms": [
+          317.46,
+          318.75
+        ],
+        "median_diff_ours_minus_vendor_ms": -620.037,
+        "diff_ci95_ms": [
+          -623.223,
+          -617.526
+        ],
+        "two_sided_signflip_p_value": 0.0001,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 816.366,
+          "ours_median_ms": 35.836
+        },
+        "load_ms": {
+          "vendor_median_ms": 50.7871,
+          "ours_median_ms": 63.546
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 9.311,
+          "ours_median_ms": 10.19
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 2.8628,
+          "ours_median_ms": 3.4005
+        },
+        "run_ms": {
+          "vendor_median_ms": 18.0145,
+          "ours_median_ms": 17.8415
+        },
+        "readback_ms": {
+          "vendor_median_ms": 5.6158,
+          "ours_median_ms": 3.704
+        },
+        "release_ms": {
+          "vendor_median_ms": 4.6716,
+          "ours_median_ms": 46.835
+        },
+        "total_ms": {
+          "vendor_median_ms": 937.6435,
+          "ours_median_ms": 318.155
+        }
+      }
+    }
+  },
+  "post_health": {
+    "tag": "post",
+    "checksum": "0x15ad8318e64ce586",
+    "exit_code": 0,
+    "ok": true,
+    "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3c-ef-steady-v6/health-post.log",
+    "wall_s": 1.117,
+    "oracle": "0x15ad8318e64ce586",
+    "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+    "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+    "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "final_residual": {
+    "non_proxy_holders": [],
+    "client_rings_vid2_to_7": {
+      "vid2": {
+        "initialized": true,
+        "init": 0,
+        "ack": 0
+      },
+      "vid3": {
+        "initialized": false,
+        "init": 112,
+        "ack": 111
+      },
+      "vid4": {
+        "initialized": false,
+        "init": 35,
+        "ack": 219
+      },
+      "vid5": {
+        "initialized": false,
+        "init": 0,
+        "ack": 0
+      },
+      "vid6": {
+        "initialized": false,
+        "init": 69,
+        "ack": 32
+      },
+      "vid7": {
+        "initialized": false,
+        "init": 1,
+        "ack": 160
+      }
+    },
+    "probe_coherent_dma_addr": "0xffc40000",
+    "err_event_nonzero": {},
+    "clean": true
+  },
+  "finished_at": "2026-12-16T15:20:55"
+}

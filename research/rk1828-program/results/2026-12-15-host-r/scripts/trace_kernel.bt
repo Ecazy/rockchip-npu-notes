@@ -1,0 +1,105 @@
+#!/usr/bin/env bpftrace
+/* WO-3 stage R kernel-side timeline (READ-ONLY probes; no writes to card).
+ *
+ * Captures:
+ *   - pcie_rkep_open/release/mmap (driver boundary; mmap vma span+offset)
+ *   - pcie_rkep_ioctl entry+return with complete input/output struct bytes (<=32 B)
+ *   - real DMA entry points rk_pcie_local_dma_{from,to}bus_block (not dead wired_*)
+ *   - all lines carry kernel monotonic nsecs, pid, tid, comm.
+ * DMA payload bytes are captured by the gdb ioctl breakpoint; this trace is the
+ * independent kernel-side timeline used to cross-check order and poll status.
+ */
+BEGIN { printf("R_TRACE_BEGIN\n"); }
+
+kprobe:pcie_rkep_open
+{
+  printf("T %llu OPEN pid=%d tid=%d comm=%s file=%llx\n", nsecs, pid, tid, comm, arg1);
+}
+kretprobe:pcie_rkep_open
+{
+  printf("T %llu OPEN_RET pid=%d tid=%d ret=%lld\n", nsecs, pid, tid, retval);
+}
+kprobe:pcie_rkep_release
+{
+  printf("T %llu RELEASE pid=%d tid=%d comm=%s file=%llx\n", nsecs, pid, tid, comm, arg1);
+}
+kprobe:pcie_rkep_mmap
+{
+  $v = (struct vm_area_struct *)arg1;
+  printf("T %llu MMAP pid=%d tid=%d comm=%s file=%llx start=%llx end=%llx pgoff=%llx flags=%llx\n",
+         nsecs, pid, tid, comm, arg0, $v->vm_start, $v->vm_end, $v->vm_pgoff, $v->vm_flags);
+}
+kretprobe:pcie_rkep_mmap
+{
+  printf("T %llu MMAP_RET pid=%d tid=%d ret=%lld\n", nsecs, pid, tid, retval);
+}
+
+kprobe:pcie_rkep_ioctl
+{
+  $cmd = (uint64)arg1;
+  $a = (uint64)arg2;
+  @arg[tid] = $a;
+  @cmd[tid] = $cmd;
+  $w0 = (uint64)0; $w1 = (uint64)0; $w2 = (uint64)0; $w3 = (uint64)0;
+  if ($cmd == 0x40205020) {
+    $w0 = *(uint64*)uptr($a);
+    $w1 = *(uint64*)uptr($a + 8);
+    $w2 = *(uint64*)uptr($a + 16);
+    $w3 = *(uint64*)uptr($a + 24);
+  } else if ($cmd == 0x40105013 || $cmd == 0xc0105030 || $cmd == 0x40105032 ||
+             $cmd == 0x40105031 || $cmd == 0x40105001 || $cmd == 0x40105002 ||
+             $cmd == 0x40105016) {
+    $w0 = *(uint64*)uptr($a);
+    $w1 = *(uint64*)uptr($a + 8);
+  } else {
+    $w0 = (uint64)(*(uint32*)uptr($a));
+  }
+  printf("T %llu IOCTL pid=%d tid=%d cmd=%llx a=%llx w0=%016llx w1=%016llx w2=%016llx w3=%016llx\n",
+         nsecs, pid, tid, $cmd, $a, $w0, $w1, $w2, $w3);
+}
+kretprobe:pcie_rkep_ioctl
+{
+  $a = @arg[tid];
+  $cmd = @cmd[tid];
+  if ($a != 0) {
+    $w0 = (uint64)0; $w1 = (uint64)0; $w2 = (uint64)0; $w3 = (uint64)0;
+    if ($cmd == 0x40205020) {
+      $w0 = *(uint64*)uptr($a);
+      $w1 = *(uint64*)uptr($a + 8);
+      $w2 = *(uint64*)uptr($a + 16);
+      $w3 = *(uint64*)uptr($a + 24);
+    } else if ($cmd == 0x40105013 || $cmd == 0xc0105030 || $cmd == 0x40105032 ||
+               $cmd == 0x40105031 || $cmd == 0x40105001 || $cmd == 0x40105002 ||
+               $cmd == 0x40105016) {
+      $w0 = *(uint64*)uptr($a);
+      $w1 = *(uint64*)uptr($a + 8);
+    } else {
+      $w0 = (uint64)(*(uint32*)uptr($a));
+    }
+    printf("T %llu IOCTL_RET pid=%d tid=%d cmd=%llx ret=%lld w0=%016llx w1=%016llx w2=%016llx w3=%016llx\n",
+           nsecs, pid, tid, $cmd, retval, $w0, $w1, $w2, $w3);
+  }
+  delete(@arg[tid]);
+  delete(@cmd[tid]);
+}
+
+kprobe:rk_pcie_local_dma_frombus_block
+{
+  printf("T %llu DMA_F_ENTER pid=%d tid=%d chn=%u a2=%llx a3=%llx size=%u\n",
+         nsecs, pid, tid, arg1, arg2, arg3, arg4);
+}
+kretprobe:rk_pcie_local_dma_frombus_block
+{
+  printf("T %llu DMA_F_RET pid=%d tid=%d ret=%lld\n", nsecs, pid, tid, retval);
+}
+kprobe:rk_pcie_local_dma_tobus_block
+{
+  printf("T %llu DMA_T_ENTER pid=%d tid=%d chn=%u a2=%llx a3=%llx size=%u\n",
+         nsecs, pid, tid, arg1, arg2, arg3, arg4);
+}
+kretprobe:rk_pcie_local_dma_tobus_block
+{
+  printf("T %llu DMA_T_RET pid=%d tid=%d ret=%lld\n", nsecs, pid, tid, retval);
+}
+
+END { printf("R_TRACE_END\n"); }

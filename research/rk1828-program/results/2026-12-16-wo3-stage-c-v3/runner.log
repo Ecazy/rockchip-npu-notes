@@ -1,0 +1,36 @@
+=== [Stage C] Pre-window vendor health oracle ===
+=== [Stage C2] Gate G2: MobileNet baseline ===
+=== [Stage C2] Gate G3: S0 self-built container (X1.bin & X2.bin) ===
+=== [Stage C3] 20 consecutive fresh-process runs ===
+  [C3 01/20] mobilenet exact=True vid=2 sess=0x188cae01 msgs=[97, 110] elapsed=120.79ms
+  [C3 02/20] mobilenet exact=True vid=2 sess=0x188d6401 msgs=[114, 127] elapsed=118.11ms
+  [C3 03/20] mobilenet exact=True vid=2 sess=0x188e1101 msgs=[131, 144] elapsed=121.34ms
+  [C3 04/20] mobilenet exact=True vid=2 sess=0x189ed801 msgs=[148, 161] elapsed=119.28ms
+  [C3 05/20] mobilenet exact=True vid=2 sess=0x18a08b01 msgs=[165, 178] elapsed=122.81ms
+  [C3 06/20] mobilenet exact=True vid=2 sess=0x18a13f01 msgs=[182, 195] elapsed=118.18ms
+  [C3 07/20] mobilenet exact=True vid=2 sess=0x18aeed01 msgs=[199, 212] elapsed=119.63ms
+  [C3 08/20] mobilenet exact=True vid=2 sess=0x18af9e01 msgs=[216, 229] elapsed=121.2ms
+  [C3 09/20] mobilenet exact=True vid=2 sess=0x18b14f01 msgs=[233, 246] elapsed=118.3ms
+  [C3 10/20] mobilenet exact=True vid=2 sess=0x18bfff01 msgs=[250, 263] elapsed=117.41ms
+  [C3 11/20] s0_x1     exact=True vid=2 sess=0x18c0b001 msgs=[267, 280] elapsed=91.69ms
+  [C3 12/20] s0_x1     exact=True vid=2 sess=0x18c14501 msgs=[284, 297] elapsed=92.21ms
+  [C3 13/20] s0_x1     exact=True vid=2 sess=0x18c2da01 msgs=[301, 314] elapsed=90.4ms
+  [C3 14/20] s0_x1     exact=True vid=2 sess=0x18d07401 msgs=[318, 331] elapsed=91.0ms
+  [C3 15/20] s0_x1     exact=True vid=2 sess=0x18d10701 msgs=[335, 348] elapsed=90.06ms
+  [C3 16/20] s0_x2     exact=True vid=2 sess=0x18d29901 msgs=[352, 365] elapsed=88.65ms
+  [C3 17/20] s0_x2     exact=True vid=2 sess=0x18e22501 msgs=[369, 382] elapsed=89.18ms
+  [C3 18/20] s0_x2     exact=True vid=2 sess=0x18e3b601 msgs=[386, 399] elapsed=89.69ms
+  [C3 19/20] s0_x2     exact=True vid=2 sess=0x18e44c01 msgs=[403, 416] elapsed=92.94ms
+  [C3 20/20] s0_x2     exact=True vid=2 sess=0x18e5da01 msgs=[420, 433] elapsed=90.88ms
+=== [Stage C3] Residual resource occupation audit ===
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py", line 379, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py", line 347, in main
+    res_audit = audit_residual_resources()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py", line 97, in audit_residual_resources
+    dwords = [ctypes.c_uint32.from_buffer(bar0, 0x5802C + 4 * i).value for i in range(8)]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: underlying buffer is not writable

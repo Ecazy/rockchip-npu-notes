@@ -1,0 +1,32 @@
+=== [Pre-Health] Running vendor health oracle ===
+=== [Stage E1] Verifying 5 diverse vendor-compiled containers byte-for-byte ===
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 877, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 315, in main
+    _, o_outs = run_our_cli(
+                ^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 179, in run_our_cli
+    raise RuntimeError(
+RuntimeError: rk1828_host_client rc=1
+STDOUT:
+
+STDERR:
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 2028, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1961, in main
+    res = execute_inference_session(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1803, in execute_inference_session
+    client.open_session()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1459, in open_session
+    self.transport.open()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1203, in open
+    self._check_no_conflicting_active_channel()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1175, in _check_no_conflicting_active_channel
+    raise RuntimeError(
+RuntimeError: Channel vid=1 has in-flight ring buffer activity on slot 0
+

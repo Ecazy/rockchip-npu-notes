@@ -1,0 +1,107 @@
+{
+ "variant": "M1-C2-minimal-mmio-3bufs",
+ "session_id": "0x3102",
+ "config": {
+  "extra_bars_and_ioctls": false,
+  "verbose_bar0_setup": false,
+  "n_send": 1,
+  "n_recv": 2,
+  "dropped_orig_groups": []
+ },
+ "started_at": "2026-12-16T10:37:45",
+ "status": "PASS",
+ "errors": [],
+ "err_event_start": {
+  "bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "err_0x19_ca": 0,
+  "err_0x1a_ct": 0,
+  "err_0x1b_poll": 0,
+  "nonzero": {}
+ },
+ "vid": 2,
+ "ring_base": "0x5b000",
+ "proxy_task1_active": true,
+ "task_create": {
+  "type": 1,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 41.15
+  },
+  "wait_ms": 14.097
+ },
+ "send0_ep_phy": "0x540d5efc0",
+ "recv0_ep_phy": "0x540d9f000",
+ "srv_bind": {
+  "type": 3,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 25.5
+  },
+  "wait_ms": 0.576
+ },
+ "group_count": 24,
+ "transfer_count": 38,
+ "handles": {
+  "ctx_handle": "0x5409a4f60",
+  "cmd_mem_handle": "0x540e23a08",
+  "weight_mem_handle": "0x540e23a58",
+  "in_dev_mem": "0x1040007940",
+  "out_dev_mem": "0x1040007bc0"
+ },
+ "reply_msg_id_range": [
+  69,
+  91
+ ],
+ "gates": {
+  "G1": true,
+  "G2": true
+ },
+ "replies_verified": 23,
+ "output": {
+  "bytes": 1024,
+  "fnv1a64": "0x15ad8318e64ce586",
+  "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+  "byte_equal_expected": true
+ },
+ "srv_park_target_vid": 1,
+ "srv_park": {
+  "type": 3,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 38.65
+  },
+  "wait_ms": 0.594
+ },
+ "task_destroy": {
+  "type": 2,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 31.25
+  },
+  "wait_ms": 1.154
+ },
+ "err_event_end": {
+  "bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "err_0x19_ca": 0,
+  "err_0x1a_ct": 0,
+  "err_0x1b_poll": 0,
+  "nonzero": {}
+ },
+ "elapsed_ms": 118.74
+}

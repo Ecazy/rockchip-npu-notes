@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/d4_h_cold_verify.py", line 496, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/d4_h_cold_verify.py", line 269, in main
+    mn_res = HC.execute_inference_session(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1837, in execute_inference_session
+    client.open_session()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1495, in open_session
+    rep = self._rpc_call(OP_CONTEXT_INIT, build_msg_context_init(seq))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1451, in _rpc_call
+    self.transport.send_chunks(chunks, timeout_s=min(max(eff_timeout, 0.5), 5.0))
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1306, in send_chunks
+    raise TimeoutError(f"send_slot[0] flag clear timeout at seq={self.send_seq}")
+TimeoutError: send_slot[0] flag clear timeout at seq=0

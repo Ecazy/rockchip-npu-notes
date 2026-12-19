@@ -1,0 +1,10 @@
+{
+ "protocol": "WO-3 R5a steady capture",
+ "created": "2026-12-15",
+ "scope": "1 steady vendor run with proxy alive; read 14x256KiB proxy buffers via gdb at before-first-DMA, every decoded recv metadata event, and end; retain v6 BAR0 3-page trap and ioctl/DMA payload capture",
+ "scripts": "scripts_r5",
+ "gdb_behavior": "gdb_capture.py R5 with zlib full-14-buffer snapshots; recv region base 0x5a1e0, used_len +0x10, flag +0x38; triggers on used_len read value!=0, flag read value==1, flag write value==0; before first DMA and end also full snapshots",
+ "no_extra_device_actions": true,
+ "health": "pre and post vendor oracle 0x15ad8318e64ce586 required; traced oracle required",
+ "stop": "health failure or missing buffers; restore all protected BAR0 pages in finally"
+}

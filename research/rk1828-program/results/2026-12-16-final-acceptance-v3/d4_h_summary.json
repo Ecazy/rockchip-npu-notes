@@ -1,0 +1,769 @@
+{
+  "tool": "WO-3c Stage D4 + Stage H cold-boot verification",
+  "purpose": "WO-3c Stage D4+H cold-boot acceptance 2026-12-16-final-acceptance-v3",
+  "lock_text": "pid=5409 purpose=WO-3c Stage D4+H cold-boot acceptance 2026-12-16-final-acceptance-v3 at=2026-12-16T16:04:36",
+  "uptime_since": "2026-12-16 15:54:24",
+  "started_at": "2026-12-16T16:04:36",
+  "ef_reference_dir": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3c-ef-steady-v6",
+  "status": "D4_H1_TO_H4_H6_PASS",
+  "h1_ps_pre_fw_load": {
+    "zero_vendor": true,
+    "vendor_procs": [],
+    "librknn3_api_holders": [],
+    "ps_snapshot": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-final-acceptance-v3/ps_pre_fw_load.txt"
+  },
+  "h2_fw_load": {
+    "same_boot_cold_load_source": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-final-acceptance-v2/fw_loader_report.json",
+    "cold_load": {
+      "ok": true,
+      "already_loaded": false,
+      "fw_path": "/lib/firmware/rknn3_rk1820.img",
+      "fw_sha256": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+      "stage1_performed": true,
+      "coh_dma_phys_hex": "0xfff00000",
+      "transfer_addr_hex": "0x1200040000",
+      "flash_storage": 8,
+      "flash_sectors_hex": "0x20000",
+      "stage2_segments": [
+        {
+          "label": "idb_copy0",
+          "base_lba_hex": "0x40",
+          "byte_len": 55296,
+          "chunks": 1
+        },
+        {
+          "label": "idb_copy1",
+          "base_lba_hex": "0x440",
+          "byte_len": 55296,
+          "chunks": 1
+        },
+        {
+          "label": "gpt_primary",
+          "base_lba_hex": "0x0",
+          "byte_len": 17408,
+          "chunks": 1
+        },
+        {
+          "label": "gpt_backup",
+          "base_lba_hex": "0x1ffdf",
+          "byte_len": 16896,
+          "chunks": 1
+        },
+        {
+          "label": "subsoc_os",
+          "base_lba_hex": "0x2000",
+          "byte_len": 2300960,
+          "chunks": 18
+        },
+        {
+          "label": "node2_os",
+          "base_lba_hex": "0x6000",
+          "byte_len": 632864,
+          "chunks": 5
+        },
+        {
+          "label": "node4_os",
+          "base_lba_hex": "0xa000",
+          "byte_len": 125472,
+          "chunks": 1
+        }
+      ],
+      "timings_ms": {
+        "stage1_ms": 107.165,
+        "stage2_ms": 87.99,
+        "apprdy_wait_ms": 545.311,
+        "nnservice_settle_ms": 600.138,
+        "total_ms": 1340.724
+      },
+      "obj_info": {
+        "magic_hex": "0x524b4550",
+        "version": 2,
+        "mode": 4,
+        "submode_hex": "0x0020",
+        "ulog": {
+          "valid": true,
+          "magic_hex": "0x52424248",
+          "buf_len": 1935832435,
+          "wr_off": 25455,
+          "wrapped": 1512,
+          "line_count": 22,
+          "tail_lines": [
+            "[01] 01-01 08:00:00.670 I/main: 2026-11-06 15:36:31.605508 OS_VERSION=v1.2.0 01756c2e5b(rtt) 8",
+            "[01] 01-01 08:00:00.670 I/main: 4d3bc24(hal)",
+            "c87809c(rknn-smi-device) 798bb2e(rknpu3) 525c383(",
+            "[01] 01-01 08:00:00.670 I/main: rtthread-apps)",
+            "7d667e5(chips_connect) aa2a0f9(librga)",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: select_communication_mode: communication mode: PCIe",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: pcie_init: PCIe device initialized success",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: rknnsmi_init_thread_entry: init success",
+            "[01] 02-24 12:00:00.670 I/led: Service started on pin 1 (default P0.1)",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: service_thread_entry: service thread started"
+          ]
+        }
+      }
+    },
+    "second_call_idempotent": {
+      "ok": true,
+      "already_loaded": true,
+      "fw_path": "/lib/firmware/rknn3_rk1820.img",
+      "fw_sha256": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+      "elapsed_ms": 26.452,
+      "obj_info": {
+        "magic_hex": "0x524b4550",
+        "version": 2,
+        "mode": 4,
+        "submode_hex": "0x0020",
+        "ulog": {
+          "valid": true,
+          "magic_hex": "0x52424248",
+          "buf_len": 1935832435,
+          "wr_off": 25455,
+          "wrapped": 1643,
+          "line_count": 24,
+          "fs_mount_done": true,
+          "tail_lines": [
+            "c87809c(rknn-smi-device) 798bb2e(rknpu3) 525c383(",
+            "[01] 01-01 08:00:00.670 I/main: rtthread-apps)",
+            "7d667e5(chips_connect) aa2a0f9(librga)",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: select_communication_mode: communication mode: PCIe",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: pcie_init: PCIe device initialized success",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: rknnsmi_init_thread_entry: init success",
+            "[01] 02-24 12:00:00.670 I/led: Service started on pin 1 (default P0.1)",
+            "[01] 02-24 12:00:00.670 I/rknn-smi: service_thread_entry: service thread started",
+            "[01] 02-24 12:00:05.667 E/mnt: wait sd for mount timeout!",
+            "[01] 02-24 12:00:05.667 E/mnt: mount error fs_mount_oneshot 151 -116"
+          ]
+        }
+      }
+    },
+    "pass": true
+  },
+  "h1_ps_after_fw_load": {
+    "zero_vendor": true,
+    "vendor_procs": [],
+    "librknn3_api_holders": [],
+    "ps_snapshot": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-final-acceptance-v3/ps_after_fw_load.txt"
+  },
+  "h3_mobilenet": {
+    "pass": true,
+    "vid": 1,
+    "fnv1a64": "0x15ad8318e64ce586",
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "expected_sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "timings_ms": {
+      "connect_ms": 35.178,
+      "load_ms": 47.83,
+      "alloc_io_ms": 2.322,
+      "set_input_ms": 1.136,
+      "run_ms": 2.889,
+      "readback_ms": 0.644,
+      "submit_to_output_ms": 4.668,
+      "run_latencies_ms": [
+        2.889
+      ],
+      "readback_latencies_ms": [
+        0.644
+      ],
+      "submit_to_output_latencies_ms": [
+        4.668
+      ],
+      "release_ms": 45.191,
+      "total_ms": 135.68
+    }
+  },
+  "h3_s0": {
+    "pass": true,
+    "x1": {
+      "pass": true,
+      "vid": 1,
+      "sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+      "expected_vendor_sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+      "bytes": 36864,
+      "timings_ms": {
+        "connect_ms": 36.023,
+        "load_ms": 6.879,
+        "alloc_io_ms": 2.158,
+        "set_input_ms": 0.777,
+        "run_ms": 0.631,
+        "readback_ms": 0.661,
+        "submit_to_output_ms": 2.069,
+        "run_latencies_ms": [
+          0.631
+        ],
+        "readback_latencies_ms": [
+          0.661
+        ],
+        "submit_to_output_latencies_ms": [
+          2.069
+        ],
+        "release_ms": 44.966,
+        "total_ms": 101.19
+      }
+    },
+    "x2": {
+      "pass": true,
+      "vid": 1,
+      "sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4",
+      "expected_vendor_sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4",
+      "bytes": 36864,
+      "timings_ms": {
+        "connect_ms": 36.153,
+        "load_ms": 7.341,
+        "alloc_io_ms": 10.215,
+        "set_input_ms": 0.772,
+        "run_ms": 0.634,
+        "readback_ms": 0.646,
+        "submit_to_output_ms": 2.052,
+        "run_latencies_ms": [
+          0.634
+        ],
+        "readback_latencies_ms": [
+          0.646
+        ],
+        "submit_to_output_latencies_ms": [
+          2.052
+        ],
+        "release_ms": 45.063,
+        "total_ms": 108.48
+      }
+    }
+  },
+  "h3_e1_containers": {
+    "pass": true,
+    "models": [
+      {
+        "id": "conv3x3_w8a8_qdq",
+        "vid": 1,
+        "n_outputs": 1,
+        "ours_sha256": [
+          "49ec826d65501b6059f733b8f3130d2a5284294a6aa2ddb2e7b3a68d6bf6a98d"
+        ],
+        "vendor_ref_sha256": [
+          "49ec826d65501b6059f733b8f3130d2a5284294a6aa2ddb2e7b3a68d6bf6a98d"
+        ],
+        "byte_exact_vs_vendor_ref": true,
+        "pass": true,
+        "timings_ms": {
+          "connect_ms": 36.188,
+          "load_ms": 6.782,
+          "alloc_io_ms": 1.98,
+          "set_input_ms": 0.62,
+          "run_ms": 0.624,
+          "readback_ms": 0.633,
+          "submit_to_output_ms": 1.877,
+          "run_latencies_ms": [
+            0.624
+          ],
+          "readback_latencies_ms": [
+            0.633
+          ],
+          "submit_to_output_latencies_ms": [
+            1.877
+          ],
+          "release_ms": 44.941,
+          "total_ms": 92.18
+        }
+      },
+      {
+        "id": "nup_vendor",
+        "vid": 1,
+        "n_outputs": 1,
+        "ours_sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ],
+        "vendor_ref_sha256": [
+          "88f79b3c68eb1af6dcdd78c89e157c5061ecbbf50805382ea3670d1d2535f3e6"
+        ],
+        "byte_exact_vs_vendor_ref": true,
+        "pass": true,
+        "timings_ms": {
+          "connect_ms": 35.109,
+          "load_ms": 20.152,
+          "alloc_io_ms": 6.78,
+          "set_input_ms": 2.278,
+          "run_ms": 1.722,
+          "readback_ms": 3.633,
+          "submit_to_output_ms": 7.633,
+          "run_latencies_ms": [
+            1.722
+          ],
+          "readback_latencies_ms": [
+            3.633
+          ],
+          "submit_to_output_latencies_ms": [
+            7.633
+          ],
+          "release_ms": 45.262,
+          "total_ms": 168.37
+        }
+      },
+      {
+        "id": "s5_3in_fp16",
+        "vid": 1,
+        "n_outputs": 1,
+        "ours_sha256": [
+          "40a193a796c4bbc67c1e5c8d5859ba1555245e37b6f474e140afeba03c44c8fb"
+        ],
+        "vendor_ref_sha256": [
+          "40a193a796c4bbc67c1e5c8d5859ba1555245e37b6f474e140afeba03c44c8fb"
+        ],
+        "byte_exact_vs_vendor_ref": true,
+        "pass": true,
+        "timings_ms": {
+          "connect_ms": 34.939,
+          "load_ms": 10.178,
+          "alloc_io_ms": 5.03,
+          "set_input_ms": 4.234,
+          "run_ms": 3.473,
+          "readback_ms": 1.431,
+          "submit_to_output_ms": 9.138,
+          "run_latencies_ms": [
+            3.473
+          ],
+          "readback_latencies_ms": [
+            1.431
+          ],
+          "submit_to_output_latencies_ms": [
+            9.138
+          ],
+          "release_ms": 46.564,
+          "total_ms": 134.56
+        }
+      },
+      {
+        "id": "s1qkv_3out_fp16",
+        "vid": 1,
+        "n_outputs": 3,
+        "ours_sha256": [
+          "08d6cf925098f44e678578a32232561624f92f7c7baf3f73571e9e2957d3e98b",
+          "f49edfe74b238ea49644daf3baf8e1624a6857d99f14435581e60a104974d192",
+          "ce3680d10c82a0e28b01fabec4eaf50528fc8f98e353f8fd86edeff916851f81"
+        ],
+        "vendor_ref_sha256": [
+          "08d6cf925098f44e678578a32232561624f92f7c7baf3f73571e9e2957d3e98b",
+          "f49edfe74b238ea49644daf3baf8e1624a6857d99f14435581e60a104974d192",
+          "ce3680d10c82a0e28b01fabec4eaf50528fc8f98e353f8fd86edeff916851f81"
+        ],
+        "byte_exact_vs_vendor_ref": true,
+        "pass": true,
+        "timings_ms": {
+          "connect_ms": 35.032,
+          "load_ms": 13.559,
+          "alloc_io_ms": 6.842,
+          "set_input_ms": 2.309,
+          "run_ms": 1.202,
+          "readback_ms": 2.755,
+          "submit_to_output_ms": 6.266,
+          "run_latencies_ms": [
+            1.202
+          ],
+          "readback_latencies_ms": [
+            2.755
+          ],
+          "submit_to_output_latencies_ms": [
+            6.266
+          ],
+          "release_ms": 46.382,
+          "total_ms": 146.97
+        }
+      },
+      {
+        "id": "layerfinal_2in_3out_7m4",
+        "vid": 1,
+        "n_outputs": 3,
+        "ours_sha256": [
+          "e6d3ee9b43b51b4458235bbe4e008f246f01c2ac46ad16c8ccdc154182762c7f",
+          "9ae466baae360b376b6d936160c7cf09bdf524755e8c020a9c4b03f616e0a176",
+          "6875fc8326d4e2ca07e30350ac6011b139fb577e220821f236a76055d97e79f3"
+        ],
+        "vendor_ref_sha256": [
+          "e6d3ee9b43b51b4458235bbe4e008f246f01c2ac46ad16c8ccdc154182762c7f",
+          "9ae466baae360b376b6d936160c7cf09bdf524755e8c020a9c4b03f616e0a176",
+          "6875fc8326d4e2ca07e30350ac6011b139fb577e220821f236a76055d97e79f3"
+        ],
+        "byte_exact_vs_vendor_ref": true,
+        "pass": true,
+        "timings_ms": {
+          "connect_ms": 34.993,
+          "load_ms": 60.134,
+          "alloc_io_ms": 10.156,
+          "set_input_ms": 3.399,
+          "run_ms": 18.132,
+          "readback_ms": 4.629,
+          "submit_to_output_ms": 26.16,
+          "run_latencies_ms": [
+            18.132
+          ],
+          "readback_latencies_ms": [
+            4.629
+          ],
+          "submit_to_output_latencies_ms": [
+            26.16
+          ],
+          "release_ms": 46.983,
+          "total_ms": 238.05
+        }
+      }
+    ]
+  },
+  "h4_100_consecutive_runs": {
+    "total_runs": 100,
+    "passed_runs": 100,
+    "all_vid_1": true,
+    "wall_s": 17.103,
+    "zero_residual_audit": {
+      "rkep_fd_holders": [],
+      "rings_vid1_to_7": {
+        "vid1": {
+          "initialized": true,
+          "init": 0,
+          "ack": 0
+        },
+        "vid2": {
+          "initialized": false,
+          "init": 109,
+          "ack": 32
+        },
+        "vid3": {
+          "initialized": false,
+          "init": 112,
+          "ack": 111
+        },
+        "vid4": {
+          "initialized": false,
+          "init": 35,
+          "ack": 219
+        },
+        "vid5": {
+          "initialized": false,
+          "init": 0,
+          "ack": 0
+        },
+        "vid6": {
+          "initialized": false,
+          "init": 69,
+          "ack": 32
+        },
+        "vid7": {
+          "initialized": false,
+          "init": 1,
+          "ack": 160
+        }
+      },
+      "probe_1m_coherent_dma_addr": "0xfff00000",
+      "err_event_nonzero": {},
+      "clean": true
+    },
+    "pass": true
+  },
+  "h1_ps_post_all_runs": {
+    "zero_vendor": true,
+    "vendor_procs": [],
+    "librknn3_api_holders": [],
+    "ps_snapshot": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-final-acceptance-v3/ps_post_all_runs.txt"
+  },
+  "h6_stage_f_performance": {
+    "mobilenet_v2": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 4.3899,
+        "vendor_ci95_ms": [
+          4.3293,
+          4.4867
+        ],
+        "ours_median_ms": 4.629,
+        "ours_ci95_ms": [
+          4.608,
+          4.639
+        ],
+        "median_diff_ours_minus_vendor_ms": 0.2305,
+        "diff_ci95_ms": [
+          0.1573,
+          0.3027
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 864.781,
+        "vendor_ci95_ms": [
+          862.738,
+          869.981
+        ],
+        "ours_median_ms": 125.745,
+        "ours_ci95_ms": [
+          125.36,
+          125.83
+        ],
+        "median_diff_ours_minus_vendor_ms": -740.0055,
+        "diff_ci95_ms": [
+          -744.351,
+          -737.954
+        ],
+        "two_sided_signflip_p_value": 0.0003,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 816.7355,
+          "ours_median_ms": 36.723
+        },
+        "load_ms": {
+          "vendor_median_ms": 33.8638,
+          "ours_median_ms": 32.704
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 1.0549,
+          "ours_median_ms": 1.382
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 1.0164,
+          "ours_median_ms": 1.119
+        },
+        "run_ms": {
+          "vendor_median_ms": 3.0006,
+          "ours_median_ms": 2.885
+        },
+        "readback_ms": {
+          "vendor_median_ms": 0.3775,
+          "ours_median_ms": 0.6235
+        },
+        "release_ms": {
+          "vendor_median_ms": 2.5309,
+          "ours_median_ms": 44.9155
+        },
+        "total_ms": {
+          "vendor_median_ms": 864.781,
+          "ours_median_ms": 125.745
+        }
+      }
+    },
+    "s0_selfbuilt": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 1.1096,
+        "vendor_ci95_ms": [
+          0.9984,
+          1.358
+        ],
+        "ours_median_ms": 1.9005,
+        "ours_ci95_ms": [
+          1.853,
+          1.978
+        ],
+        "median_diff_ours_minus_vendor_ms": 0.7929,
+        "diff_ci95_ms": [
+          0.5948,
+          0.8596
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 825.555,
+        "vendor_ci95_ms": [
+          824.479,
+          834.949
+        ],
+        "ours_median_ms": 98.765,
+        "ours_ci95_ms": [
+          95.55,
+          109.03
+        ],
+        "median_diff_ours_minus_vendor_ms": -727.51,
+        "diff_ci95_ms": [
+          -729.099,
+          -725.83
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 812.056,
+          "ours_median_ms": 36.0055
+        },
+        "load_ms": {
+          "vendor_median_ms": 7.9438,
+          "ours_median_ms": 6.4015
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 1.1093,
+          "ours_median_ms": 1.9105
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 0.3943,
+          "ours_median_ms": 0.7205
+        },
+        "run_ms": {
+          "vendor_median_ms": 0.3568,
+          "ours_median_ms": 0.584
+        },
+        "readback_ms": {
+          "vendor_median_ms": 0.3813,
+          "ours_median_ms": 0.5965
+        },
+        "release_ms": {
+          "vendor_median_ms": 2.1269,
+          "ours_median_ms": 44.662
+        },
+        "total_ms": {
+          "vendor_median_ms": 825.555,
+          "ours_median_ms": 98.765
+        }
+      }
+    },
+    "nup_vendor": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 7.3029,
+        "vendor_ci95_ms": [
+          7.0566,
+          7.4688
+        ],
+        "ours_median_ms": 6.754,
+        "ours_ci95_ms": [
+          6.699,
+          7.246
+        ],
+        "median_diff_ours_minus_vendor_ms": -0.3852,
+        "diff_ci95_ms": [
+          -0.5043,
+          0.0472
+        ],
+        "two_sided_signflip_p_value": 0.0038,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 865.573,
+        "vendor_ci95_ms": [
+          863.921,
+          868.81
+        ],
+        "ours_median_ms": 216.915,
+        "ours_ci95_ms": [
+          216.21,
+          218.83
+        ],
+        "median_diff_ours_minus_vendor_ms": -648.4775,
+        "diff_ci95_ms": [
+          -650.948,
+          -647.225
+        ],
+        "two_sided_signflip_p_value": 0.0001,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 816.4195,
+          "ours_median_ms": 36.02
+        },
+        "load_ms": {
+          "vendor_median_ms": 22.4762,
+          "ours_median_ms": 18.431
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 6.0441,
+          "ours_median_ms": 6.7735
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 1.6626,
+          "ours_median_ms": 2.291
+        },
+        "run_ms": {
+          "vendor_median_ms": 1.7295,
+          "ours_median_ms": 1.6955
+        },
+        "readback_ms": {
+          "vendor_median_ms": 3.8907,
+          "ours_median_ms": 3.032
+        },
+        "release_ms": {
+          "vendor_median_ms": 2.9135,
+          "ours_median_ms": 44.9685
+        },
+        "total_ms": {
+          "vendor_median_ms": 865.573,
+          "ours_median_ms": 216.915
+        }
+      }
+    },
+    "layerfinal_2in_3out_7m4": {
+      "interleaved_pairs": 32,
+      "submit_to_output_ms": {
+        "vendor_median_ms": 26.5164,
+        "vendor_ci95_ms": [
+          26.2155,
+          26.6986
+        ],
+        "ours_median_ms": 24.641,
+        "ours_ci95_ms": [
+          24.568,
+          25.059
+        ],
+        "median_diff_ours_minus_vendor_ms": -1.65,
+        "diff_ci95_ms": [
+          -2.0053,
+          -1.3615
+        ],
+        "two_sided_signflip_p_value": 5e-05,
+        "significant_alpha_0_05": true
+      },
+      "full_session_total_ms": {
+        "vendor_median_ms": 937.6435,
+        "vendor_ci95_ms": [
+          935.596,
+          940.595
+        ],
+        "ours_median_ms": 318.155,
+        "ours_ci95_ms": [
+          317.46,
+          318.75
+        ],
+        "median_diff_ours_minus_vendor_ms": -620.037,
+        "diff_ci95_ms": [
+          -623.223,
+          -617.526
+        ],
+        "two_sided_signflip_p_value": 0.0001,
+        "significant_alpha_0_05": true
+      },
+      "phase_breakdown_median_ms": {
+        "connect_ms": {
+          "vendor_median_ms": 816.366,
+          "ours_median_ms": 35.836
+        },
+        "load_ms": {
+          "vendor_median_ms": 50.7871,
+          "ours_median_ms": 63.546
+        },
+        "alloc_io_ms": {
+          "vendor_median_ms": 9.311,
+          "ours_median_ms": 10.19
+        },
+        "set_input_ms": {
+          "vendor_median_ms": 2.8628,
+          "ours_median_ms": 3.4005
+        },
+        "run_ms": {
+          "vendor_median_ms": 18.0145,
+          "ours_median_ms": 17.8415
+        },
+        "readback_ms": {
+          "vendor_median_ms": 5.6158,
+          "ours_median_ms": 3.704
+        },
+        "release_ms": {
+          "vendor_median_ms": 4.6716,
+          "ours_median_ms": 46.835
+        },
+        "total_ms": {
+          "vendor_median_ms": 937.6435,
+          "ours_median_ms": 318.155
+        }
+      }
+    }
+  },
+  "all_h1_to_h4_h6_pass": true,
+  "finished_at": "2026-12-16T16:04:54"
+}

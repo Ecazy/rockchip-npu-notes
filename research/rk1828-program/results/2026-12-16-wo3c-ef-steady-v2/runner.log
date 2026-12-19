@@ -1,0 +1,33 @@
+=== [Pre-Health] Running vendor health oracle ===
+=== [Stage E1] Verifying 5 diverse vendor-compiled containers byte-for-byte ===
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 813, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 315, in main
+    _, o_outs = run_our_cli(
+                ^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 179, in run_our_cli
+    raise RuntimeError(
+RuntimeError: rk1828_host_client rc=1
+STDOUT:
+
+STDERR:
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1955, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1888, in main
+    res = execute_inference_session(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1730, in execute_inference_session
+    client.open_session()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1387, in open_session
+    self.transport.open()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1111, in open
+    self._acquire_client_mutex()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1047, in _acquire_client_mutex
+    mfd = os.open(self.mutex_path, os.O_CREAT | os.O_RDWR, 0o666)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/tmp/rk1828-host-client.lock'
+

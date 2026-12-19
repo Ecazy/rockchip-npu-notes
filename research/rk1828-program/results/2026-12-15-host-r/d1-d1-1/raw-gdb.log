@@ -1,0 +1,14 @@
+[New LWP 2145]
+[New LWP 2123]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00007ce6d8cec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7fff036da330, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+
+warning: 78	../sysdeps/unix/sysv/linux/clock_nanosleep.c: No such file or directory
+Breakpoint 1 at 0x406ab0
+[New Thread 0x7ce6d65fc6c0 (LWP 5125)]
+[Switching to Thread 0x7ce6d65fc6c0 (LWP 5125)]
+
+Thread 4 "thread_rc_msg" hit Breakpoint 1, 0x0000000000406ab0 in ioctl@plt ()
+[Inferior 1 (process 2049) detached]
+D1_RAISE_TRIGGERED_AND_DETACHED t_anchor_ns=1797324152868720657

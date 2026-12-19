@@ -1,0 +1,165 @@
+{
+ "ready": true,
+ "pid": 1914,
+ "mode": "steady",
+ "bar_base": "0x79b2bb5fd000",
+ "pages": [
+  "0x79b2bb655000",
+  "0x79b2bb656000",
+  "0x79b2bb657000"
+ ],
+ "ioctl_plt": "0x406ab0",
+ "mmap_rets": [
+  "0x41edaa",
+  "0x4211fa",
+  "0x4461cc",
+  "0x452686",
+  "0x452d99",
+  "0x453096",
+  "0x45329d",
+  "0x457cb2",
+  "0x45870a",
+  "0x458fd8",
+  "0x459d90"
+ ],
+ "phy_map": {
+  "0xfffc0000": [
+   "0x79b2be0ff000",
+   262144
+  ],
+  "0xfff80000": [
+   "0x79b2be0bf000",
+   262144
+  ],
+  "0xfff40000": [
+   "0x79b2be07f000",
+   262144
+  ],
+  "0xfff00000": [
+   "0x79b2bdcc0000",
+   262144
+  ],
+  "0xffec0000": [
+   "0x79b2bdc80000",
+   262144
+  ],
+  "0xffe80000": [
+   "0x79b2bdc40000",
+   262144
+  ],
+  "0xffe40000": [
+   "0x79b2babbc000",
+   262144
+  ],
+  "0xffe00000": [
+   "0x79b2bab7c000",
+   262144
+  ],
+  "0xffdc0000": [
+   "0x79b2bab3c000",
+   262144
+  ]
+ },
+ "buffers": [
+  {
+   "kind": "recv",
+   "index": 0,
+   "phy": "0xfffc0000",
+   "va": "0x79b2be0ff000",
+   "size": 262144
+  },
+  {
+   "kind": "recv",
+   "index": 1,
+   "phy": "0xfff80000",
+   "va": "0x79b2be0bf000",
+   "size": 262144
+  },
+  {
+   "kind": "recv",
+   "index": 2,
+   "phy": "0xfff40000",
+   "va": "0x79b2be07f000",
+   "size": 262144
+  },
+  {
+   "kind": "recv",
+   "index": 3,
+   "phy": "0xfff00000",
+   "va": "0x79b2bdcc0000",
+   "size": 262144
+  },
+  {
+   "kind": "recv",
+   "index": 4,
+   "phy": "0xffec0000",
+   "va": "0x79b2bdc80000",
+   "size": 262144
+  },
+  {
+   "kind": "recv",
+   "index": 5,
+   "phy": "0xffe80000",
+   "va": "0x79b2bdc40000",
+   "size": 262144
+  },
+  {
+   "kind": "recv",
+   "index": 6,
+   "phy": "0xffe40000",
+   "va": "0x79b2babbc000",
+   "size": 262144
+  },
+  {
+   "kind": "send",
+   "index": 0,
+   "phy": "0xffe00000",
+   "va": "0x79b2bab7c000",
+   "size": 262144
+  },
+  {
+   "kind": "send",
+   "index": 1,
+   "phy": "0xffdc0000",
+   "va": "0x79b2bab3c000",
+   "size": 262144
+  },
+  {
+   "kind": "send",
+   "index": 2,
+   "phy": "0xffd80000",
+   "va": "0x79b2baafc000",
+   "size": 262144
+  },
+  {
+   "kind": "send",
+   "index": 3,
+   "phy": "0xffd40000",
+   "va": "0x79b2baabc000",
+   "size": 262144
+  },
+  {
+   "kind": "send",
+   "index": 4,
+   "phy": "0xffd00000",
+   "va": "0x79b2baa7c000",
+   "size": 262144
+  },
+  {
+   "kind": "send",
+   "index": 5,
+   "phy": "0xffcc0000",
+   "va": "0x79b2baa3c000",
+   "size": 262144
+  },
+  {
+   "kind": "send",
+   "index": 6,
+   "phy": "0xffc80000",
+   "va": "0x79b2ba9fc000",
+   "size": 262144
+  }
+ ],
+ "full_map_stats": false,
+ "protected_ns": 1797310268579701314
+}

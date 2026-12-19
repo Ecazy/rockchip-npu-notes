@@ -1,0 +1,76 @@
+{
+ "work_order": "WO-3-host-runtime",
+ "phase": "R cold-start capture (first client after full power cycle)",
+ "window": "cold-1",
+ "status": "frozen before the first client of boot 2026-12-15T11:12:45",
+ "mode": "cold",
+ "purpose": "WO-3 R cold-1",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "lock": "tools/rk1828_device_lock.py --purpose 'WO-3 R cold-1' --wait 180 -- scripts_v2/capture_runner.py --mode cold",
+ "preconditions": {
+  "no_pre_health_model_test": "cold start: the recorded /usr/bin/rknn3_model_test is the first client and must create the session; running a health test first would consume the cold-start create",
+  "sanity_readonly": "device node exists; exactly one rknn3_transfer_proxy_e8b2b4e1 child; no rknn3_model_test process; proxy has zero /dev/pcie-rkep mappings before start; lock purpose matches; no device calls before tracer ready",
+  "proxy_pid": "1896 (parent 1723) from boot 2026-12-15T11:12:45; rechecked at runtime and recorded"
+ },
+ "assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "results/2026-11-20-hw/input-fixed-20261120.npy",
+  "oracle": "0x15ad8318e64ce586"
+ },
+ "trace_kernel": {
+  "script": "results/2026-12-15-host-r/scripts/trace_kernel.bt",
+  "script_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+  "probes": [
+   "pcie_rkep_open/release/mmap (entry+ret)",
+   "pcie_rkep_ioctl (entry+ret with <=32B input/output structs)",
+   "rk_pcie_local_dma_frombus_block / tobus_block (entry+ret)"
+  ],
+  "tracefs": "fresh rw tracefs mount inside chroot before bpftrace start"
+ },
+ "gdb_capture": {
+  "script": "results/2026-12-15-host-r/scripts_v2/gdb_capture.py",
+  "script_sha256": "9923f014d39d88ac93ffadc6039d00bc5a938a214d2cd9e05fa5d0cf3c991b2e",
+  "ioctl_plt": "0x406ab0",
+  "mmap_return_breakpoints": [
+   "0x41edaa",
+   "0x4211fa"
+  ],
+  "bar0_watch_offsets": [
+   "0x58000",
+   "0x59000",
+   "0x5a000"
+  ],
+  "method": "cold mode has no pre-existing BAR0 mapping: gdb watches mmap@plt return sites; when the 4MiB pcie-rkep mapping appears, protects 0x58000/0x59000/0x5a000 with scheduler-locking on; every subsequent read/write is single-stepped and logged (insn bytes + registers); finally restores all pages",
+  "dma_payload": "gdb breakpoint at ioctl@plt; cmd 0x40205020 wr=1 parsed into pcie_ep_dma_block_req; size bytes dumped from host buffer using journal vir/phy + /proc maps; complete payloads in dma/",
+  "cleanup": "finally restores all protected pages; writes gdb_cleanup.json; runner checks all_restored and has emergency gdb restore using gdb_bar_state/ready pages"
+ },
+ "recorded_run": {
+  "tool": "/usr/bin/rknn3_model_test",
+  "calls": 1,
+  "meaning": "first client after power cycle; must create proxy device session and produce oracle 0x15ad8318e64ce586",
+  "post_health": "one untraced /usr/bin/rknn3_model_test after tracer cleanup (second client) must also hit oracle"
+ },
+ "outputs": [
+  "run.json",
+  "model_test.log",
+  "traced_rt_output0.npy",
+  "raw-bpftrace.log",
+  "raw-bpftrace.stderr",
+  "raw-gdb.log",
+  "gdb_ready.json",
+  "gdb_bar_state.json",
+  "gdb_config.json",
+  "gdb_ioctl.jsonl",
+  "gdb_bar.jsonl",
+  "gdb_cleanup.json",
+  "dma/",
+  "health-post.log"
+ ],
+ "stop_conditions": [
+  "health/oracle fail or device node missing",
+  "gdb cleanup not restored or unexpected fault",
+  "pre-existing pcie mapping in cold mode",
+  "lock not held / another client active"
+ ]
+}

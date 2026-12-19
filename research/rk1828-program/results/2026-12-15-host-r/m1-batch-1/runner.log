@@ -1,0 +1,4 @@
+=== [M1] Pre-window vendor health oracle ===
+=== [M1] Running M1-C0-dynamic-vid-teardown ===
+{"variant": "M1-C0-dynamic-vid-teardown", "status": "ERROR", "vid": 2, "gates": null, "replies": null, "fnv": null, "elapsed_ms": null, "errors": ["RuntimeError(\"reply mismatch: hdr={'session': 0, 'magic': 831486, 'total_len': 256, 'rec_magic': 3148987052, 'msg_id': 46, 'slice_len': 256} rep_seq=1 (exp 1) rep_op=0x1 (exp 0x1)\")"]}
+HOLD: fd + registered DMA buffers kept alive; end only by whole-machine power-off.

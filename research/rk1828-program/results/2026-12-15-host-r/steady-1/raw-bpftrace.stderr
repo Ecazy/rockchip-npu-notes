@@ -1,0 +1,33 @@
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:12-14: WARNING: pcie_rkep_open is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:17-18: WARNING: pcie_rkep_open is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:21-22: WARNING: pcie_rkep_release is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:25-26: WARNING: pcie_rkep_mmap is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:31-32: WARNING: pcie_rkep_mmap is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:35-37: WARNING: pcie_rkep_ioctl is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:59-60: WARNING: pcie_rkep_ioctl is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:84-86: WARNING: rk_pcie_local_dma_frombus_block is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:90-91: WARNING: rk_pcie_local_dma_frombus_block is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:94-95: WARNING: rk_pcie_local_dma_tobus_block is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt:99-100: WARNING: rk_pcie_local_dma_tobus_block is not traceable (either non-existing, inlined, or marked as "notrace"); attaching to it will likely fail
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kretprobe:pcie_rkep_open
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kretprobe:pcie_rkep_mmap
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kretprobe:pcie_rkep_ioctl
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kretprobe:rk_pcie_local_dma_frombus_block
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kretprobe:rk_pcie_local_dma_tobus_block
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kprobe:rk_pcie_local_dma_tobus_block
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kprobe:rk_pcie_local_dma_frombus_block
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kprobe:pcie_rkep_ioctl
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kprobe:pcie_rkep_mmap
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kprobe:pcie_rkep_release
+open(/sys/kernel/tracing/kprobe_events): No such file or directory
+ERROR: failed to detach probe: kprobe:pcie_rkep_open

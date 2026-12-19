@@ -1,0 +1,41 @@
+captured: 2026-12-15T11:06:22+08:00
+=== processes ===
+   1785       1 Ssl  二 12月 15 09:21:39 2026 rknn3_transfer_
+=== rknn3.service active ===
+active
+=== device node ===
+crw------- 1 root root 10, 262 12月 15 09:21 /dev/pcie-rkep-0000:02:00.0
+=== lock ===
+lock: /tmp/rk1828-device.lock
+state: free
+=== recent proxy 1928 / non-ETH lines ===
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 866]  - ep_cc_version=30300
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 867]  - bar0_reserved=58000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 868]  - bar1_reserved=68000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 869]  - bar5_reserved=70000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 898]  - bar0 bar0_phy_addr=0x1200058000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 899]  - bar1 bar1_phy_addr=0x1200068000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 900]  - bar2 bar2_phy_addr=0x1200000000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 901]  - bar5 bar5_phy_addr=0x1200070000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 910]  - gen2x1
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 E [chipscon: read_device_tree: 51] open /proc/device-tree/compatible error
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [cmp_pcie_rc: cc_cmp_pcie_device: 881] user_cmd: 0xd00
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [cmp_pcie_rc: cc_cmp_pcie_device: 887] dma_ll_bar_base_ib_phy: 0x1200070000 dma_ll_bar_size_per_task: 0x8000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [cmp_pcie_rc: cc_cmp_pcie_device: 891] bus_cmd: 0x1000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [cmp_pcie_rc: cc_cmp_pcie_device: 913] using dma locate: 2
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 D [cmp_pcie_rc: cc_cmp_pcie_task_c: 1573] request virtual id: 1 
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 D [cmp_pcie_rc: pcie_task_rc_msg_t: 591] [0000:02:00.0] start
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.685 I [cmp_pcie_rc: cc_cmp_pcie_task_c: 1586] disabled rc userbuf mode: 0
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.685 D [cmp_pcie_rc: cc_cmp_pcie_task_c: 1606] recv buff size = 262144, recv buff num = 7
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.685 D [cmp_pcie_rc: cc_cmp_pcie_task_c: 1607] send buff size = 262144, send buff num = 7
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.685 D [rkep_mem: rkep_mem_create: 168] rkep_mem_create
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.686 D [rkep_mem: rkep_mem_create: 186] mem 0 vir:0x73f138492000 phy:0xfffc0000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.686 D [rkep_mem: rkep_mem_create: 186] mem 1 vir:0x73f138452000 phy:0xfff80000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.686 D [rkep_mem: rkep_mem_create: 186] mem 2 vir:0x73f138412000 phy:0xfff40000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.686 D [rkep_mem: rkep_mem_create: 186] mem 3 vir:0x73f1353bc000 phy:0xfff00000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.686 D [rkep_mem: rkep_mem_create: 186] mem 4 vir:0x73f13537c000 phy:0xffec0000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.686 D [rkep_mem: rkep_mem_create: 186] mem 5 vir:0x73f13533c000 phy:0xffe80000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.686 D [rkep_mem: rkep_mem_create: 186] mem 6 vir:0x73f1352fc000 phy:0xffe40000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.687 D [rkep_mem: rkep_mem_create: 205] mem 0 vir:0x73f1352bc000 phy:0xffe00000 size:262144
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.687 D [rkep_mem: rkep_mem_create: 205] mem 1 vir:0x73f13527c000 phy:0xffdc0000 size:262144
+2026-12-15T09:34:25+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.687 D [rkep_mem: rkep_mem_create: 205] mem 2 vir:0x73f13523c000 phy:

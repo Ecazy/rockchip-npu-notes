@@ -1,0 +1,11 @@
+{
+ "protocol": "WO-3 P1 steady message-layer replay (G1a/G2a only)",
+ "run": "p1-1",
+ "setup": "vendor proxy alive, no vendor client during replay; our process under device lock opens its own pcie-rkep fd, allocates one 256KiB coherent buffer, maps BAR0, uses proxy registered recv buffers via ptrace/gdb, clears recv flags like proxy",
+ "reference": "steady-r5-4 38 DMA transfers grouped into 24 SEND messages (23 with replies, final total_len=0 no reply)",
+ "id_rules": "pre-health vendor client; read live send0 header (session S_cur, final msg M_last); replay session=S_cur+1, request baseline=M+1, reply baseline=request_base-session, nested header msg=reply_base+3; update outer session/msg and embedded 0xe0090044 session/msg and 3 host-VA fields (own anonymous mapping X, X2=X+0x2d0)",
+ "table_sequence": "per transfer: 0x5a058=2, 0x5a030=262144, 0x5a030=size; first only 0x5a004=1; DMA ioctl wr=1 chn=1 bus=0x5409daac0 local=own dma; then 0x5a048=size, 0x5a050=incremented seq, 0x5a058=1; first only 0x5a004=0; after message group poll recv flags/used_len at recv0..6, read proxy buffers via gdb, clear flag",
+ "gates": {"G1a": "all 23 replies fresh and associated: session, expected msg, body index", "G2a": "output reply group 19 recv0 offset 0x200 1024 bytes FNV-1a64 custom seed 0x14650fb0739d0383 == 0x15ad8318e64ce586", "not_G2": "host buffers still owned by proxy"},
+ "health": "pre and post vendor oracle model_test required",
+ "stop": "health failure or reply association/timeout failure"
+}

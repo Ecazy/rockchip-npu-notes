@@ -1,0 +1,463 @@
+{
+ "tool": "d2_compare (offline, no device access)",
+ "run_id": "d2-1",
+ "d2_run": {
+  "ok": true,
+  "checks": {
+   "runner_hold": true,
+   "gdb_cleanup_all_restored": true,
+   "gdb_cleanup_no_errors": true,
+   "signal_gate_seen": true,
+   "bpftrace_log_complete": true,
+   "p2_evidence_saved": true
+  },
+  "errors": [],
+  "p2_status": "NO_CREATE_ACK",
+  "create_ack": false,
+  "snapshot_labels": [
+   "pre_raise",
+   "raise_plus_50ms",
+   "raise_plus_3s"
+  ],
+  "runner_pid": 5251,
+  "proxy_pcie_maps_before": 0,
+  "gdb_cleanup": {
+   "exit_reason": "stop_signal_2",
+   "restored": [
+    {
+     "page": "0x72e6e0558000",
+     "rc": 0
+    },
+    {
+     "page": "0x72e6e0559000",
+     "rc": 0
+    },
+    {
+     "page": "0x72e6e055a000",
+     "rc": 0
+    }
+   ],
+   "all_restored": true,
+   "bar_base": "0x72e6e0500000",
+   "pages": [
+    "0x72e6e0558000",
+    "0x72e6e0559000",
+    "0x72e6e055a000"
+   ],
+   "bar_accesses": 4626,
+   "ioctl_hits": 37,
+   "dma_dumps": 0,
+   "signal_gate_seen": true,
+   "errors": [],
+   "finished_ns": 1797329750610821769
+  }
+ },
+ "d2_p2": {
+  "status": "NO_CREATE_ACK",
+  "create_ack": false,
+  "create_ack_wait_s": 3.195392,
+  "raise_timing": {
+   "t_raise_start_ns": 1797329747024586898,
+   "t_raise_return_ns": 1797329747025839166
+  },
+  "post_ack_ep_fields": {
+   "send_ep": [
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0"
+   ],
+   "recv_ep": [
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0"
+   ]
+  },
+  "errors": [
+   "RuntimeError('create ACK (BAR0+0x5a001==1) not observed')"
+  ],
+  "snapshot_times": [
+   {
+    "label": "pre_raise",
+    "t_request_ns": 1797329746841057323,
+    "t_response_ns": 1797329746962282007,
+    "delta_from_anchor_ms": null
+   },
+   {
+    "label": "raise_plus_50ms",
+    "t_request_ns": 1797329747081550558,
+    "t_response_ns": 1797329747203002699,
+    "delta_from_anchor_ms": 56.96366
+   },
+   {
+    "label": "raise_plus_3s",
+    "t_request_ns": 1797329750041305242,
+    "t_response_ns": 1797329750160693342,
+    "delta_from_anchor_ms": 3016.718344
+   }
+  ]
+ },
+ "d2_bar_trace": {
+  "decoded_total": 4626,
+  "pre_raise_events": 4337,
+  "post_raise_events": 289,
+  "directions_pre": {
+   "R": 119,
+   "ZW": 72,
+   "W": 4146
+  },
+  "directions_post": {
+   "R": 289
+  },
+  "unknown_classification": {
+   "libc_memset_zero_stores": 72,
+   "libc_memset_zero_store_widths": {
+    "4": 12,
+    "8": 60
+   },
+   "libc_memset_zero_store_offsets": [
+    "0x58300",
+    "0x5a008",
+    "0x5a00c",
+    "0x5a010",
+    "0x5a018",
+    "0x5a020",
+    "0x5a028",
+    "0x5a060",
+    "0x5a068",
+    "0x5a0a0",
+    "0x5a0a8",
+    "0x5a0e0",
+    "0x5a0e8",
+    "0x5a120",
+    "0x5a128",
+    "0x5a160",
+    "0x5a168",
+    "0x5a1a0",
+    "0x5a1a8",
+    "0x5a1e0",
+    "0x5a1e8",
+    "0x5a220",
+    "0x5a228",
+    "0x5a260",
+    "0x5a268",
+    "0x5a2a0",
+    "0x5a2a8",
+    "0x5a2e0",
+    "0x5a2e8",
+    "0x5a320",
+    "0x5a328",
+    "0x5a360",
+    "0x5a368",
+    "0x5a400",
+    "0x5a404",
+    "0x5a408"
+   ],
+   "glibc_memcpy_bulk_reads": 2
+  },
+  "table_readback_extra_block": {
+   "bulk_header_read_events": 2,
+   "field_read_events": 56,
+   "event_seq_range": [
+    4264,
+    4321
+   ],
+   "source_lines": "p2_runner_v5.py 509-518"
+  },
+  "vs_cold_pre": [
+   {
+    "ref": "cold-2",
+    "ref_pre_cutoff_t": 1797305462008435939,
+    "d2_pre_events": 4337,
+    "ref_pre_events": 4209,
+    "d2_logical_writes": 4146,
+    "ref_logical_writes": 4145,
+    "write_sequence_equal_after_removing_extra_5a001_zero_write": true,
+    "extra_write": {
+     "offset": "0x5a001",
+     "direction": "W",
+     "width": 1,
+     "value": "0x0",
+     "d2_seq": 4263,
+     "note": "after table publication, before core regs; reference pre-RAISE only zeros this byte in initial 4096-byte page zero"
+    },
+    "zero_store_events": 72,
+    "bulk_read_events": 2,
+    "read_write_multiset_delta_total": 128
+   },
+   {
+    "ref": "cold-3",
+    "ref_pre_cutoff_t": 1797307318010081978,
+    "d2_pre_events": 4337,
+    "ref_pre_events": 4207,
+    "d2_logical_writes": 4146,
+    "ref_logical_writes": 4145,
+    "write_sequence_equal_after_removing_extra_5a001_zero_write": true,
+    "extra_write": {
+     "offset": "0x5a001",
+     "direction": "W",
+     "width": 1,
+     "value": "0x0",
+     "d2_seq": 4263,
+     "note": "after table publication, before core regs; reference pre-RAISE only zeros this byte in initial 4096-byte page zero"
+    },
+    "zero_store_events": 72,
+    "bulk_read_events": 2,
+    "read_write_multiset_delta_total": 130
+   }
+  ],
+  "ioctl_summary": {
+   "d2_count": 37,
+   "cold2_count": 76,
+   "first_37_cmd_sequence_equal_cold2": true,
+   "raw_input_diffs_13_alloc_w0": "D2 passes zeroed ALLOC w0; ref rows 11..35 retain previous dma addr in w0; size fields match"
+  }
+ },
+ "d1_vs_d2_snapshots": {
+  "pre_raise": {
+   "bar0_0x58000": {
+    "raw_diff_bytes": 0,
+    "sha_d1": "6d1f02d631f491d93302f82a0112cf11a7b1f682c4e4714a68f3530b8961fe29",
+    "sha_d2": "6d1f02d631f491d93302f82a0112cf11a7b1f682c4e4714a68f3530b8961fe29"
+   },
+   "bar0_0x59000": {
+    "raw_diff_bytes": 0,
+    "sha_d1": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "sha_d2": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2"
+   },
+   "bar0_0x5a000": {
+    "raw_diff_bytes": 220,
+    "sha_d1": "6dcce4d0bd4803d4dab3a7a2421acb8d202868429b3a5cacdf1894b796d1b028",
+    "sha_d2": "cd443337fc2a9cd90cd166f32609860094d0cd00d5c72e07c39ac10206d3f58d"
+   },
+   "bar4_0x2000": {
+    "raw_diff_bytes": 62,
+    "sha_d1": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf",
+    "sha_d2": "1ee1eca1ae363b114922a64a9dacaa2b900458c4d573b0d73ceb027bc872dd38"
+   },
+   "bar2_0x40000_0x58000": {
+    "raw_diff_bytes": 12,
+    "sha_d1": "93cb9768c99a6a75ee06563366183658dd57a8fbb1e3e2214e696747e446ee69",
+    "sha_d2": "9706f2effef62a6dcae5009a3d774cf97042e124667752bab725cff89daee9cf"
+   }
+  },
+  "raise_plus_50ms": {
+   "bar0_0x58000": {
+    "raw_diff_bytes": 0,
+    "sha_d1": "736f87a07d3838ee67586da2cd4a820ec7152c54fba6bf2cfcbea67309673f9b",
+    "sha_d2": "736f87a07d3838ee67586da2cd4a820ec7152c54fba6bf2cfcbea67309673f9b"
+   },
+   "bar0_0x59000": {
+    "raw_diff_bytes": 0,
+    "sha_d1": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "sha_d2": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2"
+   },
+   "bar0_0x5a000": {
+    "raw_diff_bytes": 233,
+    "sha_d1": "a6289e039bcb752ae930a3a831f4f08b921b1cb587a8b650c60b83a60c579319",
+    "sha_d2": "cd443337fc2a9cd90cd166f32609860094d0cd00d5c72e07c39ac10206d3f58d"
+   },
+   "bar4_0x2000": {
+    "raw_diff_bytes": 62,
+    "sha_d1": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf",
+    "sha_d2": "1ee1eca1ae363b114922a64a9dacaa2b900458c4d573b0d73ceb027bc872dd38"
+   },
+   "bar2_0x40000_0x58000": {
+    "raw_diff_bytes": 4616,
+    "sha_d1": "62db0a778022695da2bedde7d5bdb8b331f0e25a46020670798880cd18cbdb51",
+    "sha_d2": "9706f2effef62a6dcae5009a3d774cf97042e124667752bab725cff89daee9cf"
+   }
+  },
+  "raise_plus_3s": {
+   "bar0_0x58000": {
+    "raw_diff_bytes": 2,
+    "sha_d1": "736f87a07d3838ee67586da2cd4a820ec7152c54fba6bf2cfcbea67309673f9b",
+    "sha_d2": "2e33e83955746fadc0115b27a0685db667f5a6104eb1a65153e54623633ddd21"
+   },
+   "bar0_0x59000": {
+    "raw_diff_bytes": 0,
+    "sha_d1": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "sha_d2": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2"
+   },
+   "bar0_0x5a000": {
+    "raw_diff_bytes": 235,
+    "sha_d1": "6b59b24e18dc3d22518e3f060ba5cc5eabd5273ef8cbca945d44f525db82386a",
+    "sha_d2": "cd443337fc2a9cd90cd166f32609860094d0cd00d5c72e07c39ac10206d3f58d"
+   },
+   "bar4_0x2000": {
+    "raw_diff_bytes": 62,
+    "sha_d1": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf",
+    "sha_d2": "1ee1eca1ae363b114922a64a9dacaa2b900458c4d573b0d73ceb027bc872dd38"
+   },
+   "bar2_0x40000_0x58000": {
+    "raw_diff_bytes": 7802,
+    "sha_d1": "de240f14e1351b539ca9eddb8802ce789737437184b5ce2476ff455346d09ab2",
+    "sha_d2": "9706f2effef62a6dcae5009a3d774cf97042e124667752bab725cff89daee9cf"
+   }
+  }
+ },
+ "d2_pre_vs_d0_raise_pre_recon": {
+  "cold-2:0x58000": {
+   "raw_diff_bytes": 2458,
+   "masked_diff_bytes_outside_va_slots": 2458,
+   "all_raw_diffs_inside_r3_va_slots": false,
+   "note": "D0 reconstruction only records host writes/reads (firmware-initialized bytes zero in reconstruction); D1 pre and D2 pre 0x58000 snapshots are byte-identical (sha 6d1f02d6...).",
+   "d1_vs_d2_pre_equal": true
+  },
+  "cold-2:0x5a000": {
+   "raw_diff_bytes": 67,
+   "masked_diff_bytes_outside_va_slots": 0,
+   "all_raw_diffs_inside_r3_va_slots": true
+  },
+  "cold-3:0x58000": {
+   "raw_diff_bytes": 2458,
+   "masked_diff_bytes_outside_va_slots": 2458,
+   "all_raw_diffs_inside_r3_va_slots": false,
+   "note": "D0 reconstruction only records host writes/reads (firmware-initialized bytes zero in reconstruction); D1 pre and D2 pre 0x58000 snapshots are byte-identical (sha 6d1f02d6...).",
+   "d1_vs_d2_pre_equal": true
+  },
+  "cold-3:0x5a000": {
+   "raw_diff_bytes": 67,
+   "masked_diff_bytes_outside_va_slots": 0,
+   "all_raw_diffs_inside_r3_va_slots": true
+  }
+ },
+ "d1_vs_d2_5a000_pre": {
+  "raw_diff_bytes": 220,
+  "masked_diff_bytes_outside_va_slots": 150
+ },
+ "ulog_d2": {
+  "pre_raise": {
+   "live_node2_length": 0,
+   "slots": {
+    "subsoc": {
+     "bar2_offset": "0x40000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "subsoc",
+     "length_field_u32": 1643,
+     "data_bytes_hashed": 1643,
+     "data_sha256": "3c1a7a81c9b84fc6ea3ead865a555bdf27bf8ef75f789e5db3032498b93acec0",
+     "data_first_32_hex": "5b30315d2030312d30312030383a30303a303020492f4e4f5f5441473a207468"
+    },
+    "node2": {
+     "bar2_offset": "0x44000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "node2",
+     "length_field_u32": 0,
+     "data_bytes_hashed": 0,
+     "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "data_first_32_hex": ""
+    },
+    "node4": {
+     "bar2_offset": "0x48000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "node4",
+     "length_field_u32": 0,
+     "data_bytes_hashed": 0,
+     "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "data_first_32_hex": ""
+    }
+   },
+   "strings_sha256": "c5ea3b741699eef16ada02ab7c80fa148adb4bb9aa122376fae7586d5081f199"
+  },
+  "raise_plus_50ms": {
+   "live_node2_length": 0,
+   "slots": {
+    "subsoc": {
+     "bar2_offset": "0x40000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "subsoc",
+     "length_field_u32": 1643,
+     "data_bytes_hashed": 1643,
+     "data_sha256": "3c1a7a81c9b84fc6ea3ead865a555bdf27bf8ef75f789e5db3032498b93acec0",
+     "data_first_32_hex": "5b30315d2030312d30312030383a30303a303020492f4e4f5f5441473a207468"
+    },
+    "node2": {
+     "bar2_offset": "0x44000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "node2",
+     "length_field_u32": 0,
+     "data_bytes_hashed": 0,
+     "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "data_first_32_hex": ""
+    },
+    "node4": {
+     "bar2_offset": "0x48000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "node4",
+     "length_field_u32": 0,
+     "data_bytes_hashed": 0,
+     "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "data_first_32_hex": ""
+    }
+   },
+   "strings_sha256": "37f472c7d2fa593b318f53360f1591aa4c565808c1d78d22d896a0e19740c616"
+  },
+  "raise_plus_3s": {
+   "live_node2_length": 0,
+   "slots": {
+    "subsoc": {
+     "bar2_offset": "0x40000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "subsoc",
+     "length_field_u32": 1643,
+     "data_bytes_hashed": 1643,
+     "data_sha256": "3c1a7a81c9b84fc6ea3ead865a555bdf27bf8ef75f789e5db3032498b93acec0",
+     "data_first_32_hex": "5b30315d2030312d30312030383a30303a303020492f4e4f5f5441473a207468"
+    },
+    "node2": {
+     "bar2_offset": "0x44000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "node2",
+     "length_field_u32": 0,
+     "data_bytes_hashed": 0,
+     "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "data_first_32_hex": ""
+    },
+    "node4": {
+     "bar2_offset": "0x48000",
+     "magic_le_u32": "0x52424248",
+     "name_field": "node4",
+     "length_field_u32": 0,
+     "data_bytes_hashed": 0,
+     "data_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "data_first_32_hex": ""
+    }
+   },
+   "strings_sha256": "66e3610a1dd733abfb78e590d98e4f10476974ae96208ce9c88ae781d9ef8d7b"
+  }
+ },
+ "bar4_0x2000_d1_vs_d2": {
+  "diff_bytes": 62,
+  "diff_offsets_range": [
+   "0x0",
+   "0x3f"
+  ],
+  "equal_except_offsets": [
+   "0x10",
+   "0x11"
+  ],
+  "d1_first64_hex": "00000000000000000000000000000000ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "d2_first64_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "bar4_2104": "0xc0000000 both",
+  "unchanged_across_timepoints_within_each_run": true
+ },
+ "pre_registered_d4_1": {
+  "change": "Replace struct.pack_into-based w32/w64 writes in p2_runner_v5 with single typed 4/8-byte store primitive (ctypes uint32/uint64 view assignment) so each logical write emits one 4/8-byte store like vendor reference; do not change extra W 0x5a001=0 line or table_readback reads yet.",
+  "hypothesis": "The 72 extra libc-memset zero stores/overlapping vector stores (2 per 36 w32/w64 calls) perturb the BAR0 write transaction sequence/state machine during create.",
+  "expected_if_true": "On fresh boot first-client D4-1, 0x5a001 becomes 1 after RAISE and endpoint fields populate; then resume P2 38 DMA and G1/G2; also perform untraced reproduction.",
+  "if_not": "If still NO_CREATE_ACK, hold per HOLD rule and next single-variable fix D4-2 removes spurious W 0x5a001=0 after table publication."
+ },
+ "hold": {
+  "container": "wo3a-d2-d2-1",
+  "p2_hold_ready": "d2-1/p2_hold_ready.txt",
+  "must_end_with": "whole-machine power-off only"
+ }
+}

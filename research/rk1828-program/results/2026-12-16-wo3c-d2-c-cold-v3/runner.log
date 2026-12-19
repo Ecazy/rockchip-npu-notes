@@ -1,0 +1,24 @@
+=== [Stage D2] Recording pcie_upgrade_tool cold-boot firmware download ===
+=== [Stage C2] First-client (vid=1, zero vendor proxy) G2 + G3 + 20x ===
+  [C2 01/20] mobilenet exact=True vid=1 sess=0x1f56aa01 msgs=[51, 64] elapsed=130.6ms
+  [C2 02/20] mobilenet exact=True vid=1 sess=0x1f576401 msgs=[68, 81] elapsed=129.51ms
+  [C2 03/20] mobilenet exact=True vid=1 sess=0x1f5f1201 msgs=[85, 98] elapsed=130.97ms
+  [C2 04/20] mobilenet exact=True vid=1 sess=0x1f66d001 msgs=[102, 115] elapsed=131.89ms
+  [C2 05/20] mobilenet exact=True vid=1 sess=0x1f678a01 msgs=[119, 132] elapsed=131.06ms
+  [C2 06/20] mobilenet exact=True vid=1 sess=0x1f754501 msgs=[136, 149] elapsed=130.68ms
+  [C2 07/20] mobilenet exact=True vid=1 sess=0x1f760001 msgs=[153, 166] elapsed=130.74ms
+  [C2 08/20] mobilenet exact=True vid=1 sess=0x1f77b801 msgs=[170, 183] elapsed=130.57ms
+  [C2 09/20] mobilenet exact=True vid=1 sess=0x1f856f01 msgs=[187, 200] elapsed=130.18ms
+  [C2 10/20] mobilenet exact=True vid=1 sess=0x1f862f01 msgs=[204, 217] elapsed=130.65ms
+  [C2 11/20] s0_x1     exact=True vid=1 sess=0x1f87f001 msgs=[221, 234] elapsed=101.75ms
+  [C2 12/20] s0_x1     exact=True vid=1 sess=0x1f958901 msgs=[238, 251] elapsed=100.92ms
+  [C2 13/20] s0_x1     exact=True vid=1 sess=0x1f962d01 msgs=[255, 268] elapsed=101.21ms
+  [C2 14/20] s0_x1     exact=True vid=1 sess=0x1f97ce01 msgs=[272, 285] elapsed=100.75ms
+  [C2 15/20] s0_x1     exact=True vid=1 sess=0x1fa17101 msgs=[289, 302] elapsed=100.98ms
+  [C2 16/20] s0_x2     exact=True vid=1 sess=0x1fa51201 msgs=[306, 319] elapsed=100.75ms
+  [C2 17/20] s0_x2     exact=True vid=1 sess=0x1fa6b301 msgs=[323, 336] elapsed=100.69ms
+  [C2 18/20] s0_x2     exact=True vid=1 sess=0x1fa75501 msgs=[340, 353] elapsed=100.96ms
+  [C2 19/20] s0_x2     exact=True vid=1 sess=0x1fb5f901 msgs=[357, 370] elapsed=101.08ms
+  [C2 20/20] s0_x2     exact=True vid=1 sess=0x1fb69801 msgs=[374, 387] elapsed=100.83ms
+=== [Stage C3] Starting persistent host vendor proxy and running vendor health oracle ===
+=== [D2 + Stage C] Finished: D2_AND_STAGE_C_ALL_PASS ===

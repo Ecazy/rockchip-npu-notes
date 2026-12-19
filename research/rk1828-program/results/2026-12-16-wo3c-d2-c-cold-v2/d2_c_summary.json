@@ -1,0 +1,40 @@
+{
+  "tool": "WO-3c merged Stage D2 + Stage C cold-boot verification",
+  "purpose": "WO-3c D2+C cold-boot verification 2026-12-16-wo3c-d2-c-cold-v2",
+  "lock_text": "pid=8494 purpose=WO-3c D2+C cold-boot verification 2026-12-16-wo3c-d2-c-cold-v2 at=2026-12-16T13:11:19",
+  "started_at": "2026-12-16T13:11:19",
+  "firmware_path": "/lib/firmware/rknn3_rk1820.img",
+  "firmware_sha256": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+  "vendor_processes_before": [],
+  "status": "D2_STARTUP_FAIL",
+  "d2_pre_bar0": {
+    "0x00000": "0x00000018",
+    "0x00004": "0x11f8c3c2",
+    "0x58000": "0xd69e035a",
+    "0x58004": "0x3cd1e029",
+    "0x7ffa0": "0x66d14b52",
+    "0x7ffc0": "0x00000000",
+    "0x7ffdc": "0x00000000"
+  },
+  "d2_capture": {
+    "gdb_rc": 249,
+    "elapsed_ms": 115.09,
+    "gdb_stats": {
+      "exit_code": 249,
+      "seq_total": 20,
+      "bar_writes": 0,
+      "dma_xfers": 0,
+      "trace_errors": []
+    },
+    "firmware_ready": {
+      "obj_info_magic": "0xd69e035a",
+      "obj_info_version": 1020387369,
+      "devmode": 29357,
+      "submode": "0x89cf",
+      "ulog_magic": "0x00000000",
+      "ulog_text_len": 0,
+      "ulog_head": "",
+      "ready": false
+    }
+  }
+}

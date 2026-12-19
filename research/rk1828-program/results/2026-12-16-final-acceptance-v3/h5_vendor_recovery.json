@@ -1,0 +1,22 @@
+{
+  "tool": "WO-3c Stage D5 + Stage H5 vendor service cold-boot recovery",
+  "purpose": "WO-3c Stage D5+H5 vendor recovery 2026-12-16-final-acceptance-v3",
+  "lock_text": "pid=3849 purpose=WO-3c Stage D5+H5 vendor recovery 2026-12-16-final-acceptance-v3 at=2026-12-16T16:11:02",
+  "uptime_since": "2026-12-16 16:10:08",
+  "timestamp": "2026-12-16T16:11:03",
+  "rknn3_service_is_enabled": "enabled",
+  "rknn3_service_is_active": "active",
+  "vendor_oracle_health": {
+    "tag": "vendor-recovery",
+    "checksum": "0x15ad8318e64ce586",
+    "exit_code": 0,
+    "ok": true,
+    "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-final-acceptance-v3/health-vendor-recovery.log",
+    "wall_s": 1.172,
+    "oracle": "0x15ad8318e64ce586",
+    "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+    "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+    "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "ok": true
+}

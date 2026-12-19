@@ -1,0 +1,60 @@
+=== [Pre-Health] Running vendor health oracle ===
+=== [Stage E1] Verifying 5 diverse vendor-compiled containers byte-for-byte ===
+  [E1] conv3x3_w8a8_qdq         W=    6144 outs=[1024] exact=True
+  [E1] nup_vendor               W= 1769984 outs=[860160] exact=True
+  [E1] s5_3in_fp16              W=  278528 outs=[322560] exact=True
+  [E1] s1qkv_3out_fp16          W= 1107968 outs=[322560, 107520, 107520] exact=True
+  [E1] layerfinal_2in_3out_7m4  W= 7367680 outs=[322560, 322560, 322560] exact=True
+=== [Stage E2] Verifying core_mask 0x1/0x2/0x4/0x8 and combinations ===
+  [E2] mobilenet          core_mask=0x1  exact=True
+  [E2] nup_vendor         core_mask=0x1  exact=True
+  [E2] mobilenet          core_mask=0x2  exact=True
+  [E2] nup_vendor         core_mask=0x2  exact=True
+  [E2] mobilenet          core_mask=0x4  exact=True
+  [E2] nup_vendor         core_mask=0x4  exact=True
+  [E2] mobilenet          core_mask=0x8  exact=True
+  [E2] nup_vendor         core_mask=0x8  exact=True
+  [E2] dual_pipeline_2core core_mask=0x3  exact=True
+  [E2] dual_pipeline_2core core_mask=0x6  exact=True
+  [E2] dual_pipeline_2core core_mask=0xc  exact=True
+  [E2] mobilenet          core_mask=0x3  reject_parity=True (vendor_rc=5, ours_rc=1)
+  [E2] mobilenet          core_mask=0x5  reject_parity=True (vendor_rc=5, ours_rc=1)
+  [E2] mobilenet          core_mask=0xf  reject_parity=True (vendor_rc=5, ours_rc=1)
+  [E2] dual_pipeline_2core core_mask=0x5  reject_parity=True (vendor_rc=5, ours_rc=2)
+  [E2] dual_pipeline_2core core_mask=0xf  reject_parity=True (vendor_rc=5, ours_rc=2)
+=== [Stage E3] Verifying 4 bounded error-handling & destroy-barrier cases on hardware ===
+  [E3] bad_container        pass=True elapsed=80.8ms caught=ValueError('invalid .rknn container: missing RKNX magic')
+  [E3] input_size_mismatch  pass=True elapsed=90.81ms caught=ValueError("input input[0] size mismatch for tensor 'x': got 17 B, expected [49152] B")
+  [E3] firmware_no_reply    pass=True elapsed=310.9ms caught=TimeoutError('timeout waiting for SEND reply (got 0/None B)')
+  [E3] rpc_timeout          pass=True elapsed=190.03ms caught=TimeoutError('timeout waiting for SEND reply (got 0/None B)')
+=== [Stage E5] Verifying singleton active-client mutual exclusion on hardware ===
+  [E5] pass=True second_rc=1
+=== [Stage E4] Long-haul: 1000 runs in-process + 100 subprocesses ===
+  [E4 in-proc] 250/1000 exact
+  [E4 in-proc] 500/1000 exact
+  [E4 in-proc] 750/1000 exact
+  [E4 in-proc] 1000/1000 exact
+  [E4 subproc] 25/100 exact
+  [E4 subproc] 50/100 exact
+  [E4 subproc] 75/100 exact
+  [E4 subproc] 100/100 exact
+=== [Stage F] Interleaved benchmark (32 pairs x 4 models) ===
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 873, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 799, in main
+    ot = one_ours_trial(fm)
+         ^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/ef_steady_verify.py", line 767, in one_ours_trial
+    res = HC.execute_inference_session(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1791, in execute_inference_session
+    client.open_session()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1447, in open_session
+    self.transport.open()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1191, in open
+    self._check_no_conflicting_active_channel()
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1164, in _check_no_conflicting_active_channel
+    raise RuntimeError(
+RuntimeError: Channel vid=1 has in-flight ring buffer activity on slot 0

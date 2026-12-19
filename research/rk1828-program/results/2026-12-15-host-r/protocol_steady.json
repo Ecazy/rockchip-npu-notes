@@ -1,0 +1,70 @@
+{
+ "work_order": "WO-3-host-runtime",
+ "phase": "R steady-state capture",
+ "status": "frozen before device windows; two steady repeats",
+ "windows": [
+  "steady-1",
+  "steady-2"
+ ],
+ "purpose_prefix": "WO-3 R steady-",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "lock": "tools/rk1828_device_lock.py --purpose 'WO-3 R steady-N' --wait 180 -- capture_runner.py",
+ "health": {
+  "pre": "one untraced /usr/bin/rknn3_model_test on frozen mobilenet_v2_v120 assets; require oracle 0x15ad8318e64ce586",
+  "traced": "one /usr/bin/rknn3_model_test under the tracer; require oracle and rc=0",
+  "post": "one untraced /usr/bin/rknn3_model_test; require oracle",
+  "failure": "health/oracle failure stops the window and reports; no further device calls"
+ },
+ "assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "results/2026-11-20-hw/input-fixed-20261120.npy",
+  "oracle": "0x15ad8318e64ce586"
+ },
+ "trace_kernel": {
+  "script": "results/2026-12-15-host-r/scripts/trace_kernel.bt",
+  "script_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+  "probes": [
+   "pcie_rkep_open/release/mmap (entry+ret)",
+   "pcie_rkep_ioctl (entry+ret with <=32B input/output structs)",
+   "rk_pcie_local_dma_frombus_block / tobus_block (entry+ret)"
+  ],
+  "note": "read-only kprobes; no card writes; dead wired_* not probed"
+ },
+ "gdb_capture": {
+  "script": "results/2026-12-15-host-r/scripts/gdb_capture.py",
+  "script_sha256": "55f415fccf21dec05521a47bec415e6f2e37b7b21e956438ec86495cfd4ffbc7",
+  "ioctl_plt": "0x406ab0",
+  "bar0_watch_offsets": [
+   "0x58000",
+   "0x59000",
+   "0x5a000"
+  ],
+  "method": "PROT_NONE page trap on the three BAR0 pages; every read/write SIGSEGV is single-stepped once and logged with insn bytes/registers; no BAR memory read by tracer in loop",
+  "dma_payload": "gdb breakpoint at ioctl@plt; for cmd 0x40205020 wr=1 parse pcie_ep_dma_block_req and dump size bytes from the mapped host buffer to dma/dma_NNN.bin; mapping phy->vir refreshed from journal + /proc/pid/maps",
+  "cleanup": "finally restores all three pages to PROT_READ|PROT_WRITE; writes gdb_cleanup.json; capture_runner checks all_restored and performs gdb emergency restore if cleanup missing"
+ },
+ "outputs": [
+  "run.json",
+  "health-pre.log",
+  "health-post.log",
+  "model_test.log",
+  "traced_rt_output0.npy",
+  "raw-bpftrace.log",
+  "raw-bpftrace.stderr",
+  "raw-gdb.log",
+  "gdb_ready.json",
+  "gdb_config.json",
+  "gdb_ioctl.jsonl",
+  "gdb_bar.jsonl",
+  "gdb_cleanup.json",
+  "dma/",
+  "bar/"
+ ],
+ "repeatability": "steady-1 and steady-2 are separate locked windows; compare timelines and classify invariant vs per-run fields (session/msg_id/addresses/counters)",
+ "stop_conditions": [
+  "health/oracle fail or device node missing",
+  "gdb cleanup not restored or unexpected fault",
+  "lock not held / another client active"
+ ]
+}

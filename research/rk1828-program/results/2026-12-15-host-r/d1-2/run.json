@@ -1,0 +1,464 @@
+{
+ "tool": "capture_d1.py",
+ "run_id": "d1-2",
+ "started_at": "2026-12-15T17:09:16",
+ "lock_text": "pid=4937 purpose=WO-3a D1 vendor-golden d1-2 at=2026-12-15T17:09:16",
+ "device": "/dev/pcie-rkep-0000:02:00.0",
+ "oracle": "0x15ad8318e64ce586",
+ "pre_health_gate": "previous boot post-health oracle PASS (C-1855); first client on this boot must be traced vendor model_test",
+ "proxy_binary": "/usr/bin/rknn3_transfer_proxy",
+ "proxy_binary_sha256": "0528cd9785514afafbb747386117f0cd8ec643278a989492f22804f175d19e21",
+ "gdb_script": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3a/gdb_d1_raise.py",
+ "gdb_script_sha256": "6e79f5dea70a0997fc7f8bb556d59a62ca418e7b8f72bd167d70ab264bea9838",
+ "bpftrace_script": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt",
+ "bpftrace_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+ "ok": true,
+ "checks": {
+  "proxy_fresh_before_client": true,
+  "raise_triggered": true,
+  "pre_raise_snapshot": true,
+  "timed_snapshots_present": true,
+  "traced_oracle": true,
+  "health_post": true,
+  "gdb_triggered_cleanup": true,
+  "bpftrace_log_complete": true
+ },
+ "errors": [],
+ "proxy_pid": 2021,
+ "proxy_pcie_maps_before": [],
+ "bpftrace_started": true,
+ "gdb_ready": {
+  "ready": true,
+  "pid": 2021,
+  "mode": "d1",
+  "ioctl_plt": "0x406ab0",
+  "breakpoint": "ioctl@plt:RAISE_CMD_filter",
+  "timed_snapshot_trigger": "SIGUSR1 stop (no breakpoint)",
+  "page_traps": false
+ },
+ "traced": {
+  "cmd": [
+   "/usr/bin/rknn3_model_test",
+   "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+   "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+   "0x1",
+   "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy",
+   "",
+   "0",
+   "1",
+   "0",
+   "path",
+   "none",
+   "1"
+  ],
+  "rc": 0,
+  "wall_s": 1.968,
+  "checksum": "0x15ad8318e64ce586",
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/d1-2/model_test.log",
+  "done_ns": 1797325759266025264
+ },
+ "timed_snapshot_done": true,
+ "timed_snapshot_errors": [],
+ "raise_trigger": {
+  "pid": 2021,
+  "t_anchor_ns": 1797325758822934736,
+  "raise_cmd": "0x40045012",
+  "tid": 4988,
+  "mapping": {
+   "entries": [
+    {
+     "lo": "0x761984000000",
+     "hi": "0x761988000000",
+     "size": 67108864
+    },
+    {
+     "lo": "0x76198cc7c000",
+     "hi": "0x76198ccbc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198ccbc000",
+     "hi": "0x76198ccfc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198ccfc000",
+     "hi": "0x76198cd3c000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cd3c000",
+     "hi": "0x76198cd7c000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cd7c000",
+     "hi": "0x76198cdbc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cdbc000",
+     "hi": "0x76198cdfc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cdfc000",
+     "hi": "0x76198ce3c000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198ce3c000",
+     "hi": "0x76198ce7c000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198ce7c000",
+     "hi": "0x76198cebc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cebc000",
+     "hi": "0x76198cefc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cefc000",
+     "hi": "0x76198cf3c000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cf3c000",
+     "hi": "0x76198cf7c000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cf7c000",
+     "hi": "0x76198cfbc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198cfbc000",
+     "hi": "0x76198cffc000",
+     "size": 262144
+    },
+    {
+     "lo": "0x76198d7fd000",
+     "hi": "0x76198d8fd000",
+     "size": 1048576
+    },
+    {
+     "lo": "0x76198d8fd000",
+     "hi": "0x76198d9fd000",
+     "size": 1048576
+    },
+    {
+     "lo": "0x76198d9fd000",
+     "hi": "0x76198ddfd000",
+     "size": 4194304
+    },
+    {
+     "lo": "0x761990017000",
+     "hi": "0x761990117000",
+     "size": 1048576
+    }
+   ],
+   "runs": [
+    {
+     "lo": "0x761984000000",
+     "hi": "0x761988000000",
+     "size": 67108864
+    },
+    {
+     "lo": "0x76198cc7c000",
+     "hi": "0x76198cffc000",
+     "size": 3670016
+    },
+    {
+     "lo": "0x76198d7fd000",
+     "hi": "0x76198ddfd000",
+     "size": 6291456
+    },
+    {
+     "lo": "0x761990017000",
+     "hi": "0x761990117000",
+     "size": 1048576
+    }
+   ],
+   "bar0_base": "0x76198d9fd000",
+   "bar2_base": "0x761984000000",
+   "bar4_base": "0x76198d8fd000",
+   "one_mb_candidates": [
+    "0x76198cc7c000",
+    "0x76198ccbc000",
+    "0x76198ccfc000",
+    "0x76198cd3c000",
+    "0x76198cd7c000",
+    "0x76198cdbc000",
+    "0x76198cdfc000",
+    "0x76198ce3c000",
+    "0x76198ce7c000",
+    "0x76198cebc000",
+    "0x76198cefc000",
+    "0x76198d7fd000",
+    "0x76198d8fd000",
+    "0x761990017000"
+   ],
+   "bar4_identification": [
+    {
+     "base": "0x76198cc7c000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198ccbc000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198ccfc000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198cd3c000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198cd7c000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198cdbc000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198cdfc000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198ce3c000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198ce7c000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198cebc000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198cefc000",
+     "u32_at_0x2104": "0x0"
+    },
+    {
+     "base": "0x76198d7fd000",
+     "u32_at_0x2104": "0x26339642"
+    },
+    {
+     "base": "0x76198d8fd000",
+     "u32_at_0x2104": "0xc0000000"
+    },
+    {
+     "base": "0x761990017000",
+     "u32_at_0x2104": "0x26339642"
+    }
+   ]
+  },
+  "pre_snapshot": {
+   "label": "pre_raise",
+   "reason": "vendor proxy RAISE ioctl breakpoint (pre-RAISE)",
+   "json": "snapshots/snap_pre_raise.json",
+   "t_request_ns": 1797325758346376062,
+   "t_response_ns": 1797325758758124877,
+   "delta_from_anchor_ms": null,
+   "files": {
+    "bar0_0x58000": "6d1f02d631f491d93302f82a0112cf11a7b1f682c4e4714a68f3530b8961fe29",
+    "bar0_0x59000": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "bar0_0x5a000": "6dcce4d0bd4803d4dab3a7a2421acb8d202868429b3a5cacdf1894b796d1b028",
+    "bar2_0x40000_0x58000": "93cb9768c99a6a75ee06563366183658dd57a8fbb1e3e2214e696747e446ee69",
+    "bar4_0x2000": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf",
+    "config": "8d80049ee84cc7c8665b3d0b83fbbee718dcd80694e333df2791a786c8ff147a"
+   },
+   "ulog_active_header_magic": "0x52424248",
+   "ulog_strings_file": "snapshots/snap_pre_raise_ulog_strings.txt"
+  },
+  "breakpoint_pc": "0x406ab0"
+ },
+ "timed_snapshots": [
+  {
+   "label": "raise_plus_50ms",
+   "json": "snapshots/snap_raise_plus_50ms.json",
+   "t_sent_ns": 1797325758873386647,
+   "delta_from_anchor_ms": 62.835886,
+   "files": {
+    "bar0_0x58000": "736f87a07d3838ee67586da2cd4a820ec7152c54fba6bf2cfcbea67309673f9b",
+    "bar0_0x59000": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "bar0_0x5a000": "a6289e039bcb752ae930a3a831f4f08b921b1cb587a8b650c60b83a60c579319",
+    "bar2_0x40000_0x58000": "62db0a778022695da2bedde7d5bdb8b331f0e25a46020670798880cd18cbdb51",
+    "bar4_0x2000": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf",
+    "config": "b36ddc62639a44b3607906a35a4ecd50a6e210500d0ececb3c1c4fcb8322938b"
+   },
+   "ulog_strings_file": "snapshots/snap_raise_plus_50ms_ulog_strings.txt"
+  },
+  {
+   "label": "raise_plus_3s",
+   "json": "snapshots/snap_raise_plus_3s.json",
+   "t_sent_ns": 1797325761823273848,
+   "delta_from_anchor_ms": 3018.680582,
+   "files": {
+    "bar0_0x58000": "736f87a07d3838ee67586da2cd4a820ec7152c54fba6bf2cfcbea67309673f9b",
+    "bar0_0x59000": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "bar0_0x5a000": "6b59b24e18dc3d22518e3f060ba5cc5eabd5273ef8cbca945d44f525db82386a",
+    "bar2_0x40000_0x58000": "de240f14e1351b539ca9eddb8802ce789737437184b5ce2476ff455346d09ab2",
+    "bar4_0x2000": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf",
+    "config": "64667d8293e2b1e0e094e1de26fec5e653f37484ed9d301b0a28e19ffa719340"
+   },
+   "ulog_strings_file": "snapshots/snap_raise_plus_3s_ulog_strings.txt"
+  }
+ ],
+ "gdb_rc": 0,
+ "bpftrace_rc": 0,
+ "gdb_cleanup": {
+  "exit_reason": "stop_signal_2",
+  "errors": [],
+  "triggered": true,
+  "pre_done": true,
+  "t_anchor_ns": 1797325758822934736,
+  "sig_stops": 2,
+  "finished_ns": 1797325762129746465
+ },
+ "health_post": {
+  "tag": "post",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/d1-2/health-post.log",
+  "wall_s": 1.12,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "pre_raise_snapshot": {
+  "label": "pre_raise",
+  "reason": "vendor proxy RAISE ioctl breakpoint (pre-RAISE)",
+  "t_request_ns": 1797325758346376062,
+  "t_response_ns": 1797325758758124877,
+  "t_raise_anchor_ns": null,
+  "delta_from_anchor_ms": null,
+  "helper_pid": null,
+  "files": {
+   "bar0_0x58000": {
+    "path": "snapshots/snap_pre_raise_bar0_0x58000.bin",
+    "bytes": 4096,
+    "sha256": "6d1f02d631f491d93302f82a0112cf11a7b1f682c4e4714a68f3530b8961fe29"
+   },
+   "bar0_0x59000": {
+    "path": "snapshots/snap_pre_raise_bar0_0x59000.bin",
+    "bytes": 4096,
+    "sha256": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2"
+   },
+   "bar0_0x5a000": {
+    "path": "snapshots/snap_pre_raise_bar0_0x5a000.bin",
+    "bytes": 4096,
+    "sha256": "6dcce4d0bd4803d4dab3a7a2421acb8d202868429b3a5cacdf1894b796d1b028"
+   },
+   "bar2_0x40000_0x58000": {
+    "path": "snapshots/snap_pre_raise_bar2_0x40000_0x58000.bin",
+    "bytes": 98304,
+    "sha256": "93cb9768c99a6a75ee06563366183658dd57a8fbb1e3e2214e696747e446ee69"
+   },
+   "bar4_0x2000": {
+    "path": "snapshots/snap_pre_raise_bar4_0x2000.bin",
+    "bytes": 4096,
+    "sha256": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf"
+   },
+   "config": {
+    "path": "snapshots/snap_pre_raise_config.bin",
+    "bytes": 4096,
+    "sha256": "8d80049ee84cc7c8665b3d0b83fbbee718dcd80694e333df2791a786c8ff147a"
+   }
+  },
+  "elbi_config_dwords_0xe00_0xe3f": [
+   {
+    "offset": "0xe00",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe04",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe08",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe0c",
+    "value": "0xffff"
+   },
+   {
+    "offset": "0xe10",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe14",
+    "value": "0x58000"
+   },
+   {
+    "offset": "0xe18",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe1c",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe20",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe24",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe28",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe2c",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe30",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe34",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe38",
+    "value": "0x0"
+   },
+   {
+    "offset": "0xe3c",
+    "value": "0x0"
+   }
+  ],
+  "bar4_0x2104_hex": "0xc0000000",
+  "ulog": {
+   "bar2_offset_start": "0x40000",
+   "bar2_offset_end_exclusive": "0x58000",
+   "bar2_phy_base_assumed": "0x1200000000",
+   "active_header_magic_le_u32": "0x52424248",
+   "active_header_first_32_hex": "48424252737562736f6300006b060000000000005b30315d2030312d30312030",
+   "active_data_sha256": "81364022434948014eed07bab02f42a100831ff2016dc878fe8d2e3f33832cfa",
+   "mirror_data_sha256": "dfaad1e06e532941b2c5cf9368bf803dec2417065abc9796efe053e27f8225ed",
+   "active_printable_runs": 1,
+   "mirror_printable_runs": 56,
+   "strings_file": "snapshots/snap_pre_raise_ulog_strings.txt",
+   "strings_file_sha256": "7e041dc63ddec18276f47445b4998e714e5c11d1d5801ddd7479d29e79993fda"
+  },
+  "capture": "gdb inferior open/write from vendor proxy mapping",
+  "remote_read_note": "VM_IO BAR mapping not readable by ptrace/process_vm_readv; owning proxy wrote its own mapping via injected write() calls"
+ },
+ "finished_at": "2026-12-15T17:09:24"
+}

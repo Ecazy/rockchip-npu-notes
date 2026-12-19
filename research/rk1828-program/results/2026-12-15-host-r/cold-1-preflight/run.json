@@ -1,0 +1,26 @@
+{
+ "run_id": "cold-1",
+ "mode": "cold",
+ "lock_file": "/tmp/rk1828-device.lock",
+ "lock_text_while_held": "pid=7201 purpose=WO-3 R cold-1 at=2026-12-15T11:18:53",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "device_node_exists": true,
+ "started_at": "2026-12-15T11:18:53",
+ "oracle": "0x15ad8318e64ce586",
+ "health_assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "model_sha256": "4b1170d3cadb82533f4e1b000ea065a754d5c0e97b5baec294c579ba8a9ffb09",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "weight_sha256": "4b4f4c5931862ca41d4e0c2e3a0a47c1800db5b8a4b860956ea9cfaa8fea007a",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy",
+  "input_sha256": "8d2c7f3c838ac7c4c4f6b02ba454eae38e5759c786a32a890b5cea7d9d4aa78a"
+ },
+ "proxy_binary": "/usr/bin/rknn3_transfer_proxy",
+ "proxy_binary_sha256": "0528cd9785514afafbb747386117f0cd8ec643278a989492f22804f175d19e21",
+ "bpftrace": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt",
+ "bpftrace_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+ "gdb_capture_python": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_v2/gdb_capture.py",
+ "gdb_capture_python_sha256": "9923f014d39d88ac93ffadc6039d00bc5a938a214d2cd9e05fa5d0cf3c991b2e",
+ "ok": false,
+ "error": "rknn3_model_test still running before traced run"
+}

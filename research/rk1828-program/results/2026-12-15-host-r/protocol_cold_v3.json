@@ -1,0 +1,72 @@
+{
+ "work_order": "WO-3-host-runtime",
+ "phase": "R cold-start repeat (cold-3)",
+ "window": "cold-3",
+ "mode": "cold",
+ "purpose": "WO-3 R cold-3",
+ "status": "frozen before next whole-machine power cycle; same v6 scripts as cold-2; repeat cold-start record",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "lock": "tools/rk1828_device_lock.py --purpose 'WO-3 R cold-3' --wait 180 -- scripts_v6/capture_runner.py --mode cold",
+ "preconditions": {
+  "no_pre_health_model_test": "recorded /usr/bin/rknn3_model_test must be the first client after power-on",
+  "sanity_readonly": "device node exists; exactly one proxy child; no model_test; zero pcie mappings before start; lock purpose matches",
+  "do_not_run_any_client_before_tracer_ready": true
+ },
+ "assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "results/2026-11-20-hw/input-fixed-20261120.npy",
+  "oracle": "0x15ad8318e64ce586"
+ },
+ "trace_kernel": {
+  "script": "results/2026-12-15-host-r/scripts/trace_kernel.bt",
+  "script_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840"
+ },
+ "gdb_capture": {
+  "script": "results/2026-12-15-host-r/scripts_v6/gdb_capture.py",
+  "script_sha256": "e158c65a0dd4ab479de031325b6cbae4fda0184dbae9cd06b9ebdac558a3a7a7",
+  "capture_runner_sha256": "f7fcbdee16ecf84b151da5bfb6478c4f6418780efa5d4487df665bcc856ed45d",
+  "ioctl_plt": "0x406ab0",
+  "mmap_return_breakpoints": [
+   "0x41edaa",
+   "0x4211fa",
+   "0x4461cc",
+   "0x452686",
+   "0x452d99",
+   "0x453096",
+   "0x45329d",
+   "0x457cb2",
+   "0x45870a",
+   "0x458fd8",
+   "0x459d90"
+  ],
+  "bar0_watch_offsets": [
+   "0x58000",
+   "0x59000",
+   "0x5a000"
+  ],
+  "method": "v6: dynamic BAR0 discovery at all 11 mmap@plt returns, scheduler-locking on page trap, insn+regs log, finally restore"
+ },
+ "outputs": [
+  "run.json",
+  "model_test.log",
+  "traced_rt_output0.npy",
+  "raw-bpftrace.log",
+  "raw-bpftrace.stderr",
+  "raw-gdb.log",
+  "gdb_ready.json",
+  "gdb_bar_state.json",
+  "gdb_config.json",
+  "gdb_ioctl.jsonl",
+  "gdb_bar.jsonl",
+  "gdb_cleanup.json",
+  "dma/",
+  "health-post.log"
+ ],
+ "stop_conditions": [
+  "health/oracle fail or device node missing",
+  "gdb cleanup not restored or unexpected fault",
+  "pre-existing pcie mapping in cold mode",
+  "lock not held / another client active"
+ ]
+}

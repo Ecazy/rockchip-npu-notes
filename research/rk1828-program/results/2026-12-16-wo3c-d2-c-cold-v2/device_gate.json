@@ -1,0 +1,31 @@
+{
+  "gate": "WO-3c Stage B pre-hardware offline gate",
+  "timestamp": "2026-12-16T13:11:18",
+  "git_head": "39e02bf24bea035a4428433cf29f9d78436ac425",
+  "kernel_header": "/usr/src/pcie-rkep-3.3.1/rk-pcie-ep.h",
+  "kernel_header_sha256": "08bbc1d89f8a19a6af344dd0479c5f2b237bf24f3a0243c7e398b221f08541d4",
+  "elapsed_ms": 3571.67,
+  "symtable_issues": [],
+  "ioctl_mismatches": [],
+  "shell_syntax_issues": [],
+  "unit_tests_ran": 22,
+  "unit_test_failures": 0,
+  "unit_test_errors": 0,
+  "checked_files_sha256": {
+    "tools/rk1828_host_client.py": "041020bcc50b01dd3422a16428693715109509a08888ebe4acaee00912bc3476",
+    "tools/rk1828_device_gate.py": "e45e4bf4318d43e0434f7a0cb0e051952f6e9d217f7f63aa54ad21aaf51b18d0",
+    "tests/test_host_client.py": "146da1bd31ef52a24815c2134314dbc10f36df35ba8bed91aff3ed5a7000da29",
+    "tests/test_device_gate.py": "ec7fe5e9ebd53dcb00667da0a73251b8984e9eda393f934509f93886c2e9bf36",
+    "results/2026-12-15-host-r/scripts_wo3b/m1_verify.py": "86aca570d14032f48a2722476a349e4d7e84e0e7a5b4ddb0b6d0c4877678c499",
+    "results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py": "e696a457d6e54242e0cec45ac7106b3b351995897f07cef858f8c01081dd67ca",
+    "results/2026-12-15-host-r/scripts_wo3b/d2_c_cold_verify.py": "7a3aac04fcd55510942123284fcbd58540bbde62ce28f755af6982718e3556d0",
+    "results/2026-12-15-host-r/scripts_wo3b/gdb_d2_startup.py": "021db791ddd7329f6fb45d7926ac731d2c2b6fba2541a15a5e70cc9cf8037a26",
+    "results/2026-12-15-host-r/scripts_wo3b/run_m1_verify.sh": "128f89d168811dcbdff20f37f496ac529210b6395604a7de8635d7633cc65dae",
+    "results/2026-12-15-host-r/scripts_wo3b/inner_m1_verify.sh": "f1d4664bbc3fd8ad0405404b8ba5fbc3b8de95ebdeca246992a881a5bbd66c09",
+    "results/2026-12-15-host-r/scripts_wo3b/run_c2_c3_verify.sh": "d3599a1014032b6045ed267529f250c48d154ccbc026ba0dc5ae8e454c35ba0f",
+    "results/2026-12-15-host-r/scripts_wo3b/inner_c2_c3_verify.sh": "cc51599067b25e79eb279dee1bcadd9cd73f689bce32ed990e0906366a30d8bd",
+    "results/2026-12-15-host-r/scripts_wo3b/run_d2_c_cold.sh": "c4a08d20b0b433b2d0a2b74141f0d5fbf3a028315c53b20f8d44a0d19923feaf",
+    "results/2026-12-15-host-r/scripts_wo3b/inner_d2_c_cold.sh": "fb4d39a0f0150d4049f8713e105b0383c7232d06514e56e4a8e69a0b4c6cb9cb"
+  },
+  "status": "GATE_PASS"
+}

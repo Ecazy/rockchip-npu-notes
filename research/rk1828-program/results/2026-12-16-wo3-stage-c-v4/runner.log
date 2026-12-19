@@ -1,0 +1,27 @@
+=== [Stage C] Pre-window vendor health oracle ===
+=== [Stage C2] Gate G2: MobileNet baseline ===
+=== [Stage C2] Gate G3: S0 self-built container (X1.bin & X2.bin) ===
+=== [Stage C3] 20 consecutive fresh-process runs ===
+  [C3 01/20] mobilenet exact=True vid=2 sess=0x1a3f6f01 msgs=[511, 524] elapsed=119.58ms
+  [C3 02/20] mobilenet exact=True vid=2 sess=0x1a461701 msgs=[528, 541] elapsed=121.21ms
+  [C3 03/20] mobilenet exact=True vid=2 sess=0x1a47c801 msgs=[545, 558] elapsed=120.42ms
+  [C3 04/20] mobilenet exact=True vid=2 sess=0x1a4c7401 msgs=[562, 575] elapsed=120.57ms
+  [C3 05/20] mobilenet exact=True vid=2 sess=0x1a552501 msgs=[579, 592] elapsed=118.67ms
+  [C3 06/20] mobilenet exact=True vid=2 sess=0x1a56d501 msgs=[596, 609] elapsed=117.42ms
+  [C3 07/20] mobilenet exact=True vid=2 sess=0x1a5e7701 msgs=[613, 626] elapsed=120.43ms
+  [C3 08/20] mobilenet exact=True vid=2 sess=0x1a642901 msgs=[630, 643] elapsed=118.41ms
+  [C3 09/20] mobilenet exact=True vid=2 sess=0x1a65e301 msgs=[647, 660] elapsed=118.25ms
+  [C3 10/20] mobilenet exact=True vid=2 sess=0x1a6d8901 msgs=[664, 677] elapsed=117.74ms
+  [C3 11/20] s0_x1     exact=True vid=2 sess=0x1a733301 msgs=[681, 694] elapsed=89.03ms
+  [C3 12/20] s0_x1     exact=True vid=2 sess=0x1a75bc01 msgs=[698, 711] elapsed=87.95ms
+  [C3 13/20] s0_x1     exact=True vid=2 sess=0x1a764c01 msgs=[715, 728] elapsed=86.47ms
+  [C3 14/20] s0_x1     exact=True vid=2 sess=0x1a85d801 msgs=[732, 745] elapsed=88.62ms
+  [C3 15/20] s0_x1     exact=True vid=2 sess=0x1a866201 msgs=[749, 762] elapsed=92.34ms
+  [C3 16/20] s0_x2     exact=True vid=2 sess=0x1a87fb01 msgs=[766, 779] elapsed=91.48ms
+  [C3 17/20] s0_x2     exact=True vid=2 sess=0x1a889301 msgs=[783, 796] elapsed=91.7ms
+  [C3 18/20] s0_x2     exact=True vid=2 sess=0x1a952701 msgs=[800, 813] elapsed=92.18ms
+  [C3 19/20] s0_x2     exact=True vid=2 sess=0x1a96bb01 msgs=[817, 830] elapsed=92.42ms
+  [C3 20/20] s0_x2     exact=True vid=2 sess=0x1a975401 msgs=[834, 847] elapsed=92.13ms
+=== [Stage C3] Residual resource occupation audit ===
+=== [Stage C3] Post-window vendor health oracle ===
+=== [Stage C] Finished: STAGE_C_ALL_PASS ===

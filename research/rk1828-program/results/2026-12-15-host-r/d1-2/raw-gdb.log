@@ -1,0 +1,33 @@
+[New LWP 2131]
+[New LWP 2110]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x000076198feec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffcc9770160, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+
+warning: 78	../sysdeps/unix/sysv/linux/clock_nanosleep.c: No such file or directory
+Breakpoint 1 at 0x406ab0
+[New Thread 0x76198d7fc6c0 (LWP 4988)]
+[Switching to Thread 0x76198d7fc6c0 (LWP 4988)]
+
+Thread 4 "thread_rc_msg" hit Breakpoint 1, 0x0000000000406ab0 in ioctl@plt ()
+D1_RAISE_PRE_SNAPSHOT_DONE t_anchor_ns=1797325758822934736
+[New Thread 0x76198cc7b6c0 (LWP 4989)]
+[New Thread 0x761983fff6c0 (LWP 4990)]
+[New Thread 0x7619837fe6c0 (LWP 4991)]
+
+Thread 1 "rknn3_transfer_" received signal SIGWINCH, Window size changed.
+[Switching to Thread 0x7619904b6b80 (LWP 2021)]
+0x000076198feec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffcc9770160, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+78	in ../sysdeps/unix/sysv/linux/clock_nanosleep.c
+D1_TIMED_SNAPSHOT_DONE raise_plus_50ms
+[Thread 0x7619837fe6c0 (LWP 4991) exited]
+
+Thread 1 "rknn3_transfer_" received signal SIGWINCH, Window size changed.
+0x000076198feec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffcc9770160, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+78	in ../sysdeps/unix/sysv/linux/clock_nanosleep.c
+D1_TIMED_SNAPSHOT_DONE raise_plus_3s
+
+Thread 1 "rknn3_transfer_" received signal SIGINT, Interrupt.
+0x000076198feec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffcc9770160, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+78	in ../sysdeps/unix/sysv/linux/clock_nanosleep.c
+[Inferior 1 (process 2021) detached]

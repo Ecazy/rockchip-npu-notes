@@ -1,0 +1,28 @@
+[01] 01-01 08:00:00 I/NO_TAG: this is board after v10, adc1_hw_id = 3383
+
+[01] 01-01 08:00:00 I/I2C: I2C bus [i2c0] registered
+[01] 01-01 08:00:00 E/kernel.device: To initialize device:e0 failed. The error code is -110
+[01] 01-01 08:00:00 D/NO_TAG: rk_adc0 init success
+[01] 01-01 08:00:00.885 I/cherryusb.usbd_vcom: usbd vcom init success
+[01] 01-01 08:00:00.908 I/sal.skt: Socket Abstraction Layer initialize success.
+[01] 01-01 08:00:00.909 I/mnt: mounting sd ...
+
+[01] 01-01 08:00:00.909 I/sleep: HW Timer frequency: 24000000 Hz
+
+[01] 01-01 08:00:00.909 E/sal.skt: not find network interface device by protocol family(2).
+[01] 01-01 08:00:00.909 E/sal.skt: SAL socket protocol family input failed, return error -3.
+[01] 01-01 08:00:00.910 I/VUART: old console = uart0
+
+[01] 01-01 08:00:00.911 I/main: version info:
+[01] 01-01 08:00:00.911 I/main: 2026-11-06 15:36:31.605508 OS_VERSION=v1.2.0 01756c2e5b(rtt) 8
+[01] 01-01 08:00:00.911 I/main: 4d3bc24(hal)
+c87809c(rknn-smi-device) 798bb2e(rknpu3) 525c383(
+[01] 01-01 08:00:00.911 I/main: rtthread-apps)
+7d667e5(chips_connect) aa2a0f9(librga)
+
+
+[01] 02-24 12:00:00.911 I/rknn-smi: select_communication_mode: communication mode: PCIe
+[01] 02-24 12:00:00.911 I/rknn-smi: pcie_init: PCIe device initialized success
+[01] 02-24 12:00:00.911 I/rknn-smi: rknnsmi_init_thread_entry: init success
+[01] 02-24 12:00:00.911 I/led: Service started on pin 1 (default P0.1)
+[01] 02-24 12:00:00.911 I/rknn-smi: service_thread_entry: service thread started

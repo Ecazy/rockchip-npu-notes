@@ -1,0 +1,127 @@
+{
+ "tool": "WO-3 P2 cold replay v1",
+ "run_id": "1",
+ "started_at": "2026-12-15T14:29:31",
+ "oracle": "0x15ad8318e64ce586",
+ "lock_text": "pid=7141 purpose=WO-3 P2 cold-replay 1 at=2026-12-15T14:29:31",
+ "reference": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/cold-2",
+ "gates": {},
+ "status": "NO_CREATE_ACK",
+ "errors": [
+  "RuntimeError('create ACK (BAR0+0x5a001==1) not observed')"
+ ],
+ "proxy_pids": [
+  1935
+ ],
+ "proxy_pcie_maps_before": 0,
+ "getver": 197377,
+ "vid": 1,
+ "bar4_2104": 3221225472,
+ "buffers": {
+  "recv": [
+   {
+    "index": 0,
+    "dma_addr": "0xfffc0000",
+    "va": "0x783e8475b000"
+   },
+   {
+    "index": 1,
+    "dma_addr": "0xfff80000",
+    "va": "0x783e8471b000"
+   },
+   {
+    "index": 2,
+    "dma_addr": "0xfff40000",
+    "va": "0x783e7f9c0000"
+   },
+   {
+    "index": 3,
+    "dma_addr": "0xfff00000",
+    "va": "0x783e7f980000"
+   },
+   {
+    "index": 4,
+    "dma_addr": "0xffec0000",
+    "va": "0x783e7f940000"
+   },
+   {
+    "index": 5,
+    "dma_addr": "0xffe80000",
+    "va": "0x783e7f900000"
+   },
+   {
+    "index": 6,
+    "dma_addr": "0xffe40000",
+    "va": "0x783e7f8c0000"
+   }
+  ],
+  "send": [
+   {
+    "index": 0,
+    "dma_addr": "0xffe00000",
+    "va": "0x783e7f880000"
+   },
+   {
+    "index": 1,
+    "dma_addr": "0xffdc0000",
+    "va": "0x783e7f840000"
+   },
+   {
+    "index": 2,
+    "dma_addr": "0xffd80000",
+    "va": "0x783e7f800000"
+   },
+   {
+    "index": 3,
+    "dma_addr": "0xffd40000",
+    "va": "0x783e7f7c0000"
+   },
+   {
+    "index": 4,
+    "dma_addr": "0xffd00000",
+    "va": "0x783e7f780000"
+   },
+   {
+    "index": 5,
+    "dma_addr": "0xffcc0000",
+    "va": "0x783e7f740000"
+   },
+   {
+    "index": 6,
+    "dma_addr": "0xffc80000",
+    "va": "0x783e7f700000"
+   }
+  ]
+ },
+ "expected_addrs_match": {
+  "recv": true,
+  "send": true
+ },
+ "create_ack": false,
+ "create_ack_wait_s": 3.000549,
+ "post_ack_ep_fields": {
+  "send_ep": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0"
+  ],
+  "recv_ep": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0"
+  ]
+ },
+ "host_pointers": {
+  "X": "0x783e7f600000",
+  "X2": "0x783e7f6002d0",
+  "delta": 720
+ }
+}

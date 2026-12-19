@@ -1,0 +1,492 @@
+{
+  "tool": "WO-3c merged Stage D2 + Stage C cold-boot verification",
+  "purpose": "WO-3c D2+C cold-boot verification 2026-12-16-wo3c-d2-c-cold-v3",
+  "lock_text": "pid=3806 purpose=WO-3c D2+C cold-boot verification 2026-12-16-wo3c-d2-c-cold-v3 at=2026-12-16T15:34:50",
+  "started_at": "2026-12-16T15:34:50",
+  "firmware_path": "/lib/firmware/rknn3_rk1820.img",
+  "firmware_sha256": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+  "vendor_processes_before": [],
+  "status": "D2_AND_STAGE_C_ALL_PASS",
+  "d2_pre_bar0": {
+    "0x00000": "0x00000018",
+    "0x00004": "0x11f8c3d6",
+    "0x58000": "0xf69e035a",
+    "0x58004": "0x3c51e021",
+    "0x7ffa0": "0x66d14b52",
+    "0x7ffc0": "0x00000000",
+    "0x7ffdc": "0x00000000"
+  },
+  "d2_capture": {
+    "gdb_rc": 0,
+    "elapsed_ms": 515.77,
+    "gdb_stats": {
+      "exit_code": 0,
+      "seq_total": 257,
+      "bar_writes": 36,
+      "dma_xfers": 56,
+      "trace_errors": []
+    },
+    "firmware_ready": {
+      "obj_info_magic": "0x524b4550",
+      "obj_info_version": 2,
+      "devmode": 4,
+      "submode": "0x20",
+      "ulog_magic": "0x52424248",
+      "ulog_text_len": 1510,
+      "ulog_head": "[01] 01-01 08:00:00 I/NO_TAG: this is board after v10, adc1_hw_id = 3383\n\r\n[01] 01-01 08:00:00 I/I2C: I2C bus [i2c0] registered\r\n[01] 01-01 08:00:00 E/kernel.device: To initialize device:e0 failed. The error code is -110\r\n[01] 01-01 08:00:00 D/NO_TAG: rk_adc0 init success\r\n[01] 01-01 08:00:00.885 I/cherryusb.usbd_vcom: usbd vcom init success\r\n[01] 01-01 08:00:00.908 I/sal.skt: Socket Abstraction L",
+      "ready": true
+    }
+  },
+  "c1_vendor_processes": [],
+  "c2_g2": {
+    "pass": true,
+    "cycle": {
+      "cycle": 0,
+      "vid": 1,
+      "session_id": "0x1f478c01",
+      "ctx_handle": "0x540bded88",
+      "rpc_calls": 14,
+      "reply_msg_id_range": [
+        0,
+        13
+      ],
+      "elapsed_ms": 139.09,
+      "timings_ms": {
+        "connect_ms": 35.713,
+        "load_ms": 50.926,
+        "alloc_io_ms": 2.286,
+        "set_input_ms": 1.11,
+        "run_ms": 2.907,
+        "readback_ms": 0.634,
+        "submit_to_output_ms": 4.652,
+        "run_latencies_ms": [
+          2.907
+        ],
+        "readback_latencies_ms": [
+          0.634
+        ],
+        "submit_to_output_latencies_ms": [
+          4.652
+        ],
+        "release_ms": 45.027,
+        "total_ms": 139.09
+      },
+      "output_fnv1a64": [
+        "0x15ad8318e64ce586"
+      ],
+      "output_sha256": [
+        "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      ]
+    },
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+  },
+  "c2_g3": {
+    "pass": true,
+    "x1_cycle": {
+      "cycle": 0,
+      "vid": 1,
+      "session_id": "0x1f485601",
+      "ctx_handle": "0x540bded88",
+      "rpc_calls": 14,
+      "reply_msg_id_range": [
+        17,
+        30
+      ],
+      "elapsed_ms": 101.23,
+      "timings_ms": {
+        "connect_ms": 34.961,
+        "load_ms": 8.06,
+        "alloc_io_ms": 2.11,
+        "set_input_ms": 0.781,
+        "run_ms": 0.641,
+        "readback_ms": 0.649,
+        "submit_to_output_ms": 2.072,
+        "run_latencies_ms": [
+          0.641
+        ],
+        "readback_latencies_ms": [
+          0.649
+        ],
+        "submit_to_output_latencies_ms": [
+          2.072
+        ],
+        "release_ms": 45.039,
+        "total_ms": 101.23
+      },
+      "output_fnv1a64": [
+        "0xd349d3a418e24cc4"
+      ],
+      "output_sha256": [
+        "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+      ]
+    },
+    "x2_cycle": {
+      "cycle": 0,
+      "vid": 1,
+      "session_id": "0x1f49fc01",
+      "ctx_handle": "0x540bded88",
+      "rpc_calls": 14,
+      "reply_msg_id_range": [
+        34,
+        47
+      ],
+      "elapsed_ms": 109.66,
+      "timings_ms": {
+        "connect_ms": 34.787,
+        "load_ms": 8.063,
+        "alloc_io_ms": 10.294,
+        "set_input_ms": 0.766,
+        "run_ms": 0.641,
+        "readback_ms": 0.655,
+        "submit_to_output_ms": 2.062,
+        "run_latencies_ms": [
+          0.641
+        ],
+        "readback_latencies_ms": [
+          0.655
+        ],
+        "submit_to_output_latencies_ms": [
+          2.062
+        ],
+        "release_ms": 45.23,
+        "total_ms": 109.66
+      },
+      "output_fnv1a64": [
+        "0x86c36ae4b082a938"
+      ],
+      "output_sha256": [
+        "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+      ]
+    },
+    "x1_sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+    "x2_sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+  },
+  "c2_20x": {
+    "pass": true,
+    "count": 20,
+    "vids_observed": [
+      1
+    ],
+    "runs": [
+      {
+        "run_idx": 0,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f56aa01",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          51,
+          64
+        ],
+        "elapsed_ms": 130.6
+      },
+      {
+        "run_idx": 1,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f576401",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          68,
+          81
+        ],
+        "elapsed_ms": 129.51
+      },
+      {
+        "run_idx": 2,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f5f1201",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          85,
+          98
+        ],
+        "elapsed_ms": 130.97
+      },
+      {
+        "run_idx": 3,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f66d001",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          102,
+          115
+        ],
+        "elapsed_ms": 131.89
+      },
+      {
+        "run_idx": 4,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f678a01",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          119,
+          132
+        ],
+        "elapsed_ms": 131.06
+      },
+      {
+        "run_idx": 5,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f754501",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          136,
+          149
+        ],
+        "elapsed_ms": 130.68
+      },
+      {
+        "run_idx": 6,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f760001",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          153,
+          166
+        ],
+        "elapsed_ms": 130.74
+      },
+      {
+        "run_idx": 7,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f77b801",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          170,
+          183
+        ],
+        "elapsed_ms": 130.57
+      },
+      {
+        "run_idx": 8,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f856f01",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          187,
+          200
+        ],
+        "elapsed_ms": 130.18
+      },
+      {
+        "run_idx": 9,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f862f01",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          204,
+          217
+        ],
+        "elapsed_ms": 130.65
+      },
+      {
+        "run_idx": 10,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f87f001",
+        "ctx_handle": "0x540bded88",
+        "reply_msg_id_range": [
+          221,
+          234
+        ],
+        "elapsed_ms": 101.75
+      },
+      {
+        "run_idx": 11,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f958901",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          238,
+          251
+        ],
+        "elapsed_ms": 100.92
+      },
+      {
+        "run_idx": 12,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f962d01",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          255,
+          268
+        ],
+        "elapsed_ms": 101.21
+      },
+      {
+        "run_idx": 13,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1f97ce01",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          272,
+          285
+        ],
+        "elapsed_ms": 100.75
+      },
+      {
+        "run_idx": 14,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1fa17101",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          289,
+          302
+        ],
+        "elapsed_ms": 100.98
+      },
+      {
+        "run_idx": 15,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1fa51201",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          306,
+          319
+        ],
+        "elapsed_ms": 100.75
+      },
+      {
+        "run_idx": 16,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1fa6b301",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          323,
+          336
+        ],
+        "elapsed_ms": 100.69
+      },
+      {
+        "run_idx": 17,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1fa75501",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          340,
+          353
+        ],
+        "elapsed_ms": 100.96
+      },
+      {
+        "run_idx": 18,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1fb5f901",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          357,
+          370
+        ],
+        "elapsed_ms": 101.08
+      },
+      {
+        "run_idx": 19,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 1,
+        "session_id": "0x1fb69801",
+        "ctx_handle": "0x540bdeee0",
+        "reply_msg_id_range": [
+          374,
+          387
+        ],
+        "elapsed_ms": 100.83
+      }
+    ]
+  },
+  "c2_resource_audit": {
+    "device_holders": [],
+    "bar0_task1_init": 0,
+    "bar0_task1_ack": 0,
+    "bar0_rings": {
+      "vid1": {
+        "initialized": true,
+        "init": 0,
+        "ack": 0
+      },
+      "vid2": {
+        "initialized": false,
+        "init": 109,
+        "ack": 32
+      },
+      "vid3": {
+        "initialized": false,
+        "init": 112,
+        "ack": 111
+      },
+      "vid4": {
+        "initialized": false,
+        "init": 35,
+        "ack": 219
+      },
+      "vid5": {
+        "initialized": false,
+        "init": 0,
+        "ack": 0
+      },
+      "vid6": {
+        "initialized": false,
+        "init": 69,
+        "ack": 32
+      },
+      "vid7": {
+        "initialized": false,
+        "init": 1,
+        "ack": 160
+      }
+    },
+    "err_event_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "err_event_nonzero": {},
+    "clean": true
+  },
+  "c2_vendor_processes_after": [],
+  "c3_post_health": {
+    "tag": "post",
+    "checksum": "0x15ad8318e64ce586",
+    "exit_code": 0,
+    "ok": true,
+    "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3c-d2-c-cold-v3/health-post.log",
+    "wall_s": 1.177,
+    "oracle": "0x15ad8318e64ce586",
+    "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+    "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+    "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "finished_at": "2026-12-16T15:35:01"
+}

@@ -1,0 +1,38 @@
+=== [Stage C] Pre-window vendor health oracle ===
+=== [Stage C2] Gate G2: MobileNet baseline ===
+=== [Stage C2] Gate G3: S0 self-built container (X1.bin & X2.bin) ===
+=== [Stage C3] 20 consecutive fresh-process runs ===
+  [C3 01/20] mobilenet exact=True vid=2 msgs=[302, 315] elapsed=118.08ms
+  [C3 02/20] mobilenet exact=True vid=2 msgs=[319, 332] elapsed=117.88ms
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py", line 378, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py", line 274, in main
+    rec = run_client_cmd(
+          ^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3b/c2_c3_verify.py", line 61, in run_client_cmd
+    raise RuntimeError(
+RuntimeError: client exited rc=1
+STDOUT:
+
+STDERR:
+Traceback (most recent call last):
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1185, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1120, in main
+    res = execute_inference_session(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 1023, in execute_inference_session
+    client.load_model(rknn_bytes, weight_bytes, core_mask=core_mask)
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 933, in load_model
+    rep_init = self._rpc_call(
+               ^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 813, in _rpc_call
+    hdr, rep_body = self.transport.recv_frame()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/tools/rk1828_host_client.py", line 724, in recv_frame
+    raise TimeoutError(f"timeout waiting for SEND reply (got {len(assembled)}/{needed} B)")
+TimeoutError: timeout waiting for SEND reply (got 0/None B)
+

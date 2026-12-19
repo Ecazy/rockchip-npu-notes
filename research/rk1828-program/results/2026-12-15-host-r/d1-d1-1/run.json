@@ -1,0 +1,91 @@
+{
+ "tool": "capture_d1.py",
+ "run_id": "d1-1",
+ "started_at": "2026-12-15T16:42:30",
+ "lock_text": "pid=5076 purpose=WO-3a D1 vendor-golden d1-1 at=2026-12-15T16:42:30",
+ "device": "/dev/pcie-rkep-0000:02:00.0",
+ "oracle": "0x15ad8318e64ce586",
+ "pre_health_gate": "previous boot post-health oracle PASS (C-1855); first client on this boot must be traced vendor model_test",
+ "proxy_binary": "/usr/bin/rknn3_transfer_proxy",
+ "proxy_binary_sha256": "0528cd9785514afafbb747386117f0cd8ec643278a989492f22804f175d19e21",
+ "gdb_script": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3a/gdb_d1_raise.py",
+ "gdb_script_sha256": "ad2a41cc1a296182e226b8d179c6ca69cd4ae64106e4285cdb1d834c6d9587cf",
+ "bpftrace_script": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt",
+ "bpftrace_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+ "ok": false,
+ "checks": {
+  "proxy_fresh_before_client": true,
+  "raise_triggered": false,
+  "pre_raise_snapshot": false,
+  "timed_snapshots_present": false,
+  "traced_oracle": true,
+  "health_post": true,
+  "gdb_triggered_cleanup": true,
+  "bpftrace_log_complete": true
+ },
+ "errors": [
+  "timed snapshots did not complete"
+ ],
+ "proxy_pid": 2049,
+ "proxy_pcie_maps_before": [],
+ "bpftrace_started": true,
+ "gdb_ready": {
+  "ready": true,
+  "pid": 2049,
+  "mode": "d1",
+  "ioctl_plt": "0x406ab0",
+  "breakpoint": "ioctl@plt:RAISE_CMD_filter",
+  "page_traps": false
+ },
+ "traced": {
+  "cmd": [
+   "/usr/bin/rknn3_model_test",
+   "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+   "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+   "0x1",
+   "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy",
+   "",
+   "0",
+   "1",
+   "0",
+   "path",
+   "none",
+   "1"
+  ],
+  "rc": 0,
+  "wall_s": 1.218,
+  "checksum": "0x15ad8318e64ce586",
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/d1-d1-1/model_test.log",
+  "done_ns": 1797324153002956568
+ },
+ "timed_snapshot_done": false,
+ "timed_snapshot_errors": [],
+ "raise_trigger": null,
+ "timed_snapshots": [],
+ "gdb_rc": 0,
+ "bpftrace_rc": 0,
+ "gdb_cleanup": {
+  "exit_reason": "detached_after_raise_pre_snapshot",
+  "errors": [
+   "raise breakpoint: RuntimeError('expected one 4MiB BAR0 run, got []')"
+  ],
+  "triggered": true,
+  "t_anchor_ns": 1797324152868720657,
+  "detached": true,
+  "finished_ns": 1797324152874245222
+ },
+ "health_post": {
+  "tag": "post",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/d1-d1-1/health-post.log",
+  "wall_s": 1.118,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "pre_raise_snapshot": null,
+ "finished_at": "2026-12-15T16:42:34"
+}

@@ -1,0 +1,130 @@
+{
+ "scope": "WO-3 R observations",
+ "claims": [
+  {
+   "claim": "C-1811",
+   "status": "confirmed",
+   "note": "38 DMA_XFER_BLOCK per run; kernel DMA_F_ENTER/RET 38/38; DMA_T 0; dead wired_* not probed"
+  },
+  {
+   "claim": "C-1812",
+   "status": "confirmed_with_variation",
+   "note": "bus/local 0x5409daac0/0xffe00000 in cold-2/3 & steady-2/5; cold-1 also 0x540a1ab40/0xffdc0000 (7/38); all wr=1 chn=1 vir=0 flag=0"
+  },
+  {
+   "claim": "C-1813",
+   "status": "corrected",
+   "note": "steady runs only DMA+POLL confirmed; cold first client performs open/mmap/alloc/setres/reqvid/objsync/raise inside first-client call, not proxy startup; cold-2/3 have zero POLL"
+  },
+  {
+   "claim": "C-1814",
+   "status": "not_covered",
+   "note": "card-side ring memory not read in R"
+  },
+  {
+   "claim": "C-1815",
+   "status": "not_covered",
+   "note": "card-side ring/self-report not read in R"
+  },
+  {
+   "claim": "C-1816",
+   "status": "confirmed",
+   "note": "38/38 host->card payloads saved; weight slices byte-exact; no host-programmed reverse DMA"
+  },
+  {
+   "claim": "C-1817",
+   "status": "confirmed_extended",
+   "note": "24 SEND +14 continuation; header fields verified; cold session=0 msg 0..23; steady session 3/8"
+  },
+  {
+   "claim": "C-1818",
+   "status": "not_covered",
+   "note": "no self-send run"
+  },
+  {
+   "claim": "C-1819",
+   "status": "not_covered",
+   "note": "no IRQ control experiment"
+  },
+  {
+   "claim": "C-1820",
+   "status": "confirmed_from_payload",
+   "note": "payload header/fields match; builder disassembly not rerun"
+  },
+  {
+   "claim": "C-1821",
+   "status": "not_covered",
+   "note": "no card-side memory table snapshot"
+  },
+  {
+   "claim": "C-1822",
+   "status": "not_covered",
+   "note": "no card-side ring snapshot"
+  },
+  {
+   "claim": "C-1823",
+   "status": "confirmed_new_observation",
+   "note": "proxy child PID/VA/buffers rebuilt per boot; open/mmap/alloc occur on first client; cold session=0"
+  },
+  {
+   "claim": "C-1824",
+   "status": "confirmed",
+   "note": "ep/rc address constants persist across power cycles; cold-1 uses second pair for 7 calls; host VA changes"
+  },
+  {
+   "claim": "C-1825",
+   "status": "not_covered",
+   "note": "no fresh builder disassembly"
+  },
+  {
+   "claim": "C-1826",
+   "status": "not_covered",
+   "note": "no fresh producer-loop disassembly"
+  },
+  {
+   "claim": "C-1827",
+   "status": "confirmed_from_payload",
+   "note": "full DMA payloads and SEND body sizes recorded"
+  },
+  {
+   "claim": "C-1828",
+   "status": "confirmed_from_payload",
+   "note": "payload header magic/recmagic/target observed"
+  },
+  {
+   "claim": "C-1829",
+   "status": "confirmed_from_payload",
+   "note": "total/slice lengths in SEND header match measured transfers; weight chunks match file"
+  },
+  {
+   "claim": "C-1830",
+   "status": "confirmed_extended",
+   "note": "session/msg_id sequencing observed across cold and steady; session resets on power cycle"
+  },
+  {
+   "claim": "C-1831",
+   "status": "confirmed_extended",
+   "note": "cold-2/cold-3 session=0 msg 0..23; steady-2 session=3 msg 72..95; steady-5 session=8 msg 192..215"
+  },
+  {
+   "claim": "C-1832",
+   "status": "not_covered",
+   "note": "no message replay"
+  },
+  {
+   "claim": "C-1833",
+   "status": "new_sample",
+   "note": "cold-1 POLL status=1 (POLL_IN); steady-2/5 POLL status=6 (NSIGPOLL); cold-2/3 no POLL"
+  },
+  {
+   "claim": "C-1834",
+   "status": "new_observation_unresolved",
+   "note": "BAR0+0x59000 page zero accesses in all captured proxy windows; no replay done"
+  },
+  {
+   "claim": "C-1835",
+   "status": "not_retested_unresolved",
+   "note": "create mailbox path not accessed at BAR0+0x59000 in captured proxy windows; no inference of firmware rejection"
+  }
+ ]
+}

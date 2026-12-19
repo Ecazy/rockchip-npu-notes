@@ -1,0 +1,61 @@
+{
+  "client": "rk1828_host_client.py",
+  "rknn": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s0-window1/main/s0.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s0-window1/weights/W1.weight",
+  "inputs": [
+    "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-s0-window1/data/X1.bin"
+  ],
+  "core_mask": 1,
+  "input_fill": 165,
+  "npy_layout": "nchw",
+  "session_cycles": 1,
+  "runs_per_session": 1,
+  "outputs": [
+    {
+      "index": 0,
+      "name": "z",
+      "n_dims": 3,
+      "shape": [
+        1,
+        192,
+        96
+      ],
+      "aligned_size": 36864,
+      "n_stride": 3,
+      "stride": [
+        18432,
+        96,
+        1
+      ],
+      "core_id": 0,
+      "layout": 0,
+      "wire_dtype": 1,
+      "qnt_type": 0,
+      "scale": 1.0,
+      "zero_point": 0,
+      "fnv1a64": "0xd349d3a418e24cc4",
+      "sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+      "file": "output-0.bin"
+    }
+  ],
+  "cycles": [
+    {
+      "cycle": 0,
+      "vid": 2,
+      "session_id": "0x1a733301",
+      "ctx_handle": "0x5409a4f60",
+      "rpc_calls": 14,
+      "reply_msg_id_range": [
+        681,
+        694
+      ],
+      "elapsed_ms": 89.03,
+      "output_fnv1a64": [
+        "0xd349d3a418e24cc4"
+      ],
+      "output_sha256": [
+        "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+      ]
+    }
+  ]
+}

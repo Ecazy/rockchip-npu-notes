@@ -1,0 +1,27 @@
+first RAISE (after ELBI 0xe10+0xe20 handshake)
+second RAISE (type=3 after ELBI 0xe10+0xe20 handshake)
+{
+ "status": "P2_PASS",
+ "gates": {
+  "G1": true,
+  "G2": true
+ },
+ "output": {
+  "group": 19,
+  "offset_in_reply": 512,
+  "bytes": 1024,
+  "fnv1a64_custom_seed": "0x15ad8318e64ce586",
+  "expected_q_sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+  "observed_q_sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+  "byte_equal_expected_q": true,
+  "oracle_match": true
+ },
+ "replies": 23,
+ "create_ack": true,
+ "addrs_match": {
+  "recv": true,
+  "send": true
+ }
+}
+HOLD: fd + 14 registered buffers kept alive; do not SIGKILL; end only by whole-machine power-off.
+EVIDENCE SAVED (file+dir fsync): /home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/t4-2/p2.json

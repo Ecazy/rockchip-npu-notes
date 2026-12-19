@@ -1,0 +1,123 @@
+{
+ "label": "raise_plus_50ms",
+ "reason": "vendor RAISE+50ms",
+ "t_request_ns": 1797325758885770622,
+ "t_response_ns": 1797325759138699024,
+ "t_raise_anchor_ns": 1797325758822934736,
+ "delta_from_anchor_ms": 62.835886,
+ "helper_pid": null,
+ "files": {
+  "bar0_0x58000": {
+   "path": "snapshots/snap_raise_plus_50ms_bar0_0x58000.bin",
+   "bytes": 4096,
+   "sha256": "736f87a07d3838ee67586da2cd4a820ec7152c54fba6bf2cfcbea67309673f9b"
+  },
+  "bar0_0x59000": {
+   "path": "snapshots/snap_raise_plus_50ms_bar0_0x59000.bin",
+   "bytes": 4096,
+   "sha256": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2"
+  },
+  "bar0_0x5a000": {
+   "path": "snapshots/snap_raise_plus_50ms_bar0_0x5a000.bin",
+   "bytes": 4096,
+   "sha256": "a6289e039bcb752ae930a3a831f4f08b921b1cb587a8b650c60b83a60c579319"
+  },
+  "bar2_0x40000_0x58000": {
+   "path": "snapshots/snap_raise_plus_50ms_bar2_0x40000_0x58000.bin",
+   "bytes": 98304,
+   "sha256": "62db0a778022695da2bedde7d5bdb8b331f0e25a46020670798880cd18cbdb51"
+  },
+  "bar4_0x2000": {
+   "path": "snapshots/snap_raise_plus_50ms_bar4_0x2000.bin",
+   "bytes": 4096,
+   "sha256": "053178aab92dc6754cd455cbd2eaf109c73abc61d2db68a34540b7349b408fdf"
+  },
+  "config": {
+   "path": "snapshots/snap_raise_plus_50ms_config.bin",
+   "bytes": 4096,
+   "sha256": "b36ddc62639a44b3607906a35a4ecd50a6e210500d0ececb3c1c4fcb8322938b"
+  }
+ },
+ "elbi_config_dwords_0xe00_0xe3f": [
+  {
+   "offset": "0xe00",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe04",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe08",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe0c",
+   "value": "0xffff"
+  },
+  {
+   "offset": "0xe10",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe14",
+   "value": "0x58000"
+  },
+  {
+   "offset": "0xe18",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe1c",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe20",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe24",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe28",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe2c",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe30",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe34",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe38",
+   "value": "0x0"
+  },
+  {
+   "offset": "0xe3c",
+   "value": "0x0"
+  }
+ ],
+ "bar4_0x2104_hex": "0xc0000000",
+ "ulog": {
+  "bar2_offset_start": "0x40000",
+  "bar2_offset_end_exclusive": "0x58000",
+  "bar2_phy_base_assumed": "0x1200000000",
+  "active_header_magic_le_u32": "0x52424248",
+  "active_header_first_32_hex": "48424252737562736f6300006b060000000000005b30315d2030312d30312030",
+  "active_data_sha256": "81364022434948014eed07bab02f42a100831ff2016dc878fe8d2e3f33832cfa",
+  "mirror_data_sha256": "dfaad1e06e532941b2c5cf9368bf803dec2417065abc9796efe053e27f8225ed",
+  "active_printable_runs": 1,
+  "mirror_printable_runs": 56,
+  "strings_file": "snapshots/snap_raise_plus_50ms_ulog_strings.txt",
+  "strings_file_sha256": "7e041dc63ddec18276f47445b4998e714e5c11d1d5801ddd7479d29e79993fda"
+ },
+ "capture": "gdb inferior open/write from vendor proxy mapping",
+ "remote_read_note": "VM_IO BAR mapping not readable by ptrace/process_vm_readv; owning proxy wrote its own mapping via injected write() calls"
+}

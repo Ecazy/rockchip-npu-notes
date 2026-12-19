@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "already_loaded": true,
+  "fw_path": "/lib/firmware/rknn3_rk1820.img",
+  "fw_sha256": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+  "elapsed_ms": 26.452,
+  "obj_info": {
+    "magic_hex": "0x524b4550",
+    "version": 2,
+    "mode": 4,
+    "submode_hex": "0x0020",
+    "ulog": {
+      "valid": true,
+      "magic_hex": "0x52424248",
+      "buf_len": 1935832435,
+      "wr_off": 25455,
+      "wrapped": 1643,
+      "line_count": 24,
+      "fs_mount_done": true,
+      "tail_lines": [
+        "c87809c(rknn-smi-device) 798bb2e(rknpu3) 525c383(",
+        "[01] 01-01 08:00:00.670 I/main: rtthread-apps)",
+        "7d667e5(chips_connect) aa2a0f9(librga)",
+        "[01] 02-24 12:00:00.670 I/rknn-smi: select_communication_mode: communication mode: PCIe",
+        "[01] 02-24 12:00:00.670 I/rknn-smi: pcie_init: PCIe device initialized success",
+        "[01] 02-24 12:00:00.670 I/rknn-smi: rknnsmi_init_thread_entry: init success",
+        "[01] 02-24 12:00:00.670 I/led: Service started on pin 1 (default P0.1)",
+        "[01] 02-24 12:00:00.670 I/rknn-smi: service_thread_entry: service thread started",
+        "[01] 02-24 12:00:05.667 E/mnt: wait sd for mount timeout!",
+        "[01] 02-24 12:00:05.667 E/mnt: mount error fs_mount_oneshot 151 -116"
+      ]
+    }
+  }
+}

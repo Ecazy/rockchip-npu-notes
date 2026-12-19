@@ -1,0 +1,83 @@
+{
+ "tool": "WO-3 Stage M1 hardware minimization verifier",
+ "purpose": "WO-3 Stage M1 minimization m1-batch-1",
+ "lock_text": "pid=13371 purpose=WO-3 Stage M1 minimization m1-batch-1 at=2026-12-16T10:10:31",
+ "started_at": "2026-12-16T10:10:31",
+ "steps": [
+  {
+   "variant": "M1-C0-dynamic-vid-teardown",
+   "config": {
+    "extra_bars_and_ioctls": true,
+    "verbose_bar0_setup": true,
+    "n_send": 7,
+    "n_recv": 7,
+    "dropped_orig_groups": []
+   },
+   "started_at": "2026-12-16T10:10:32",
+   "status": "ERROR",
+   "errors": [
+    "RuntimeError(\"reply mismatch: hdr={'session': 0, 'magic': 831486, 'total_len': 256, 'rec_magic': 3148987052, 'msg_id': 46, 'slice_len': 256} rep_seq=1 (exp 1) rep_op=0x1 (exp 0x1)\")"
+   ],
+   "err_event_start": {
+    "bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "err_0x19_ca": 0,
+    "err_0x1a_ct": 0,
+    "err_0x1b_poll": 0,
+    "nonzero": {}
+   },
+   "getver": 197377,
+   "bar4_2104": "0xc0000000",
+   "vid": 2,
+   "ring_base": "0x5b000",
+   "proxy_task1_active": true,
+   "task_create": {
+    "type": 1,
+    "elbi": {
+     "vid": 2,
+     "lock_polls": 1,
+     "flag_reg": "0xe20",
+     "flag_written": "0x4",
+     "flag_polls": 1,
+     "elapsed_us": 25.02
+    },
+    "wait_ms": 34.967
+   },
+   "send0_ep_phy": "0x540d5efc0",
+   "recv0_ep_phy": "0x540f1f240",
+   "srv_bind": {
+    "type": 3,
+    "elbi": {
+     "vid": 2,
+     "lock_polls": 1,
+     "flag_reg": "0xe20",
+     "flag_written": "0x4",
+     "flag_polls": 1,
+     "elapsed_us": 11.15
+    },
+    "wait_ms": 1.114
+   },
+   "group_count": 24,
+   "transfer_count": 38,
+   "err_event_on_error": {
+    "bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "err_0x19_ca": 0,
+    "err_0x1a_ct": 0,
+    "err_0x1b_poll": 0,
+    "nonzero": {}
+   }
+  }
+ ],
+ "status": "HOLD_ON_M1-C0-dynamic-vid-teardown",
+ "pre_health": {
+  "tag": "pre",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/m1-batch-1/health-pre.log",
+  "wall_s": 1.067,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ }
+}

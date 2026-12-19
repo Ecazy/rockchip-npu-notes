@@ -1,0 +1,47 @@
+{
+ "tool": "reconstruct_bar.py",
+ "run": "cold-2",
+ "tag": "cold-2",
+ "cutoff": {
+  "seq": 37,
+  "t_ns": 1797305462008435939,
+  "tid": 10233,
+  "cmd": "0x40045012",
+  "arg": "0x71510fffed9c"
+ },
+ "event_count_before_raise": 4209,
+ "events_applied": 4209,
+ "non_value_reads": [
+  {
+   "seq": 4200,
+   "offset": "0x5a40c",
+   "width": 1,
+   "mnemonic": "cmp",
+   "decoded_value_hex": "0x0",
+   "op_str": "byte ptr [rax + 0xc], 0"
+  }
+ ],
+ "conflicts": [],
+ "pages": {
+  "0x58000": {
+   "image_path": "raise_pre_cold-2_0x58000.bin",
+   "image_sha256": "b736f60e8b8175e99db85922f29b3f0305b420ba4f9b7d7d21716101d3fcfddc",
+   "counts": {
+    "host_write": 4,
+    "firmware_read": 24,
+    "unknown": 4068
+   }
+  },
+  "0x5a000": {
+   "image_path": "raise_pre_cold-2_0x5a000.bin",
+   "image_sha256": "51aa15d2e4c65b901539662f3b9d5dff72ceb83d6d61bc572d75db518edd4af3",
+   "counts": {
+    "host_write": 4096,
+    "firmware_read": 0,
+    "unknown": 0
+   }
+  }
+ },
+ "annotation_file": "raise_pre_cold-2_annot.json",
+ "annotation_sha256": "87161d176c6e1309ea1ae908f4cd7bf1a5e74f357bf8281803d4b62b8d90cec2"
+}

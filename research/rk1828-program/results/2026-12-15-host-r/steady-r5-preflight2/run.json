@@ -1,0 +1,164 @@
+{
+ "run_id": "steady-r5-2",
+ "mode": "steady",
+ "lock_file": "/tmp/rk1828-device.lock",
+ "lock_text_while_held": "pid=73612 purpose=WO-3 R5 steady-r5-2 at=2026-12-15T12:50:46",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "device_node_exists": true,
+ "started_at": "2026-12-15T12:50:46",
+ "oracle": "0x15ad8318e64ce586",
+ "health_assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "model_sha256": "4b1170d3cadb82533f4e1b000ea065a754d5c0e97b5baec294c579ba8a9ffb09",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "weight_sha256": "4b4f4c5931862ca41d4e0c2e3a0a47c1800db5b8a4b860956ea9cfaa8fea007a",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy",
+  "input_sha256": "8d2c7f3c838ac7c4c4f6b02ba454eae38e5759c786a32a890b5cea7d9d4aa78a"
+ },
+ "proxy_binary": "/usr/bin/rknn3_transfer_proxy",
+ "proxy_binary_sha256": "0528cd9785514afafbb747386117f0cd8ec643278a989492f22804f175d19e21",
+ "bpftrace": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt",
+ "bpftrace_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+ "gdb_capture_python": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_r5/gdb_capture.py",
+ "gdb_capture_python_sha256": "d2b4ad708a63ab8d3aa592905834db6b754560ab2ee31e097dd65063c7a0bffd",
+ "ok": false,
+ "health_pre": {
+  "tag": "pre",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/steady-r5-2/health-pre.log",
+  "wall_s": 1.116,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "proxy_pid": 1914,
+ "proxy_cmdline": "rknn3_transfer_proxy_e8b2b4e1 -s 0000:02:00.0",
+ "pre_pcie_mappings": [
+  {
+   "lo": "0x79b2b0000000",
+   "size": 67108864,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2ba9fc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2baa3c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2baa7c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2baabc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2baafc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bab3c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bab7c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2babbc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bb3fd000",
+   "size": 1048576,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bb4fd000",
+   "size": 1048576,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bb5fd000",
+   "size": 360448,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bb655000",
+   "size": 4096,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bb656000",
+   "size": 4096,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bb657000",
+   "size": 4096,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bb658000",
+   "size": 3821568,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bdc40000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bdc80000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bdcc0000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2bdd00000",
+   "size": 1048576,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2be07f000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2be0bf000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x79b2be0ff000",
+   "size": 262144,
+   "perms": "rw-s"
+  }
+ ],
+ "bar_base_at_start": "0x79b2bb5fd000",
+ "bpftrace_started": true,
+ "error": "gdb tracer did not become ready",
+ "gdb_rc": 1,
+ "emergency_restore": {
+  "attempted": false,
+  "reason": "no pages known"
+ }
+}

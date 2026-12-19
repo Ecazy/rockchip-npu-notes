@@ -1,0 +1,21 @@
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar0 size=0x400000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar1 size=0x100000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar2 size=0x4000000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar4 size=0x100000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar5 size=0x100000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 867]  - bar0_reserved=58000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 868]  - bar1_reserved=68000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 869]  - bar5_reserved=70000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 898]  - bar0 bar0_phy_addr=0x1200058000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 899]  - bar1 bar1_phy_addr=0x1200068000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 900]  - bar2 bar2_phy_addr=0x1200000000
+12月 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 901]  - bar5 bar5_phy_addr=0x1200070000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 867]  - bar0_reserved=58000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 868]  - bar1_reserved=68000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 869]  - bar5_reserved=70000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 898]  - bar0 bar0_phy_addr=0x1200058000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 899]  - bar1 bar1_phy_addr=0x1200068000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 900]  - bar2 bar2_phy_addr=0x1200000000
+2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 901]  - bar5 bar5_phy_addr=0x1200070000
+# current boot journalctl -u rknn3.service excerpt (2026-12-15, captured for D0.2)
+# steady-1/service-state.txt excerpt (same constants)

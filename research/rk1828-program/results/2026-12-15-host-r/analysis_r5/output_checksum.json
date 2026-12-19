@@ -1,0 +1,63 @@
+{
+ "output_tensor": {
+  "mode": "INT8 output[0] shape [1,1000], aligned 1024",
+  "buffer_slot": "recv0 (phy 0xfffc0000)",
+  "buffer_offset_hex": "0x200",
+  "body_offset_hex": "0x100 (reply body starts at buffer +0x100)",
+  "bytes": 1024,
+  "payload_bytes": "1000 valid + 24 zero pad",
+  "checksum": "0x15ad8318e64ce586",
+  "fnv_initial_seed": "0x14650fb0739d0383",
+  "fnv_prime": "0x100000001b3",
+  "verification_code": "rknn3_model_test main+0x1cd0..0x1ce5 (0x45f0..0x4631)",
+  "cold_output_reply_msg": 19,
+  "steady_output_reply_msg": 38835,
+  "output_observation_snapshots_cold": [
+   {
+    "snapshot": 76,
+    "reason": "recv_flag_set_read_r0",
+    "buffer": [
+     "recv",
+     0
+    ],
+    "offset": 512
+   },
+   {
+    "snapshot": 77,
+    "reason": "recv_used_len_r0",
+    "buffer": [
+     "recv",
+     0
+    ],
+    "offset": 512
+   },
+   {
+    "snapshot": 78,
+    "reason": "recv_flag_clear_write_r0",
+    "buffer": [
+     "recv",
+     0
+    ],
+    "offset": 512
+   },
+   {
+    "snapshot": 79,
+    "reason": "recv_flag_set_read_r0",
+    "buffer": [
+     "recv",
+     0
+    ],
+    "offset": 512
+   },
+   {
+    "snapshot": 80,
+    "reason": "recv_used_len_r0",
+    "buffer": [
+     "recv",
+     0
+    ],
+    "offset": 512
+   }
+  ]
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "variant": "M1-C4-drop-io-attr-query",
+ "session_id": "0x3104",
+ "config": {
+  "extra_bars_and_ioctls": false,
+  "verbose_bar0_setup": false,
+  "n_send": 1,
+  "n_recv": 2,
+  "dropped_orig_groups": [
+   1,
+   2,
+   5,
+   6,
+   7,
+   13,
+   14
+  ]
+ },
+ "started_at": "2026-12-16T10:37:46",
+ "status": "ERROR",
+ "errors": [
+  "TimeoutError('send_slot[0] flag timeout gi=4 ti=0')"
+ ],
+ "err_event_start": {
+  "bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "err_0x19_ca": 0,
+  "err_0x1a_ct": 0,
+  "err_0x1b_poll": 0,
+  "nonzero": {}
+ },
+ "vid": 2,
+ "ring_base": "0x5b000",
+ "proxy_task1_active": true,
+ "task_create": {
+  "type": 1,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 41.09
+  },
+  "wait_ms": 14.077
+ },
+ "send0_ep_phy": "0x540d5efc0",
+ "recv0_ep_phy": "0x540d9f000",
+ "srv_bind": {
+  "type": 3,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 25.42
+  },
+  "wait_ms": 0.575
+ },
+ "group_count": 17,
+ "transfer_count": 31,
+ "recovery_srv_park": {
+  "type": 3,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 49.8
+  },
+  "wait_ms": 0.034
+ },
+ "recovery_task_destroy": {
+  "type": 2,
+  "elbi": {
+   "vid": 2,
+   "lock_polls": 1,
+   "flag_reg": "0xe20",
+   "flag_written": "0x4",
+   "flag_polls": 1,
+   "elapsed_us": 29.89
+  },
+  "wait_ms": 1.156
+ },
+ "err_event_on_error": {
+  "bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "err_0x19_ca": 0,
+  "err_0x1a_ct": 0,
+  "err_0x1b_poll": 0,
+  "nonzero": {}
+ }
+}

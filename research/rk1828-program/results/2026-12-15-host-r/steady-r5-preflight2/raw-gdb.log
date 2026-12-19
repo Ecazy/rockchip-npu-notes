@@ -1,0 +1,14 @@
+[New LWP 19374]
+[New LWP 19373]
+[New LWP 18876]
+[New LWP 2084]
+[New LWP 2062]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x000079b2bdaec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffea99bc7e0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+
+warning: 78	../sysdeps/unix/sysv/linux/clock_nanosleep.c: No such file or directory
+Python Exception <class 'ModuleNotFoundError'>: No module named 'capstone'
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/steady-r5-2/gdb_cmds.gdb:8: Error in sourced command file:
+Error occurred in Python: No module named 'capstone'
+[Inferior 1 (process 1914) detached]

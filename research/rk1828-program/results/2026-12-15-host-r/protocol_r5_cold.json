@@ -1,0 +1,11 @@
+{
+ "protocol": "WO-3 R5a/R5b/R5c cold capture",
+ "created": "2026-12-16",
+ "scope": "1 cold first-client vendor rknn3_model_test run after whole-machine power cycle; proxy fresh; full map page-level access graph during create (before first DMA) + full record of all create-written pages; R5a full 14-buffer snapshots at before-first-DMA, each decoded recv used_len/flag change, and end; retain R4 3-page BAR0 full record for whole run",
+ "scripts": "scripts_r5 (gdb_capture.py full_map_stats=true)",
+ "full_map_behavior": "protect all pcie-rkep proxy mappings PROT_NONE during create; first access recorded in page_stats.jsonl (reads become PROT_READ; writes become selected); every access to selected written pages recorded in gdb_full_pages.jsonl with regs/insn/width/dir/value; BAR0 0x58000/0x59000/0x5a000 stay full-recorded in gdb_bar.jsonl for whole run; at first DMA entry release non-watch pages, keep 3 watch pages trapped until end; cleanup restores all ranges",
+ "driver_side": "RAISE_IRQ_USER / OBJ_INFO_SYNC happen as driver ioctls; correlate ioctl timestamps with page events; static driver source inspected offline (RAISE writes obj_info at BAR0+0x58000 via kernel mapping; OBJ_INFO_SYNC only PCI config read + logging)",
+ "no_extra_device_actions": true,
+ "health": "traced oracle + post-health oracle required; cold first client; no pre-health",
+ "stop": "health failure, missing buffers, or SIGSEGV outside tracked device mapping; restore all ranges/pages in finally"
+}

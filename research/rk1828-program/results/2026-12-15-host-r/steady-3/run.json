@@ -1,0 +1,158 @@
+{
+ "run_id": "steady-3",
+ "mode": "steady",
+ "lock_file": "/tmp/rk1828-device.lock",
+ "lock_text_while_held": "pid=9918 purpose=WO-3 R steady-3 at=2026-12-15T11:22:55",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "device_node_exists": true,
+ "started_at": "2026-12-15T11:22:55",
+ "oracle": "0x15ad8318e64ce586",
+ "health_assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "model_sha256": "4b1170d3cadb82533f4e1b000ea065a754d5c0e97b5baec294c579ba8a9ffb09",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "weight_sha256": "4b4f4c5931862ca41d4e0c2e3a0a47c1800db5b8a4b860956ea9cfaa8fea007a",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy",
+  "input_sha256": "8d2c7f3c838ac7c4c4f6b02ba454eae38e5759c786a32a890b5cea7d9d4aa78a"
+ },
+ "proxy_binary": "/usr/bin/rknn3_transfer_proxy",
+ "proxy_binary_sha256": "0528cd9785514afafbb747386117f0cd8ec643278a989492f22804f175d19e21",
+ "bpftrace": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt",
+ "bpftrace_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+ "gdb_capture_python": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_v4/gdb_capture.py",
+ "gdb_capture_python_sha256": "2c0bb71e1675fd6dfa75a4b9b012cd5fbd26c8c87890bc96b123b19009ce3021",
+ "ok": false,
+ "health_pre": {
+  "tag": "pre",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/steady-3/health-pre.log",
+  "wall_s": 1.117,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "proxy_pid": 1896,
+ "proxy_cmdline": "rknn3_transfer_proxy_e8b2b4e1 -s 0000:02:00.0",
+ "pre_pcie_mappings": [
+  {
+   "lo": "0x73a3c8000000",
+   "size": 67108864,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d017c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d01bc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d01fc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d023c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d027c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d02bc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d02fc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d033c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d037c000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d03bc000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d0bfd000",
+   "size": 1048576,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d0cfd000",
+   "size": 1048576,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d0dfd000",
+   "size": 360448,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d0e55000",
+   "size": 4096,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d0e56000",
+   "size": 4096,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d0e57000",
+   "size": 4096,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d0e58000",
+   "size": 3821568,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d3440000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d3480000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d34c0000",
+   "size": 262144,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d3500000",
+   "size": 1048576,
+   "perms": "rw-s"
+  },
+  {
+   "lo": "0x73a3d389d000",
+   "size": 262144,
+   "perms": "rw-s"
+  }
+ ],
+ "bar_base_at_start": null,
+ "error": "steady mode requires an existing 4MiB BAR0 mapping"
+}

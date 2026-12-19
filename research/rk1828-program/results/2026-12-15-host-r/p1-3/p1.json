@@ -1,0 +1,129 @@
+{
+ "tool": "WO-3 P1 steady replay v2",
+ "run_id": "3",
+ "started_at": "2026-12-15T14:11:09",
+ "oracle": "0x15ad8318e64ce586",
+ "lock_text": "pid=10585 purpose=WO-3 P1 steady-replay 3 at=2026-12-15T14:11:09",
+ "reference": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/steady-r5-4",
+ "gates": {
+  "health_post": false
+ },
+ "status": "P1_ERROR_HEALTH_FAIL",
+ "health_pre": {
+  "tag": "pre",
+  "checksum": "0x15ad8318e64ce586",
+  "exit_code": 0,
+  "ok": true,
+  "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/p1-3/health-pre.log",
+  "wall_s": 1.168,
+  "oracle": "0x15ad8318e64ce586",
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+ },
+ "proxy_pid": 2001,
+ "error": "RuntimeError('timeout waiting reply group=10 expect_msg=33 last_seen=None')",
+ "slots": {
+  "send0": {
+   "va": "0x725dd057c000",
+   "phy": "0xffe00000",
+   "size": 262144
+  },
+  "recv0": {
+   "va": "0x725dd3b10000",
+   "phy": "0xfffc0000",
+   "size": 262144
+  },
+  "send1": {
+   "va": "0x725dd053c000",
+   "phy": "0xffdc0000",
+   "size": 262144
+  },
+  "recv1": {
+   "va": "0x725dd3ad0000",
+   "phy": "0xfff80000",
+   "size": 262144
+  },
+  "send2": {
+   "va": "0x725dd04fc000",
+   "phy": "0xffd80000",
+   "size": 262144
+  },
+  "recv2": {
+   "va": "0x725dd3a90000",
+   "phy": "0xfff40000",
+   "size": 262144
+  },
+  "send3": {
+   "va": "0x725dd04bc000",
+   "phy": "0xffd40000",
+   "size": 262144
+  },
+  "recv3": {
+   "va": "0x725dd36c0000",
+   "phy": "0xfff00000",
+   "size": 262144
+  },
+  "send4": {
+   "va": "0x725dd047c000",
+   "phy": "0xffd00000",
+   "size": 262144
+  },
+  "recv4": {
+   "va": "0x725dd3680000",
+   "phy": "0xffec0000",
+   "size": 262144
+  },
+  "send5": {
+   "va": "0x725dd043c000",
+   "phy": "0xffcc0000",
+   "size": 262144
+  },
+  "recv5": {
+   "va": "0x725dd3640000",
+   "phy": "0xffe80000",
+   "size": 262144
+  },
+  "send6": {
+   "va": "0x725dd03fc000",
+   "phy": "0xffc80000",
+   "size": 262144
+  },
+  "recv6": {
+   "va": "0x725dd05bc000",
+   "phy": "0xffe40000",
+   "size": 262144
+  }
+ },
+ "device_local_dma": "0xffc40000",
+ "table_before": {
+  "hdr_5a004": 0,
+  "send_5a030": 256,
+  "send_5a048": 256,
+  "send_5a050": 37,
+  "send_5a058": 0
+ },
+ "live_last_request_header": {
+  "session": 0,
+  "magic": 831486,
+  "total_len": 0,
+  "rec_magic": 3148987052,
+  "msg_id": 23,
+  "slice_len": 0
+ },
+ "replay_ids": {
+  "previous_session": 0,
+  "previous_last_msg": 23,
+  "session": 1,
+  "request_base": 24,
+  "reply_base": 23,
+  "nested_msg": 26
+ },
+ "host_pointers": {
+  "X": "0x7906f7411000",
+  "X2": "0x7906f74112d0",
+  "delta": 720
+ },
+ "health_error": "health check after post timed out -> device wedged; stop and ask the user to power-cycle",
+ "finished_at": "2026-12-15T14:12:59"
+}

@@ -1,0 +1,301 @@
+{
+ "tool": "WO-3 P2 cold replay v5",
+ "run_id": "d2-1",
+ "started_at": "2026-12-15T18:15:05",
+ "oracle": "0x15ad8318e64ce586",
+ "lock_text": "pid=5228 purpose=WO-3a D2 traced-runner d2-1 at=2026-12-15T18:15:05",
+ "reference": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/cold-2",
+ "gates": {},
+ "status": "NO_CREATE_ACK",
+ "errors": [
+  "RuntimeError('create ACK (BAR0+0x5a001==1) not observed')"
+ ],
+ "proxy_pids": [
+  2010
+ ],
+ "proxy_pcie_maps_before": 0,
+ "snapshot_helper_pid": 5274,
+ "trace_signal_gate_t_ns": 1797329706715679799,
+ "obj_info_reads": {
+  "magic": "0x524b4550",
+  "version": 2,
+  "ver58300": 197377,
+  "ver58304": 197376,
+  "field58308": 425984,
+  "field5830c": 458752,
+  "mode": 4,
+  "submode": 32
+ },
+ "obj_info_after_ver": {
+  "ver58300": 197377,
+  "ver58304": 197376,
+  "field58308": 425984,
+  "field5830c": 458752,
+  "field58308_repeat": 425984,
+  "field5830c_repeat": 458752,
+  "mode": 4,
+  "submode": 32
+ },
+ "getver": 197377,
+ "vid": 1,
+ "bar4_2104": 3221225472,
+ "buffers": {
+  "recv": [
+   {
+    "index": 0,
+    "dma_addr": "0xfffc0000",
+    "va": "0x72e6e0f74000"
+   },
+   {
+    "index": 1,
+    "dma_addr": "0xfff80000",
+    "va": "0x72e6e0f34000"
+   },
+   {
+    "index": 2,
+    "dma_addr": "0xfff40000",
+    "va": "0x72e6dc1c0000"
+   },
+   {
+    "index": 3,
+    "dma_addr": "0xfff00000",
+    "va": "0x72e6dc180000"
+   },
+   {
+    "index": 4,
+    "dma_addr": "0xffec0000",
+    "va": "0x72e6dc140000"
+   },
+   {
+    "index": 5,
+    "dma_addr": "0xffe80000",
+    "va": "0x72e6dc100000"
+   },
+   {
+    "index": 6,
+    "dma_addr": "0xffe40000",
+    "va": "0x72e6dc0c0000"
+   }
+  ],
+  "send": [
+   {
+    "index": 0,
+    "dma_addr": "0xffe00000",
+    "va": "0x72e6dc080000"
+   },
+   {
+    "index": 1,
+    "dma_addr": "0xffdc0000",
+    "va": "0x72e6dc040000"
+   },
+   {
+    "index": 2,
+    "dma_addr": "0xffd80000",
+    "va": "0x72e6dc000000"
+   },
+   {
+    "index": 3,
+    "dma_addr": "0xffd40000",
+    "va": "0x72e6dbfc0000"
+   },
+   {
+    "index": 4,
+    "dma_addr": "0xffd00000",
+    "va": "0x72e6dbf80000"
+   },
+   {
+    "index": 5,
+    "dma_addr": "0xffcc0000",
+    "va": "0x72e6dbf40000"
+   },
+   {
+    "index": 6,
+    "dma_addr": "0xffc80000",
+    "va": "0x72e6dbf00000"
+   }
+  ]
+ },
+ "expected_addrs_match": {
+  "recv": true,
+  "send": true
+ },
+ "table_readback": {
+  "header": "0100000000000000070000000700000000000400000000000000040000000000",
+  "send": [
+   {
+    "va": "0x72e6dc080000",
+    "phys": "0xffe00000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dc040000",
+    "phys": "0xffdc0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dc000000",
+    "phys": "0xffd80000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dbfc0000",
+    "phys": "0xffd40000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dbf80000",
+    "phys": "0xffd00000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dbf40000",
+    "phys": "0xffcc0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dbf00000",
+    "phys": "0xffc80000",
+    "ep": "0x0",
+    "flag": 0
+   }
+  ],
+  "recv": [
+   {
+    "va": "0x72e6e0f74000",
+    "phys": "0xfffc0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6e0f34000",
+    "phys": "0xfff80000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dc1c0000",
+    "phys": "0xfff40000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dc180000",
+    "phys": "0xfff00000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dc140000",
+    "phys": "0xffec0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dc100000",
+    "phys": "0xffe80000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x72e6dc0c0000",
+    "phys": "0xffe40000",
+    "ep": "0x0",
+    "flag": 0
+   }
+  ]
+ },
+ "snapshots": [
+  {
+   "label": "pre_raise",
+   "reason": "before RAISE_IRQ_USER ioctl",
+   "json": "snapshots/snap_pre_raise.json",
+   "t_request_ns": 1797329746841057323,
+   "t_response_ns": 1797329746962282007,
+   "delta_from_anchor_ms": null,
+   "files": {
+    "bar0_0x58000": "6d1f02d631f491d93302f82a0112cf11a7b1f682c4e4714a68f3530b8961fe29",
+    "bar0_0x59000": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "bar0_0x5a000": "cd443337fc2a9cd90cd166f32609860094d0cd00d5c72e07c39ac10206d3f58d",
+    "bar2_0x40000_0x58000": "9706f2effef62a6dcae5009a3d774cf97042e124667752bab725cff89daee9cf",
+    "bar4_0x2000": "1ee1eca1ae363b114922a64a9dacaa2b900458c4d573b0d73ceb027bc872dd38",
+    "config": "3286e5437aed40b2254e3db562503f97eaea5d5803c70453d133d94909641dab"
+   },
+   "ulog_active_header_magic": "0x52424248",
+   "ulog_strings_file": "snapshots/snap_pre_raise_ulog_strings.txt"
+  },
+  {
+   "label": "raise_plus_50ms",
+   "reason": "RAISE+50ms elapsed",
+   "json": "snapshots/snap_raise_plus_50ms.json",
+   "t_request_ns": 1797329747081550558,
+   "t_response_ns": 1797329747203002699,
+   "delta_from_anchor_ms": 56.96366,
+   "files": {
+    "bar0_0x58000": "736f87a07d3838ee67586da2cd4a820ec7152c54fba6bf2cfcbea67309673f9b",
+    "bar0_0x59000": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "bar0_0x5a000": "cd443337fc2a9cd90cd166f32609860094d0cd00d5c72e07c39ac10206d3f58d",
+    "bar2_0x40000_0x58000": "9706f2effef62a6dcae5009a3d774cf97042e124667752bab725cff89daee9cf",
+    "bar4_0x2000": "1ee1eca1ae363b114922a64a9dacaa2b900458c4d573b0d73ceb027bc872dd38",
+    "config": "73c6bbe0278cd473691fb71cd661d24a634847834b7c14941c590b4fad75da0b"
+   },
+   "ulog_active_header_magic": "0x52424248",
+   "ulog_strings_file": "snapshots/snap_raise_plus_50ms_ulog_strings.txt"
+  },
+  {
+   "label": "raise_plus_3s",
+   "reason": "RAISE+3s timeout/end",
+   "json": "snapshots/snap_raise_plus_3s.json",
+   "t_request_ns": 1797329750041305242,
+   "t_response_ns": 1797329750160693342,
+   "delta_from_anchor_ms": 3016.718344,
+   "files": {
+    "bar0_0x58000": "2e33e83955746fadc0115b27a0685db667f5a6104eb1a65153e54623633ddd21",
+    "bar0_0x59000": "6bc2d88623fcb908edbcce1ea55fa73bd82b32518927ba9ae7d0a1b95f5e57e2",
+    "bar0_0x5a000": "cd443337fc2a9cd90cd166f32609860094d0cd00d5c72e07c39ac10206d3f58d",
+    "bar2_0x40000_0x58000": "9706f2effef62a6dcae5009a3d774cf97042e124667752bab725cff89daee9cf",
+    "bar4_0x2000": "1ee1eca1ae363b114922a64a9dacaa2b900458c4d573b0d73ceb027bc872dd38",
+    "config": "49ca2dd2e5e11f3afc44ddcbac079dd2e925c5f0e475d702da870c190be66447"
+   },
+   "ulog_active_header_magic": "0x52424248",
+   "ulog_strings_file": "snapshots/snap_raise_plus_3s_ulog_strings.txt"
+  }
+ ],
+ "raise_timing": {
+  "t_raise_start_ns": 1797329747024586898,
+  "t_raise_return_ns": 1797329747025839166
+ },
+ "create_ack": false,
+ "create_ack_time_ns": null,
+ "create_ack_wait_s": 3.195392,
+ "post_ack_ep_fields": {
+  "send_ep": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0"
+  ],
+  "recv_ep": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0"
+  ]
+ },
+ "host_pointers": {
+  "X": "0x72e6dbe00000",
+  "X2": "0x72e6dbe002d0",
+  "delta": 720
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "work_order": "WO-3-host-runtime",
+ "phase": "R steady-state capture v4 (clean repeat)",
+ "window": "steady-3",
+ "mode": "steady",
+ "purpose": "WO-3 R steady-3",
+ "status": "frozen before steady-3; v4 only fixes runner SIGINT classification in gdb cleanup",
+ "device_node": "/dev/pcie-rkep-0000:02:00.0",
+ "lock": "tools/rk1828_device_lock.py --purpose 'WO-3 R steady-3' --wait 180 -- scripts_v4/capture_runner.py --mode steady",
+ "health": {
+  "pre": "untraced oracle required",
+  "traced": "one model_test must hit oracle",
+  "post": "untraced oracle required",
+  "failure": "stop"
+ },
+ "assets": {
+  "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+  "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+  "input": "results/2026-11-20-hw/input-fixed-20261120.npy",
+  "oracle": "0x15ad8318e64ce586"
+ },
+ "trace_kernel": {
+  "script": "results/2026-12-15-host-r/scripts/trace_kernel.bt",
+  "script_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840"
+ },
+ "gdb_capture": {
+  "script": "results/2026-12-15-host-r/scripts_v4/gdb_capture.py",
+  "script_sha256": "2c0bb71e1675fd6dfa75a4b9b012cd5fbd26c8c87890bc96b123b19009ce3021",
+  "capture_runner_sha256": "b13a55f93d04375c60fa101a16eda15b95ede2eabaa5cc2cfc55fc388e20e4cf",
+  "ioctl_plt": "0x406ab0",
+  "mmap_return_breakpoints": [
+   "0x41edaa",
+   "0x4211fa",
+   "0x4461cc",
+   "0x452686",
+   "0x452d99",
+   "0x453096",
+   "0x45329d",
+   "0x457cb2",
+   "0x45870a",
+   "0x458fd8",
+   "0x459d90"
+  ],
+  "bar0_watch_offsets": [
+   "0x58000",
+   "0x59000",
+   "0x5a000"
+  ],
+  "method": "same page trap v3; runner SIGINT recorded as runner_sigint, not an error; pages restored in finally"
+ },
+ "outputs": [
+  "run.json",
+  "health-pre.log",
+  "health-post.log",
+  "model_test.log",
+  "traced_rt_output0.npy",
+  "raw-bpftrace.log",
+  "raw-bpftrace.stderr",
+  "raw-gdb.log",
+  "gdb_ready.json",
+  "gdb_bar_state.json",
+  "gdb_config.json",
+  "gdb_ioctl.jsonl",
+  "gdb_bar.jsonl",
+  "gdb_cleanup.json",
+  "dma/"
+ ],
+ "stop_conditions": [
+  "health/oracle fail or device node missing",
+  "gdb cleanup not restored or unexpected fault",
+  "lock not held / another client active"
+ ]
+}

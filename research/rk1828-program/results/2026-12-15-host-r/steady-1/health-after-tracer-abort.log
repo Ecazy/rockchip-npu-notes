@@ -1,0 +1,11 @@
+E NPUTransfer(56946): All 10 retry attempts failed for spec=local:transfer_proxy3_native_e8b2b4e1E RKNNAPI(56946): rknn3_init,  server connect fail!  ret = -4(ERROR_NO_DEVICE)!Decryption key: not provided, loading as plain model
+shape_id: 0
+enable_output_checksum: 1
+Model load: path (rknn3_load_model_from_path)
+Golden output paths not provided, skipping cosine similarity
+Found 1 RK182X devices
+  Device 0: transfer_type=PCIE, id=0000:02:00.0
+Info: Only one device found (id=0000:02:00.0), init_extend can be NULL
+
+
+rknn3_init failed! ret=-10

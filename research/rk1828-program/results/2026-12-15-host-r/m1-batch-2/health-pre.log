@@ -1,0 +1,62 @@
+Decryption key: not provided, loading as plain model
+shape_id: 0
+enable_output_checksum: 1
+Model load: path (rknn3_load_model_from_path)
+Golden output paths not provided, skipping cosine similarity
+Found 1 RK182X devices
+  Device 0: transfer_type=PCIE, id=0000:02:00.0
+Info: Only one device found (id=0000:02:00.0), init_extend can be NULL
+rknn3_init success, cost 881.455 ms
+Device Memory Info: total=18 MB, free=18 MB
+  Node 0: total=639 MB, free=639 MB
+  Node 1: total=639 MB, free=639 MB
+  Node 2: total=619 MB, free=619 MB
+  Node 3: total=639 MB, free=639 MB
+  Node 4: total=619 MB, free=619 MB
+  Node 5: total=614 MB, free=614 MB
+  Node 6: total=639 MB, free=639 MB
+  Node 7: total=639 MB, free=639 MB
+model_path=/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn, weight_path=/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight
+rknn3_load_model_from_path success, cost 3.061 ms
+Core number: 1
+rknn3_model_init success, cost 38.299 ms
+Custom String: 
+KV cache page info: core_id=0, max_request_num=1, n_cache_types=0
+Core 0 allocation info: kvcache_size=0
+No KV cache memory is required by this model
+Model supports 1 shape combinations
+Current shape ID: 0
+Shape 0 (ID: 0) [Default]:
+  Input 0 (input): [1, 224, 224, 3] Aligned size: 150528 bytes
+input tensors:
+  name=input, n_dims=4, shape=[1, 224, 224, 3], stride=[150528, 672, 3, 1], aligned_size=150528, layout=NHWC, dtype=UINT8, qnt_type=PER_LAYER_ASYMMETRIC, scale=0.01866, zero_point=-14
+output tensors:
+  name=output, n_dims=2, shape=[1, 1000], stride=[1000, 1], aligned_size=1024, layout=UNDEFINED, dtype=INT8, qnt_type=PER_LAYER_ASYMMETRIC, scale=0.14192, zero_point=-55
+Input 0 size check passed: 150528 elements
+Input[0] first values (type: 3):
+[0] UINT8: 129
+[1] UINT8: 198
+[2] UINT8: 188
+[3] UINT8: 1
+[4] UINT8: 253
+[5] UINT8: 168
+[6] UINT8: 253
+[7] UINT8: 54
+[8] UINT8: 205
+[9] UINT8: 74
+Running model 1 times...
+Loop 1 output[0] baseline checksum: 0x15ad8318e64ce586
+loop 1: input sync 1.096 ms, run 3.042 ms, output sync 0.466 ms, total 4.604 ms
+All 1 loops completed successfully
+Average input sync time: 1.096 ms
+Average model run time: 3.042 ms
+Average output sync time: 0.466 ms
+Average total time per loop: 4.604 ms
+Saved output[0] to rt_output0.npy
+Output 0 top5:
+  [644]: 6.386537
+  [904]: 5.960768
+  [971]: 5.534998
+  [446]: 4.967307
+  [898]: 4.683460
+rknn3_destroy success, cost 1.652 ms

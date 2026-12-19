@@ -1,0 +1,442 @@
+{
+  "tool": "WO-3 Stage C2 & C3 hardware acceptance",
+  "purpose": "WO-3 Stage C2/C3 acceptance 2026-12-16-wo3-stage-c-v4",
+  "lock_text": "pid=6661 purpose=WO-3 Stage C2/C3 acceptance 2026-12-16-wo3-stage-c-v4 at=2026-12-16T11:14:53",
+  "started_at": "2026-12-16T11:14:53",
+  "gates": {
+    "G2": true,
+    "G3": true,
+    "G1": true,
+    "C3": true
+  },
+  "status": "STAGE_C_ALL_PASS",
+  "pre_health": {
+    "tag": "pre",
+    "checksum": "0x15ad8318e64ce586",
+    "exit_code": 0,
+    "ok": true,
+    "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3-stage-c-v4/health-pre.log",
+    "wall_s": 1.067,
+    "oracle": "0x15ad8318e64ce586",
+    "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+    "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+    "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "c2_g2": {
+    "pass": true,
+    "bytes": 1024,
+    "fnv1a64": "0x15ad8318e64ce586",
+    "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "expected_sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7",
+    "cycle": {
+      "cycle": 0,
+      "vid": 2,
+      "session_id": "0x1a33a601",
+      "ctx_handle": "0x5409a4ee0",
+      "rpc_calls": 14,
+      "reply_msg_id_range": [
+        460,
+        473
+      ],
+      "elapsed_ms": 119.01,
+      "output_fnv1a64": [
+        "0x15ad8318e64ce586"
+      ],
+      "output_sha256": [
+        "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      ]
+    }
+  },
+  "c2_g3": {
+    "pass": true,
+    "x1": {
+      "bytes": 36864,
+      "byte_equal_vendor": true,
+      "observed_sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+      "vendor_sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58",
+      "fnv1a64": "0xd349d3a418e24cc4",
+      "cycle": {
+        "cycle": 0,
+        "vid": 2,
+        "session_id": "0x1a355c01",
+        "ctx_handle": "0x5409a4f10",
+        "rpc_calls": 14,
+        "reply_msg_id_range": [
+          477,
+          490
+        ],
+        "elapsed_ms": 89.19,
+        "output_fnv1a64": [
+          "0xd349d3a418e24cc4"
+        ],
+        "output_sha256": [
+          "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+        ]
+      }
+    },
+    "x2": {
+      "bytes": 36864,
+      "byte_equal_vendor": true,
+      "observed_sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4",
+      "vendor_sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4",
+      "fnv1a64": "0x86c36ae4b082a938",
+      "cycle": {
+        "cycle": 0,
+        "vid": 2,
+        "session_id": "0x1a36ec01",
+        "ctx_handle": "0x5409a4f60",
+        "rpc_calls": 14,
+        "reply_msg_id_range": [
+          494,
+          507
+        ],
+        "elapsed_ms": 87.95,
+        "output_fnv1a64": [
+          "0x86c36ae4b082a938"
+        ],
+        "output_sha256": [
+          "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+        ]
+      }
+    },
+    "outputs_distinct_between_x1_and_x2": true
+  },
+  "c3_resource_audit": {
+    "device_holders": [
+      {
+        "pid": 1898,
+        "fd": "9",
+        "cmdline": "rknn3_transfer_proxy_e8b2b4e1 -s 0000:02:00.0"
+      }
+    ],
+    "non_proxy_holders": [],
+    "bar0_task1_init": 1,
+    "bar0_task2_init": 0,
+    "bar0_task2_ack": 0,
+    "err_event_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "err_event_nonzero": {},
+    "clean": true
+  },
+  "post_health": {
+    "tag": "post",
+    "checksum": "0x15ad8318e64ce586",
+    "exit_code": 0,
+    "ok": true,
+    "log": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-16-wo3-stage-c-v4/health-post.log",
+    "wall_s": 1.125,
+    "oracle": "0x15ad8318e64ce586",
+    "model": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.rknn",
+    "weight": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk182x-re/refs/models/mobilenet_v2_v120.weight",
+    "input": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-11-20-hw/input-fixed-20261120.npy"
+  },
+  "c3_20x": {
+    "pass": true,
+    "count": 20,
+    "vids_observed": [
+      2
+    ],
+    "runs": [
+      {
+        "run_idx": 0,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a3f6f01",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          511,
+          524
+        ],
+        "elapsed_ms": 119.58,
+        "wall_ms": 165.35,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 1,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a461701",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          528,
+          541
+        ],
+        "elapsed_ms": 121.21,
+        "wall_ms": 176.71,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 2,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a47c801",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          545,
+          558
+        ],
+        "elapsed_ms": 120.42,
+        "wall_ms": 172.67,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 3,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a4c7401",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          562,
+          575
+        ],
+        "elapsed_ms": 120.57,
+        "wall_ms": 175.4,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 4,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a552501",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          579,
+          592
+        ],
+        "elapsed_ms": 118.67,
+        "wall_ms": 174.13,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 5,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a56d501",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          596,
+          609
+        ],
+        "elapsed_ms": 117.42,
+        "wall_ms": 166.63,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 6,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a5e7701",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          613,
+          626
+        ],
+        "elapsed_ms": 120.43,
+        "wall_ms": 173.36,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 7,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a642901",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          630,
+          643
+        ],
+        "elapsed_ms": 118.41,
+        "wall_ms": 174.9,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 8,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a65e301",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          647,
+          660
+        ],
+        "elapsed_ms": 118.25,
+        "wall_ms": 175.26,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 9,
+        "workload": "mobilenet",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a6d8901",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          664,
+          677
+        ],
+        "elapsed_ms": 117.74,
+        "wall_ms": 175.95,
+        "sha256": "fc474f327f094446e5137e2a603498802e8b9ae8c74436048b3fa241035693e7"
+      },
+      {
+        "run_idx": 10,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a733301",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          681,
+          694
+        ],
+        "elapsed_ms": 89.03,
+        "wall_ms": 143.23,
+        "sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+      },
+      {
+        "run_idx": 11,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a75bc01",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          698,
+          711
+        ],
+        "elapsed_ms": 87.95,
+        "wall_ms": 136.0,
+        "sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+      },
+      {
+        "run_idx": 12,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a764c01",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          715,
+          728
+        ],
+        "elapsed_ms": 86.47,
+        "wall_ms": 142.43,
+        "sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+      },
+      {
+        "run_idx": 13,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a85d801",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          732,
+          745
+        ],
+        "elapsed_ms": 88.62,
+        "wall_ms": 141.82,
+        "sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+      },
+      {
+        "run_idx": 14,
+        "workload": "s0_x1",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a866201",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          749,
+          762
+        ],
+        "elapsed_ms": 92.34,
+        "wall_ms": 141.29,
+        "sha256": "cecabe2cbc7450bc539d5f0a52bee926aabc7bfde56fa31acf26ef3a799eea58"
+      },
+      {
+        "run_idx": 15,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a87fb01",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          766,
+          779
+        ],
+        "elapsed_ms": 91.48,
+        "wall_ms": 151.85,
+        "sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+      },
+      {
+        "run_idx": 16,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a889301",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          783,
+          796
+        ],
+        "elapsed_ms": 91.7,
+        "wall_ms": 152.56,
+        "sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+      },
+      {
+        "run_idx": 17,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a952701",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          800,
+          813
+        ],
+        "elapsed_ms": 92.18,
+        "wall_ms": 148.25,
+        "sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+      },
+      {
+        "run_idx": 18,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a96bb01",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          817,
+          830
+        ],
+        "elapsed_ms": 92.42,
+        "wall_ms": 147.78,
+        "sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+      },
+      {
+        "run_idx": 19,
+        "workload": "s0_x2",
+        "byte_exact": true,
+        "vid": 2,
+        "session_id": "0x1a975401",
+        "ctx_handle": "0x5409a4f60",
+        "reply_msg_id_range": [
+          834,
+          847
+        ],
+        "elapsed_ms": 92.13,
+        "wall_ms": 152.51,
+        "sha256": "44859b4f435a799f96916902331076de86034cf0b8fbc328a08e74a540bf13e4"
+      }
+    ]
+  },
+  "finished_at": "2026-12-16T11:14:59"
+}

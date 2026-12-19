@@ -1,0 +1,19 @@
+[New LWP 2081]
+[New LWP 2041]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x000073a3d32ec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffd30ae79f0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+
+warning: 78	../sysdeps/unix/sysv/linux/clock_nanosleep.c: No such file or directory
+Breakpoint 1 at 0x406ab0
+Breakpoint 2 at 0x41edaa
+Breakpoint 3 at 0x4211fa
+[New Thread 0x73a3d0bfc6c0 (LWP 8354)]
+[New Thread 0x73a3c7fff6c0 (LWP 8357)]
+[New Thread 0x73a3c77fe6c0 (LWP 8358)]
+[New Thread 0x73a3c6ffd6c0 (LWP 8359)]
+
+Thread 1 "rknn3_transfer_" received signal SIGINT, Interrupt.
+0x000073a3d32ec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffd30ae79f0, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+78	in ../sysdeps/unix/sysv/linux/clock_nanosleep.c
+[Inferior 1 (process 1896) detached]

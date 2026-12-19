@@ -1,0 +1,11 @@
+=== [M1] Pre-window vendor health oracle ===
+=== [M1] Running M1-C0-dynamic-vid-teardown (session=0x3100) ===
+{"variant": "M1-C0-dynamic-vid-teardown", "status": "PASS", "vid": 2, "session_id": "0x3100", "reply_msg_ids": [23, 45], "gates": {"G1": true, "G2": true}, "replies": 23, "fnv": "0x15ad8318e64ce586", "elapsed_ms": 153.17, "errors": []}
+=== [M1] Running M1-C1-minimal-bars-ioctls (session=0x3101) ===
+{"variant": "M1-C1-minimal-bars-ioctls", "status": "PASS", "vid": 2, "session_id": "0x3101", "reply_msg_ids": [46, 68], "gates": {"G1": true, "G2": true}, "replies": 23, "fnv": "0x15ad8318e64ce586", "elapsed_ms": 143.61, "errors": []}
+=== [M1] Running M1-C2-minimal-mmio-3bufs (session=0x3102) ===
+{"variant": "M1-C2-minimal-mmio-3bufs", "status": "PASS", "vid": 2, "session_id": "0x3102", "reply_msg_ids": [69, 91], "gates": {"G1": true, "G2": true}, "replies": 23, "fnv": "0x15ad8318e64ce586", "elapsed_ms": 118.74, "errors": []}
+=== [M1] Running M1-C3-drop-6-diag-rpcs (session=0x3103) ===
+{"variant": "M1-C3-drop-6-diag-rpcs", "status": "PASS", "vid": 2, "session_id": "0x3103", "reply_msg_ids": [92, 108], "gates": {"G1": true, "G2": true}, "replies": 17, "fnv": "0x15ad8318e64ce586", "elapsed_ms": 115.83, "errors": []}
+=== [M1] Running M1-C4-drop-io-attr-query (session=0x3104) ===
+{"variant": "M1-C4-drop-io-attr-query", "status": "ERROR", "vid": 2, "session_id": "0x3104", "reply_msg_ids": null, "gates": null, "replies": null, "fnv": null, "elapsed_ms": null, "errors": ["TimeoutError('send_slot[0] flag timeout gi=4 ti=0')"]}

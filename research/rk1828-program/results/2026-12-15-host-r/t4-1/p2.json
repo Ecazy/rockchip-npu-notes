@@ -1,0 +1,42 @@
+{
+ "tool": "WO-3b T4/T5 cold replay v9 (single-variable ELBI 0xe10+0xe20 fix, no wide BAR4 snapshot)",
+ "run_id": "t4-1",
+ "started_at": "2026-12-16T08:51:34",
+ "oracle": "0x15ad8318e64ce586",
+ "lock_text": "pid=4624 purpose=WO-3b T4 cold single-variable v9 t4-1 at=2026-12-16T08:51:34",
+ "reference": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/cold-2",
+ "gates": {},
+ "status": "P2_ERROR",
+ "errors": [
+  "RuntimeError('ALLOC returned dma_addr=0')"
+ ],
+ "proxy_pids": [
+  1901
+ ],
+ "proxy_pcie_maps_before": 0,
+ "obj_info_reads": {
+  "magic": "0x524b4550",
+  "version": 2,
+  "ver58300": 197377,
+  "ver58304": 197376,
+  "field58308": 425984,
+  "field5830c": 458752,
+  "mode": 4,
+  "submode": 32
+ },
+ "obj_info_after_ver": {
+  "ver58300": 197377,
+  "ver58304": 197376,
+  "field58308": 425984,
+  "field5830c": 458752,
+  "field58308_repeat": 425984,
+  "field5830c_repeat": 458752,
+  "mode": 4,
+  "submode": 32
+ },
+ "getver": 197377,
+ "vid": 1,
+ "bar4_2104": 3221225472,
+ "create_ack": null,
+ "saved_at": "2026-12-16T08:51:34"
+}

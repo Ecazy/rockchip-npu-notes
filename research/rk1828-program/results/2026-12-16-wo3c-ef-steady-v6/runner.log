@@ -1,0 +1,47 @@
+=== [Pre-Health] Running vendor health oracle ===
+=== [Stage E1] Verifying 5 diverse vendor-compiled containers byte-for-byte ===
+  [E1] conv3x3_w8a8_qdq         W=    6144 outs=[1024] exact=True
+  [E1] nup_vendor               W= 1769984 outs=[860160] exact=True
+  [E1] s5_3in_fp16              W=  278528 outs=[322560] exact=True
+  [E1] s1qkv_3out_fp16          W= 1107968 outs=[322560, 107520, 107520] exact=True
+  [E1] layerfinal_2in_3out_7m4  W= 7367680 outs=[322560, 322560, 322560] exact=True
+=== [Stage E2] Verifying core_mask 0x1/0x2/0x4/0x8 and combinations ===
+  [E2] mobilenet          core_mask=0x1  exact=True
+  [E2] nup_vendor         core_mask=0x1  exact=True
+  [E2] mobilenet          core_mask=0x2  exact=True
+  [E2] nup_vendor         core_mask=0x2  exact=True
+  [E2] mobilenet          core_mask=0x4  exact=True
+  [E2] nup_vendor         core_mask=0x4  exact=True
+  [E2] mobilenet          core_mask=0x8  exact=True
+  [E2] nup_vendor         core_mask=0x8  exact=True
+  [E2] dual_pipeline_2core core_mask=0x3  exact=True
+  [E2] dual_pipeline_2core core_mask=0x6  exact=True
+  [E2] dual_pipeline_2core core_mask=0xc  exact=True
+  [E2] mobilenet          core_mask=0x3  reject_parity=True (vendor_rc=5, ours_rc=1)
+  [E2] mobilenet          core_mask=0x5  reject_parity=True (vendor_rc=5, ours_rc=1)
+  [E2] mobilenet          core_mask=0xf  reject_parity=True (vendor_rc=5, ours_rc=1)
+  [E2] dual_pipeline_2core core_mask=0x5  reject_parity=True (vendor_rc=5, ours_rc=2)
+  [E2] dual_pipeline_2core core_mask=0xf  reject_parity=True (vendor_rc=5, ours_rc=2)
+=== [Stage E3] Verifying 4 bounded error-handling & destroy-barrier cases on hardware ===
+  [E3] bad_container        pass=True elapsed=80.65ms caught=ValueError('invalid .rknn container: missing RKNX magic')
+  [E3] input_size_mismatch  pass=True elapsed=90.56ms caught=ValueError("input input[0] size mismatch for tensor 'x': got 17 B, expected [49152] B")
+  [E3] firmware_no_reply    pass=True elapsed=311.17ms caught=TimeoutError('timeout waiting for SEND reply (got 0/None B)')
+  [E3] rpc_timeout          pass=True elapsed=181.51ms caught=TimeoutError('timeout waiting for SEND reply (got 0/None B)')
+=== [Stage E5] Verifying singleton active-client mutual exclusion on hardware ===
+  [E5] pass=True second_rc=1
+=== [Stage E4] Long-haul: 1000 runs in-process + 100 subprocesses ===
+  [E4 in-proc] 250/1000 exact
+  [E4 in-proc] 500/1000 exact
+  [E4 in-proc] 750/1000 exact
+  [E4 in-proc] 1000/1000 exact
+  [E4 subproc] 25/100 exact
+  [E4 subproc] 50/100 exact
+  [E4 subproc] 75/100 exact
+  [E4 subproc] 100/100 exact
+=== [Stage F] Interleaved benchmark (32 pairs x 4 models) ===
+  [F1] mobilenet_v2             submit->out vendor=4.390ms ours=4.629ms diff=+0.231ms p=5e-05
+  [F1] s0_selfbuilt             submit->out vendor=1.110ms ours=1.901ms diff=+0.793ms p=5e-05
+  [F1] nup_vendor               submit->out vendor=7.303ms ours=6.754ms diff=-0.385ms p=0.0038
+  [F1] layerfinal_2in_3out_7m4  submit->out vendor=26.516ms ours=24.641ms diff=-1.650ms p=5e-05
+=== [Post-Health] Running vendor health oracle ===
+=== [Stage E + F] Finished: STAGE_E_AND_F_ALL_PASS ===

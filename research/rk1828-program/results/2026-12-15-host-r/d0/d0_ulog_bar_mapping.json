@@ -1,0 +1,378 @@
+{
+ "tool": "analyze_ulog.py",
+ "image": "/usr/lib/firmware/rknn3_rk1820.img",
+ "image_sha256": "fb911b6d9c33f8fbe74600ab66a28a8fb1e34ef924787cb080273b30fb9da7e5",
+ "subsoc_payload_sha256": "cd05dcf881cc69aef48e27cd39b4e68c067c27a142ab8e831171195392f55963",
+ "subsoc_payload_len": 2298880,
+ "firmware_base": "0x540080000",
+ "base_evidence": [
+  {
+   "label": "rk_ulog_backend_init name pointer",
+   "kind": "string",
+   "literal_pool_file_offset": "0x907b8",
+   "literal_value": "0x5402612d8",
+   "expected_value_with_base_0x540080000": "0x5402612d8",
+   "target_file_offset_at_that_base": "0x1e12d8",
+   "match": true,
+   "target_detail": "rk_ulog_backend_init"
+  },
+  {
+   "label": "cc_kernel_api_probe name pointer",
+   "kind": "string",
+   "literal_pool_file_offset": "0x12298",
+   "literal_value": "0x54025bec0",
+   "expected_value_with_base_0x540080000": "0x54025bec0",
+   "target_file_offset_at_that_base": "0x1dbec0",
+   "match": true,
+   "target_detail": "cc_kernel_api_probe"
+  },
+  {
+   "label": "dmesg command name pointer",
+   "kind": "string",
+   "literal_pool_file_offset": "0x286c8",
+   "literal_value": "0x54025d0d8",
+   "expected_value_with_base_0x540080000": "0x54025d0d8",
+   "target_file_offset_at_that_base": "0x1dd0d8",
+   "match": true,
+   "target_detail": "dmesg"
+  },
+  {
+   "label": "ulog.init_ok shell variable name pointer",
+   "kind": "string",
+   "literal_pool_file_offset": "0x88d48",
+   "literal_value": "0x540226888",
+   "expected_value_with_base_0x540080000": "0x540226888",
+   "target_file_offset_at_that_base": "0x1a6888",
+   "match": true,
+   "target_detail": "ulog.init_ok"
+  },
+  {
+   "label": "literal call target used by function at 0x17df0",
+   "kind": "code",
+   "literal_pool_file_offset": "0x17dc0",
+   "literal_value": "0x5401d68d0",
+   "expected_value_with_base_0x540080000": "0x5401d68d0",
+   "target_file_offset_at_that_base": "0x1568d0",
+   "match": true,
+   "target_detail": "41112946814506e4"
+  },
+  {
+   "label": "ulog backend context global pointer in 0x289b0 literal pool",
+   "kind": "data",
+   "literal_pool_file_offset": "0x28988",
+   "literal_value": "0x5402aee40",
+   "expected_value_with_base_0x540080000": "0x5402aee40",
+   "target_file_offset_at_that_base": "0x22ee40",
+   "match": true,
+   "target_detail": "file_offset=0x22ee40"
+  },
+  {
+   "label": "ringbuffer_init function literal in 0x289b0",
+   "kind": "code",
+   "literal_pool_file_offset": "0x28990",
+   "literal_value": "0x540140f50",
+   "expected_value_with_base_0x540080000": "0x540140f50",
+   "target_file_offset_at_that_base": "0xc0f50",
+   "match": true,
+   "target_detail": "01110b5991f82e89"
+  }
+ ],
+ "note_on_old_base": "Old CORE1 notes used 0x2a00400 only as a convenient constant for PC-relative xrefs; all links there are PC-relative and base-agnostic. Absolute literal-pool pointers (strings, functions, data) only resolve inside the payload and point at code/string/data under base 0x540080000.",
+ "stream_evidence": {
+  "dmesg_help_string": {
+   "va": "0x5402193a8",
+   "text": "dmesg -- dump ringbuffer of ulog backend\n"
+  },
+  "ulog_init_log_format": {
+   "va": "0x540228bb0",
+   "text": "cpu%d: ulog backend init, time = %ld.%06ld\n"
+  },
+  "dmesg_command_words": [
+   {
+    "pool_file_offset": "0x28670",
+    "value": "0x5402aee40",
+    "meaning": "ulog context global pointer loaded by dmesg handler code around 0x2877a"
+   },
+   {
+    "pool_file_offset": "0x286f0",
+    "value": "0x5402aee80",
+    "meaning": "rt_ringbuffer struct address loaded by dmesg handler code around 0x2873a"
+   }
+  ]
+ },
+ "rk_ulog_backend_init": {
+  "entry_va": "0x5401107f0",
+  "entry_file_offset": "0x907f0",
+  "name_string_va": "0x5402612d8",
+  "name_string_file_offset": "0x1e12d8",
+  "name_pointer_literal_pool": "0x907b8",
+  "region_constants": {
+   "a_base": {
+    "auipc_file_offset": "0x90804",
+    "ld_file_offset": "0x90808",
+    "literal_pool_file_offset": "0x90778",
+    "literal_value": "0x120004c000",
+    "literal_value_offset": null
+   },
+   "b_base": {
+    "auipc_file_offset": "0x9080c",
+    "ld_file_offset": "0x90810",
+    "literal_pool_file_offset": "0x90780",
+    "literal_value": "0x1200040000",
+    "literal_value_offset": null
+   },
+   "b_again": {
+    "auipc_file_offset": "0x90886",
+    "ld_file_offset": "0x9088a",
+    "literal_pool_file_offset": "0x907d0",
+    "literal_value": "0x120004c000",
+    "literal_value_offset": null
+   }
+  },
+  "slot_size_derivation": {
+   "span": "0x120004c000 - 0x1200040000 = 0x0000c000 (49152)",
+   "magic_multiplier": "0x0aaaaaab-style reciprocal + srli 0x21",
+   "result_before_align": "0x4000",
+   "after_andi_minus4": "0x4000",
+   "conclusion": "three cores, 0x4000 bytes per core slot; bank A [0x1200040000,0x120004c000), bank B [0x120004c000,0x1200058000)"
+  },
+  "core_id_probe": {
+   "function_va": "0x540115890",
+   "file_offset": "0x95890",
+   "code": "li a0,1; ret  (bytes 0545 8280)",
+   "used_for": "rk_ulog_backend_init saves a0 into s1, subtracts 1 for slot index; this subsoc image therefore takes index 0 (subsoc) at slot offset 0x0"
+  },
+  "call_sequence_file_offsets": [
+   {
+    "call_file_offset": "0x907f4",
+    "target_va": "0x540115890",
+    "target_file_offset": "0x95890",
+    "role": "get core id -> 1"
+   },
+   {
+    "call_file_offset": "0x90830",
+    "target_va": "0x5400bd200",
+    "target_file_offset": "0x3d200",
+    "role": "time sample for init log"
+   },
+   {
+    "call_file_offset": "0x9086e",
+    "target_va": "0x54015b480",
+    "target_file_offset": "0xdb480",
+    "role": "log print 'cpu%d: ulog backend init...'"
+   },
+   {
+    "call_file_offset": "0x90892",
+    "target_va": "0x5400a8c20",
+    "target_file_offset": "0x28c20",
+    "role": "validate magic, copy bank A header/content to bank B"
+   },
+   {
+    "call_file_offset": "0x908ae",
+    "target_va": "0x5400a89b0",
+    "target_file_offset": "0x289b0",
+    "role": "clear/initialize bank A slot and register 'rbpercore' backend"
+   },
+   {
+    "call_file_offset": "0x908b8",
+    "target_va": "0x5400a8e80",
+    "target_file_offset": "0x28e80",
+    "role": "write 0 to global at 0x54029bed8"
+   }
+  ],
+  "addresses_in_slot_builder": {
+   "function_va": "0x5400a89b0",
+   "function_file_offset": "0x289b0",
+   "memset_helper_va": "0x54015ae90",
+   "memcpy_helper_va": "0x54015b270",
+   "context_literal_pool_file_offset": "0x28988",
+   "context_va": "0x5402aee40",
+   "context_file_offset": "0x22ee40",
+   "ringbuffer_init_call": {
+    "call_file_offset": "0x28a30",
+    "target_va": "0x540140f50",
+    "target_file_offset": "0xc0f50",
+    "target_name_evidence": {
+     "string": "rt_ringbuffer_init",
+     "string_va": "0x5402673d0",
+     "literal_pool_file_offset": "0xc0f30",
+     "literal_value": "0x5402673d0",
+     "target_va": "0x540140f50"
+    },
+    "arg0_ringbuffer_struct_va": "0x5402aee80",
+    "arg1_buffer_va": "0x1200040014",
+    "arg2_requested_size": "0x00003fec",
+    "arg2_aligned_size_stored": "0x00003fe8",
+    "struct_stores": {
+     "rb+0x00": "buffer_ptr = 0x1200040014 (sd s2,0(s0))",
+     "rb+0x08": "read/write mirror bytes = 0 (sd zero,8(s0))",
+     "rb+0x10": "buffer_size = size & ~7 = 0x3fe8 (sw s1,0x10(s0))"
+    }
+   },
+   "context_fields_written": {
+    "context+0x40": "rt_ringbuffer struct at 0x5402aee80",
+    "context+0x58": "core/backend name pointer (s3, from init arg)",
+    "context+0x60": "bank A slot base 0x1200040000",
+    "context+0x68": "slot size 0x4000",
+    "context+0x6c": "1"
+   },
+   "backend_register_call": {
+    "call_file_offset": "0x28a50",
+    "target_va": "0x540108d70",
+    "target_file_offset": "0x88d70",
+    "target_name": "ulog_backend_register",
+    "name_arg": "rbpercore",
+    "name_string_va": "0x5402194d8"
+   }
+  }
+ },
+ "ringbuffer_layout": {
+  "header_magic": "0x52424248",
+  "header_fields_used_by_helpers": [
+   "+0x00 magic 0x52424248",
+   "+0x04 8-byte core/backend name copied to bank B by 0x28c20 (destination bank A header in 0x289b0 uses 0xdb270 copy with 8 bytes)",
+   "+0x0c / +0x10 fields touched by 0x28b10 copy helper",
+   "+0x14 data buffer start"
+  ],
+  "active_slot": {
+   "core_name": "subsoc",
+   "header_va": "0x1200040000",
+   "data_va": "0x1200040014",
+   "requested_data_len": "0x3fec",
+   "aligned_data_len": "0x3fe8",
+   "data_end_va_exclusive": "0x1200043ffc"
+  },
+  "mirror_slot": {
+   "header_va": "0x120004c000",
+   "data_va": "0x120004c014"
+  },
+  "all_slots": [
+   {
+    "index": 0,
+    "core_name": "subsoc",
+    "core_id": 1,
+    "bank_a_header_va": "0x1200040000",
+    "bank_a_data_va": "0x1200040014",
+    "bank_a_size": "0x4000",
+    "bank_b_header_va": "0x120004c000",
+    "bank_b_data_va": "0x120004c014",
+    "bank_b_size": "0x4000"
+   },
+   {
+    "index": 1,
+    "core_name": "node2",
+    "core_id": 2,
+    "bank_a_header_va": "0x1200044000",
+    "bank_a_data_va": "0x1200044014",
+    "bank_a_size": "0x4000",
+    "bank_b_header_va": "0x1200050000",
+    "bank_b_data_va": "0x1200050014",
+    "bank_b_size": "0x4000"
+   },
+   {
+    "index": 2,
+    "core_name": "node4",
+    "core_id": 3,
+    "bank_a_header_va": "0x1200048000",
+    "bank_a_data_va": "0x1200048014",
+    "bank_a_size": "0x4000",
+    "bank_b_header_va": "0x1200054000",
+    "bank_b_data_va": "0x1200054014",
+    "bank_b_size": "0x4000"
+   }
+  ]
+ },
+ "bar_windows": {
+  "evidence_file": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/d0/bar_map_evidence.txt",
+  "evidence_text": "12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar0 size=0x400000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar1 size=0x100000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar2 size=0x4000000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar4 size=0x100000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 D [core_pcie_rc: cc_core_pcie_dev_i: 54] bar5 size=0x100000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 867]  - bar0_reserved=58000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 868]  - bar1_reserved=68000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 869]  - bar5_reserved=70000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 898]  - bar0 bar0_phy_addr=0x1200058000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 899]  - bar1 bar1_phy_addr=0x1200068000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 900]  - bar2 bar2_phy_addr=0x1200000000\n12\u6708 15 15:22:45 maoyu-workstation rknn3_transfer_proxy[2043]: 07:22:45.561 I [pcie_dma: cc_core_pcie_dma_i: 901]  - bar5 bar5_phy_addr=0x1200070000\n2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 867]  - bar0_reserved=58000\n2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 868]  - bar1_reserved=68000\n2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 869]  - bar5_reserved=70000\n2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 898]  - bar0 bar0_phy_addr=0x1200058000\n2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 899]  - bar1 bar1_phy_addr=0x1200068000\n2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 900]  - bar2 bar2_phy_addr=0x1200000000\n2026-12-15T09:34:24+08:00 maoyu-workstation rknn3_transfer_proxy[1928]: 01:34:24.684 I [pcie_dma: cc_core_pcie_dma_i: 901]  - bar5 bar5_phy_addr=0x1200070000\n# current boot journalctl -u rknn3.service excerpt (2026-12-15, captured for D0.2)\n# steady-1/service-state.txt excerpt (same constants)\n",
+  "windows_as_reported": [
+   {
+    "name": "BAR0",
+    "base": 77309771776,
+    "size": 4194304,
+    "source": "bar0_phy_addr / bar0 size",
+    "range_start": "0x1200058000",
+    "range_end_exclusive": "0x1200458000"
+   },
+   {
+    "name": "BAR1",
+    "base": 77309837312,
+    "size": 1048576,
+    "source": "bar1_phy_addr / bar1 size",
+    "range_start": "0x1200068000",
+    "range_end_exclusive": "0x1200168000"
+   },
+   {
+    "name": "BAR2",
+    "base": 77309411328,
+    "size": 67108864,
+    "source": "bar2_phy_addr / bar2 size",
+    "range_start": "0x1200000000",
+    "range_end_exclusive": "0x1204000000"
+   },
+   {
+    "name": "BAR5",
+    "base": 77309870080,
+    "size": 1048576,
+    "source": "bar5_phy_addr / bar5 size",
+    "range_start": "0x1200070000",
+    "range_end_exclusive": "0x1200170000"
+   }
+  ],
+  "overlap_note": "BAR0/BAR1/BAR5 reported addresses overlap each other (they also equate to 0x1200000000 + barX_reserved).  This report records them as printed by the vendor proxy and does not guess their alias geometry; BAR2 starts at 0x1200000000 with 64MiB size and covers the ulog region unambiguously.",
+  "ulog_mapping": {
+   "active_header": {
+    "va": "0x1200040000",
+    "length": 20,
+    "matches": [
+     {
+      "bar": "BAR2",
+      "offset": "0x40000",
+      "offset_end_exclusive": "0x40014"
+     }
+    ]
+   },
+   "active_data": {
+    "va": "0x1200040014",
+    "requested_length": "0x3fec",
+    "aligned_length": "0x3fe8",
+    "matches": [
+     {
+      "bar": "BAR2",
+      "offset": "0x40014",
+      "offset_end_exclusive": "0x43ffc"
+     }
+    ]
+   },
+   "mirror_header": {
+    "va": "0x120004c000",
+    "length": 20,
+    "matches": [
+     {
+      "bar": "BAR2",
+      "offset": "0x4c000",
+      "offset_end_exclusive": "0x4c014"
+     }
+    ]
+   },
+   "entire_ulog_slot_region": {
+    "va_start": "0x1200040000",
+    "length": "0x18000",
+    "matches": [
+     {
+      "bar": "BAR2",
+      "offset": "0x40000",
+      "offset_end_exclusive": "0x58000"
+     }
+    ]
+   },
+   "metadata_ringbuffer_struct": {
+    "va": "0x5402aee80",
+    "length": "0x18",
+    "matches": [],
+    "observable_via_bar": false
+   },
+   "interpretation": "Ringbuffer data buffer is at card VA 0x1200040014, inside BAR2 (bar2_phy_addr=0x1200000000, size 0x4000000) at BAR2 offset 0x40014; the full per-core A/B slot region [0x1200040000,0x1200058000) maps to BAR2 offsets [0x40000,0x58000).  Under the firmware-reported BAR0/1/5 windows (which overlap one another), 0x1200040000 is not in BAR0/1/5.  The rt_ringbuffer control struct at 0x5402aee80 and backend context 0x5402aee40 are in the 0x54... firmware/DDR range, outside every BAR window, so ring read/write indices are NOT directly observable via BAR; only the raw BAR2 slot bytes (header + circular data buffer) are."
+  }
+ }
+}

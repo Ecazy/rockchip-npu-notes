@@ -1,0 +1,102 @@
+{
+ "tool": "capture_d2.py",
+ "run_id": "d4-2",
+ "started_at": "2026-12-15T19:16:49",
+ "lock_text": "pid=5812 purpose=WO-3a D4-2 traced-runner d4-2 at=2026-12-15T19:16:49",
+ "device": "/dev/pcie-rkep-0000:02:00.0",
+ "oracle": "0x15ad8318e64ce586",
+ "runner_script": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3a/p2_runner_v7.py",
+ "runner_sha256": "58be1313c866af6492f31e83b55a2f4ca206ae79c3a1f7d2445d15d51d48b251",
+ "gdb_script": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3a/gdb_trace_runner.py",
+ "gdb_script_sha256": "f0251c27ba503e5de14699a2f103c74fb85631aeeb08cd81a6898b0a874bee81",
+ "bpftrace_script": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts/trace_kernel.bt",
+ "bpftrace_sha256": "bdb41af6a8ad3ffbaead2677131e013ca23a005e4caa6cee03c8d314e8949840",
+ "ok": true,
+ "checks": {
+  "runner_hold": true,
+  "gdb_cleanup_all_restored": true,
+  "gdb_cleanup_no_errors": true,
+  "signal_gate_seen": true,
+  "bpftrace_log_complete": true,
+  "p2_evidence_saved": true
+ },
+ "errors": [],
+ "proxy_pid": 5834,
+ "proxy_pcie_maps_before": 0,
+ "runner_pid": 5834,
+ "traced_process": "p2_runner_v7.py",
+ "runner_cmd": [
+  "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/.venv/bin/python",
+  "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/scripts_wo3a/p2_runner_v7.py",
+  "--run-id",
+  "d4-2",
+  "--outdir",
+  "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/d4-2",
+  "--purpose",
+  "WO-3a D4-2 traced-runner d4-2",
+  "--reference",
+  "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/cold-2",
+  "--gate-dir",
+  "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/d4-2/gate",
+  "--trace-signal-gate"
+ ],
+ "runner_ready": {
+  "pid": 5834,
+  "t_ns": 1797333409134080672,
+  "run_id": "d4-2"
+ },
+ "bpftrace_started": true,
+ "gdb_ready": {
+  "ready": true,
+  "pid": 5834,
+  "mode": "d2",
+  "bar_base": null,
+  "pages": [],
+  "ioctl_breakpoint": "ioctl",
+  "signal_gate": "SIGUSR1",
+  "protected_ns": null
+ },
+ "runner_released_ns": 1797333410260190029,
+ "runner_done_marker": true,
+ "runner_poll_after_wait": null,
+ "gdb_rc": 0,
+ "bpftrace_rc": 0,
+ "gdb_cleanup": {
+  "exit_reason": "stop_signal_2",
+  "restored": [
+   {
+    "page": "0x745f86758000",
+    "rc": 0
+   },
+   {
+    "page": "0x745f86759000",
+    "rc": 0
+   },
+   {
+    "page": "0x745f8675a000",
+    "rc": 0
+   }
+  ],
+  "all_restored": true,
+  "bar_base": "0x745f86700000",
+  "pages": [
+   "0x745f86758000",
+   "0x745f86759000",
+   "0x745f8675a000"
+  ],
+  "bar_accesses": 4556,
+  "ioctl_hits": 37,
+  "dma_dumps": 0,
+  "signal_gate_seen": true,
+  "errors": [],
+  "finished_ns": 1797333453479165078
+ },
+ "p2_status": "NO_CREATE_ACK",
+ "create_ack": false,
+ "snapshot_labels": [
+  "pre_raise",
+  "raise_plus_50ms",
+  "raise_plus_3s"
+ ],
+ "finished_at": "2026-12-15T19:17:34"
+}

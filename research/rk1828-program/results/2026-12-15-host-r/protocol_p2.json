@@ -1,0 +1,10 @@
+{
+ "protocol": "WO-3 P2 cold replay (own buffers/create as first client)",
+ "run": "p2-1",
+ "precondition": "after whole-machine power cycle; proxy process alive with zero /dev/pcie-rkep mappings; no vendor model_test run in this boot",
+ "setup": "own /dev/pcie-rkep fd; map BAR0/BAR1/BAR2/BAR4/BAR5 in vendor order (SETRES 1,7,2,3,8); OBJ_INFO_SYNC; GET_FUNC_DRV_VERSION; REQUEST_VIRTUAL_ID; allocate recv0..6 then send0..6 256KiB coherent buffers; publish own table at BAR0+0x5a000 (memset 4096 zero, header, 7 recv entries, 7 send entries); arm signals before first BAR write",
+ "create": "write 0x58300=0x30301; pre-RAISE 0x5a400=1/0x5a404=1/0x5a408=0/0x5a40c=1; RAISE_IRQ_USER idx0; poll BAR0+0x5a001==1 (ACK) up to 3s; clear 0x5a001; write 0x5a400=3/0x5a404=1/0x5a408=12/0x5a40d=2/0x5a40e=0/0x5a40f=0/0x5a410=256/0x5a414=256/0x5a418=0/0x5a40c=1; RAISE_IRQ_USER idx0 second; sleep 0.05",
+ "replay": "reference cold-2 38 DMA grouped 24 SEND; session=0, requests msg0..23, replies msg0..22, embedded 0xe0090044 header msg=3; host VA X/X+0x2d0 in bi16/17/20; send metadata writes flag=2, used_len=262144/size, DMA wr=1 chn=1 bus=0x5409daac0 local=own send0 dma, then used_len/size, seq 0..37, flag=1, wait send0 0x5a058 clear; read replies from own recv0..6 buffers via flags/used_len; output group19 recv0+0x200 1024B byte-equal check and FNV-1a64 custom seed",
+ "ownership": "after first BAR table publication (armed=True) process never exits/closes; evidence file+dir fsync then HOLD until whole-machine power-off; post-health oracle runs only in a NEW process after next power-on",
+ "gates": {"G1": "23/23 replies fresh and associated by session/msg/body index from own buffers", "G2": "output 1024B equals expected quantized bytes and FNV custom seed == 0x15ad8318e64ce586 from own buffer"}
+}

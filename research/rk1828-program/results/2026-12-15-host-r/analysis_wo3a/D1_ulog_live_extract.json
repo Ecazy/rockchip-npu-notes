@@ -1,0 +1,178 @@
+{
+ "tool": "d1_postprocess",
+ "source_raw_snapshots": {
+  "pre_raise": "93cb9768c99a6a75ee06563366183658dd57a8fbb1e3e2214e696747e446ee69",
+  "raise_plus_50ms": "62db0a778022695da2bedde7d5bdb8b331f0e25a46020670798880cd18cbdb51",
+  "raise_plus_3s": "de240f14e1351b539ca9eddb8802ce789737437184b5ce2476ff455346d09ab2"
+ },
+ "slots": {
+  "subsoc": {
+   "pre_raise": {
+    "bar2_offset": "0x40000",
+    "magic": "0x52424248",
+    "name_field": "subsoc",
+    "length": 1643,
+    "data_sha256_of_length_prefix": "90f71ca9d928f0c349fd9d5355e8097c46826c50c74b159beb2fad27c5d2a97c",
+    "line_count": 22,
+    "unique_line_count": 22,
+    "timestamps_first_last": null,
+    "printable_runs": [
+     {
+      "offset": "0x40014",
+      "length": 1643,
+      "text": "[01] 01-01 08:00:00 I/NO_TAG: this is board after v10, adc1_hw_id = 3376\n\r\n[01] 01-01 08:00:00 I/I2C: I2C bus [i2c0] registered\r\n[01] 01-01 08:00:00 E/kernel.device: To initialize device:e0 failed. The error code is -110\r\n[01] 01-01 08:00:00 D/NO_TAG: rk_adc0 init success\r\n[01] 01-01 08:00:00.737 I/"
+     }
+    ],
+    "full_text_file": "analysis_wo3a/D1_ulog_subsoc_pre_raise.txt",
+    "raw_snapshot_sha256": "93cb9768c99a6a75ee06563366183658dd57a8fbb1e3e2214e696747e446ee69",
+    "header_hex": "48424252737562736f6300006b06000000000000"
+   },
+   "raise_plus_50ms": {
+    "bar2_offset": "0x40000",
+    "magic": "0x52424248",
+    "name_field": "subsoc",
+    "length": 1643,
+    "data_sha256_of_length_prefix": "90f71ca9d928f0c349fd9d5355e8097c46826c50c74b159beb2fad27c5d2a97c",
+    "line_count": 22,
+    "unique_line_count": 22,
+    "timestamps_first_last": null,
+    "printable_runs": [
+     {
+      "offset": "0x40014",
+      "length": 1643,
+      "text": "[01] 01-01 08:00:00 I/NO_TAG: this is board after v10, adc1_hw_id = 3376\n\r\n[01] 01-01 08:00:00 I/I2C: I2C bus [i2c0] registered\r\n[01] 01-01 08:00:00 E/kernel.device: To initialize device:e0 failed. The error code is -110\r\n[01] 01-01 08:00:00 D/NO_TAG: rk_adc0 init success\r\n[01] 01-01 08:00:00.737 I/"
+     }
+    ],
+    "full_text_file": "analysis_wo3a/D1_ulog_subsoc_raise_plus_50ms.txt",
+    "raw_snapshot_sha256": "62db0a778022695da2bedde7d5bdb8b331f0e25a46020670798880cd18cbdb51",
+    "header_hex": "48424252737562736f6300006b06000000000000"
+   },
+   "raise_plus_3s": {
+    "bar2_offset": "0x40000",
+    "magic": "0x52424248",
+    "name_field": "subsoc",
+    "length": 1643,
+    "data_sha256_of_length_prefix": "90f71ca9d928f0c349fd9d5355e8097c46826c50c74b159beb2fad27c5d2a97c",
+    "line_count": 22,
+    "unique_line_count": 22,
+    "timestamps_first_last": null,
+    "printable_runs": [
+     {
+      "offset": "0x40014",
+      "length": 1643,
+      "text": "[01] 01-01 08:00:00 I/NO_TAG: this is board after v10, adc1_hw_id = 3376\n\r\n[01] 01-01 08:00:00 I/I2C: I2C bus [i2c0] registered\r\n[01] 01-01 08:00:00 E/kernel.device: To initialize device:e0 failed. The error code is -110\r\n[01] 01-01 08:00:00 D/NO_TAG: rk_adc0 init success\r\n[01] 01-01 08:00:00.737 I/"
+     }
+    ],
+    "full_text_file": "analysis_wo3a/D1_ulog_subsoc_raise_plus_3s.txt",
+    "raw_snapshot_sha256": "de240f14e1351b539ca9eddb8802ce789737437184b5ce2476ff455346d09ab2",
+    "header_hex": "48424252737562736f6300006b06000000000000"
+   }
+  },
+  "node2": {
+   "pre_raise": {
+    "bar2_offset": "0x44000",
+    "magic": "0x52424248",
+    "name_field": "node2",
+    "length": 0,
+    "data_sha256_of_length_prefix": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "line_count": 0,
+    "unique_line_count": 0,
+    "timestamps_first_last": null,
+    "printable_runs": [],
+    "full_text_file": "analysis_wo3a/D1_ulog_node2_pre_raise.txt",
+    "raw_snapshot_sha256": "93cb9768c99a6a75ee06563366183658dd57a8fbb1e3e2214e696747e446ee69",
+    "header_hex": "484242526e6f6465320000000000000000000000"
+   },
+   "raise_plus_50ms": {
+    "bar2_offset": "0x44000",
+    "magic": "0x52424248",
+    "name_field": "node2",
+    "length": 4602,
+    "data_sha256_of_length_prefix": "5eb5dc65f2832b68b0fc2692dd33cbf5b5dedbf8b120b30481decd609558b1c2",
+    "line_count": 39,
+    "unique_line_count": 4,
+    "timestamps_first_last": [
+     "12:06:29.457",
+     "12:06:29.467"
+    ],
+    "printable_runs": [
+     {
+      "offset": "0x44014",
+      "length": 4602,
+      "text": "[02] 02-24 12:06:29.457 W/kernel.service: rt_hw_us_delay() doesn't support for this board.Please consider implementi\r\n[02] 02-24 12:06:29.457 W/kernel.service: rt_hw_us_delay() doesn't support for this board.Please consider implementi\r\n[02] 02-24 12:06:29.457 W/kernel.service: rt_hw_us_delay() doesn"
+     }
+    ],
+    "full_text_file": "analysis_wo3a/D1_ulog_node2_raise_plus_50ms.txt",
+    "raw_snapshot_sha256": "62db0a778022695da2bedde7d5bdb8b331f0e25a46020670798880cd18cbdb51",
+    "header_hex": "484242526e6f646532000000fa11000000000000"
+   },
+   "raise_plus_3s": {
+    "bar2_offset": "0x44000",
+    "magic": "0x52424248",
+    "name_field": "node2",
+    "length": 7788,
+    "data_sha256_of_length_prefix": "a21222898859a7237d5d84220f097a6d408b678305e7e47d8b045d122972c46d",
+    "line_count": 66,
+    "unique_line_count": 11,
+    "timestamps_first_last": [
+     "12:06:29.457",
+     "12:06:29.840"
+    ],
+    "printable_runs": [
+     {
+      "offset": "0x44014",
+      "length": 7788,
+      "text": "[02] 02-24 12:06:29.457 W/kernel.service: rt_hw_us_delay() doesn't support for this board.Please consider implementi\r\n[02] 02-24 12:06:29.457 W/kernel.service: rt_hw_us_delay() doesn't support for this board.Please consider implementi\r\n[02] 02-24 12:06:29.457 W/kernel.service: rt_hw_us_delay() doesn"
+     }
+    ],
+    "full_text_file": "analysis_wo3a/D1_ulog_node2_raise_plus_3s.txt",
+    "raw_snapshot_sha256": "de240f14e1351b539ca9eddb8802ce789737437184b5ce2476ff455346d09ab2",
+    "header_hex": "484242526e6f6465320000006c1e000000000000"
+   }
+  },
+  "node4": {
+   "pre_raise": {
+    "bar2_offset": "0x48000",
+    "magic": "0x52424248",
+    "name_field": "node4",
+    "length": 0,
+    "data_sha256_of_length_prefix": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "line_count": 0,
+    "unique_line_count": 0,
+    "timestamps_first_last": null,
+    "printable_runs": [],
+    "full_text_file": "analysis_wo3a/D1_ulog_node4_pre_raise.txt",
+    "raw_snapshot_sha256": "93cb9768c99a6a75ee06563366183658dd57a8fbb1e3e2214e696747e446ee69",
+    "header_hex": "484242526e6f6465340000000000000000000000"
+   },
+   "raise_plus_50ms": {
+    "bar2_offset": "0x48000",
+    "magic": "0x52424248",
+    "name_field": "node4",
+    "length": 0,
+    "data_sha256_of_length_prefix": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "line_count": 0,
+    "unique_line_count": 0,
+    "timestamps_first_last": null,
+    "printable_runs": [],
+    "full_text_file": "analysis_wo3a/D1_ulog_node4_raise_plus_50ms.txt",
+    "raw_snapshot_sha256": "62db0a778022695da2bedde7d5bdb8b331f0e25a46020670798880cd18cbdb51",
+    "header_hex": "484242526e6f6465340000000000000000000000"
+   },
+   "raise_plus_3s": {
+    "bar2_offset": "0x48000",
+    "magic": "0x52424248",
+    "name_field": "node4",
+    "length": 0,
+    "data_sha256_of_length_prefix": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "line_count": 0,
+    "unique_line_count": 0,
+    "timestamps_first_last": null,
+    "printable_runs": [],
+    "full_text_file": "analysis_wo3a/D1_ulog_node4_raise_plus_3s.txt",
+    "raw_snapshot_sha256": "de240f14e1351b539ca9eddb8802ce789737437184b5ce2476ff455346d09ab2",
+    "header_hex": "484242526e6f6465340000000000000000000000"
+   }
+  }
+ }
+}

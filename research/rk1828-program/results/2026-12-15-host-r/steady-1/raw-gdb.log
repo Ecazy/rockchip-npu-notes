@@ -1,0 +1,27 @@
+[New LWP 55963]
+[New LWP 12131]
+[New LWP 12130]
+[New LWP 12129]
+[New LWP 2135]
+[New LWP 2102]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x000073f1382ec8df in __GI___clock_nanosleep (clock_id=clock_id@entry=0, flags=flags@entry=0, req=req@entry=0x7ffefaa23100, rem=rem@entry=0x0) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+
+warning: 78	../sysdeps/unix/sysv/linux/clock_nanosleep.c: No such file or directory
+Breakpoint 1 at 0x406ab0
+
+Thread 3 "recv process" received signal SIGSEGV, Segmentation fault.
+0x0000000000457826 in ?? ()
+Python Exception <class 'gdb.error'>: The program received a signal in another thread while
+making a function call from GDB.
+Evaluation of the expression containing the function
+(__GI_mprotect) will be abandoned.
+When the function is done executing, GDB will silently stop.
+/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/steady-1/gdb_cmds.gdb:9: Error in sourced command file:
+Error occurred in Python: The program received a signal in another thread while
+making a function call from GDB.
+Evaluation of the expression containing the function
+(__GI_mprotect) will be abandoned.
+When the function is done executing, GDB will silently stop.
+[Inferior 1 (process 1928) detached]

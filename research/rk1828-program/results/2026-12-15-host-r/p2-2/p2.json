@@ -1,0 +1,228 @@
+{
+ "tool": "WO-3 P2 cold replay v2",
+ "run_id": "2",
+ "started_at": "2026-12-15T14:48:16",
+ "oracle": "0x15ad8318e64ce586",
+ "lock_text": "pid=9473 purpose=WO-3 P2 cold-replay 2 at=2026-12-15T14:48:16",
+ "reference": "/home/maoyu/Documents/code/rockchip-npu-notes/research/rk1828-program/results/2026-12-15-host-r/cold-2",
+ "gates": {},
+ "status": "NO_CREATE_ACK",
+ "errors": [
+  "RuntimeError('create ACK (BAR0+0x5a001==1) not observed')"
+ ],
+ "proxy_pids": [
+  1944
+ ],
+ "proxy_pcie_maps_before": 0,
+ "getver": 197377,
+ "vid": 1,
+ "bar4_2104": 3221225472,
+ "obj_info_reads": {
+  "magic": "0x524b4550",
+  "version": 2,
+  "mode": 4,
+  "submode": 32,
+  "ver58300": 0,
+  "ver58304": 197376,
+  "field58308": 425984,
+  "field5830c": 458752
+ },
+ "buffers": {
+  "recv": [
+   {
+    "index": 0,
+    "dma_addr": "0xfffc0000",
+    "va": "0x7f612338e000"
+   },
+   {
+    "index": 1,
+    "dma_addr": "0xfff80000",
+    "va": "0x7f612334e000"
+   },
+   {
+    "index": 2,
+    "dma_addr": "0xfff40000",
+    "va": "0x7f612330e000"
+   },
+   {
+    "index": 3,
+    "dma_addr": "0xfff00000",
+    "va": "0x7f61232ce000"
+   },
+   {
+    "index": 4,
+    "dma_addr": "0xffec0000",
+    "va": "0x7f612328e000"
+   },
+   {
+    "index": 5,
+    "dma_addr": "0xffe80000",
+    "va": "0x7f612324e000"
+   },
+   {
+    "index": 6,
+    "dma_addr": "0xffe40000",
+    "va": "0x7f612320e000"
+   }
+  ],
+  "send": [
+   {
+    "index": 0,
+    "dma_addr": "0xffe00000",
+    "va": "0x7f61231ce000"
+   },
+   {
+    "index": 1,
+    "dma_addr": "0xffdc0000",
+    "va": "0x7f612318e000"
+   },
+   {
+    "index": 2,
+    "dma_addr": "0xffd80000",
+    "va": "0x7f612314e000"
+   },
+   {
+    "index": 3,
+    "dma_addr": "0xffd40000",
+    "va": "0x7f612310e000"
+   },
+   {
+    "index": 4,
+    "dma_addr": "0xffd00000",
+    "va": "0x7f61230ce000"
+   },
+   {
+    "index": 5,
+    "dma_addr": "0xffcc0000",
+    "va": "0x7f612308e000"
+   },
+   {
+    "index": 6,
+    "dma_addr": "0xffc80000",
+    "va": "0x7f612304e000"
+   }
+  ]
+ },
+ "expected_addrs_match": {
+  "recv": true,
+  "send": true
+ },
+ "table_readback": {
+  "header": "0100000000000000070000000700000000000400000000000000040000000000",
+  "send": [
+   {
+    "va": "0x7f61231ce000",
+    "phys": "0xffe00000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612318e000",
+    "phys": "0xffdc0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612314e000",
+    "phys": "0xffd80000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612310e000",
+    "phys": "0xffd40000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f61230ce000",
+    "phys": "0xffd00000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612308e000",
+    "phys": "0xffcc0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612304e000",
+    "phys": "0xffc80000",
+    "ep": "0x0",
+    "flag": 0
+   }
+  ],
+  "recv": [
+   {
+    "va": "0x7f612338e000",
+    "phys": "0xfffc0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612334e000",
+    "phys": "0xfff80000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612330e000",
+    "phys": "0xfff40000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f61232ce000",
+    "phys": "0xfff00000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612328e000",
+    "phys": "0xffec0000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612324e000",
+    "phys": "0xffe80000",
+    "ep": "0x0",
+    "flag": 0
+   },
+   {
+    "va": "0x7f612320e000",
+    "phys": "0xffe40000",
+    "ep": "0x0",
+    "flag": 0
+   }
+  ]
+ },
+ "create_ack": false,
+ "create_ack_wait_s": 3.001004,
+ "post_ack_ep_fields": {
+  "send_ep": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0"
+  ],
+  "recv_ep": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0"
+  ]
+ },
+ "host_pointers": {
+  "X": "0x7f6122f4e000",
+  "X2": "0x7f6122f4e2d0",
+  "delta": 720
+ }
+}
