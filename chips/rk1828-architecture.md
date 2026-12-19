@@ -1,5 +1,7 @@
 # RK1828 NPU 与系统逻辑架构
 
+> 本文保留当时的架构分析与迁移判断。当前实现和硬件验收请查 [RK1828 模块首页](../research/rk1828-program/README.md)。
+
 ![RK1828 NPU architecture](../research/figures/rk1828-architecture.svg)
 
 核验日期：2026-12-11。按照 Task front end / Execution units / Memory 三层组织，结合厂商规格与 RKNN3 SDK、模型指令和实机记录绘制。实线与虚线分别表示功能数据流、控制与程序流，并非片内物理总线。主图不包含尚未证实的缓存和搬运拓扑。
@@ -11,7 +13,7 @@
 | [瑞芯微 RK182X 产品页](https://www.rock-chips.com/a/cn/product/RK18xilie/2025/1114/2113.html) | 厂商官网直接核验：多核 RISC-V、多核 NPU、2.5/5 GB 内置 DRAM、PCIe 2.0 / USB 3.0。 |
 | Rockchip RK1820/RK1828 Datasheet, Rev 1.5, 2026-04-15，§1.2.1–1.2.5、Fig. 1-1（p.12） | 从互联网第三方文档镜像取回的厂商编制 PDF，带保密水印，非官网直链；仅交叉核对规格，不在仓库转载原件。SHA-256 `090812f2e9ead7ce06bcb230cec5ca75324b01c4b8972195e9f987aa7112ad14`。 |
 | [RKNN3 Toolkit 官方仓库](https://github.com/airockchip/rknn3-toolkit)，本地冻结 `2136cc54fa79ad289c43e56ed9cf7e63ef56439b`，v1.1.0 | 官方 SDK、模型、固件及 Quick Start；见 [已归档下载来源](../research/rk182x-re/evidence/source-manifest.json)。 |
-| [RK1828 命令生成分析](../research/rk182x-re/README.md)、[NPU 控制模型](../research/rk1828-program/specs/npu-control-model.md)、[版本域实机记录](../research/rk1828-program/DECISION-D3.md) | NPU 控制程序、寄存器模块、提交路径与设备报告核数；不是厂商公布的 NPU 微架构图。 |
+| [RK1828 命令生成分析](../research/rk182x-re/README.md)、[NPU 控制模型](../research/rk1828-program/specs/npu-control-model.md)、[版本域实机记录](../research/rk1828-program/docs/archive/DECISION-D3.md) | NPU 控制程序、寄存器模块、提交路径与设备报告核数；不是厂商公布的 NPU 微架构图。 |
 
 ## 已核验模块
 

@@ -56,7 +56,7 @@
   可能根本不生效。
   旧记录只在 `bytes` 字段里体现短载荷、没有截断标记，因此容易被误当完整流；
   现已改为同时输出 `expected_bytes` 与 `truncated`。
-- [寄存器表](../../ppu-rknn-capture/registers.xml)：`0x10` 是配置地址，`0x14`
+- [寄存器表](../captures/ppu-rknn-capture/registers.xml)：`0x10` 是配置地址，`0x14`
   是配置长度；没有因此获得 live PC。`TASK_STATUS` 的整个 32-bit 原值值得保留，
   但现有证据不足以将其高位解释成 regcmd counter。
 - [task 模型](../../encodings/regcmd-task-model.md)：寄存器组有持久状态和 ping-pong；

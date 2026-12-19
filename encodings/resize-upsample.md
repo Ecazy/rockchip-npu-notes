@@ -75,4 +75,4 @@ checks:
 
 All sweep cases pass.
 
-See also: [conv-transpose.md](conv-transpose.md), [depthwise-conv.md](../depthwise-conv.md).
+See also: [conv-transpose.md](conv-transpose.md), [depthwise-conv.md](../docs/reference/depthwise-conv.md).

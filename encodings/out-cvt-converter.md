@@ -36,7 +36,7 @@ out = (float_or_int)( round_half_to_even( (acc_i32 * SCALE) >> SHIFT ) )
 
 This is the QNNPACK requantization form (15-bit multiplier + shift + zero-point offset ->
 int8/int16). `gen_conv2d_int8_fill(int8_out=1)` uses it to emit requantized int8, within
-one of TFLite at a rounding boundary ([depthwise-conv.md](../depthwise-conv.md)).
+one of TFLite at a rounding boundary ([depthwise-conv.md](../docs/reference/depthwise-conv.md)).
 
 With an int8 output the order is `sat8(round_half_to_even(acc * SCALE >> SHIFT) + OFFSET)`: the
 offset lands after the rounding shift, and saturation comes after the offset. The int8
@@ -214,7 +214,7 @@ it explains:
 - **`B` is a per-channel CPEND.** With `DPU_BS_OW_CFG.OW_SRC` (bit 0) set, `(acc + A +
   B[c]*S) * C` explains every element, `S` the window sum of the CNA's input, border pad
   included. With `OW_SRC` clear, `B` is not read. The per-tensor form is `DPU_BS_OW_OP`
-  ([depthwise-conv.md](../depthwise-conv.md)). The direct int8-out program computes the same
+  ([depthwise-conv.md](../docs/reference/depthwise-conv.md)). The direct int8-out program computes the same
   model for both, `S` summing every programmed input channel [HW sweep, RK1].
 
 The RK3576's BS stage computes the same epilogue, held wide and rounded half to even. Its shift
@@ -271,5 +271,5 @@ and weights as they stream into CBUF, and is not an output requant.
 An on-chip requant, per-tensor or per-channel, differs from TFLite's by at most one per op.
 Chained, it drifts the way TFLite's own optimized kernels drift from its reference ones. In
 a detector, 12-14% of the elements end two or more counts off either way
-([depthwise-conv.md](../depthwise-conv.md) §"The int8 domain"). So the lever is gated per op
+([depthwise-conv.md](../docs/reference/depthwise-conv.md) §"The int8 domain"). So the lever is gated per op
 by that bound, and along a chain by an accuracy measure such as COCO mAP.

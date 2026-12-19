@@ -101,7 +101,7 @@ rknn3_model_test patched-dryrun/e_ow27.rknn ...   # 2026-11-20 执行过一次
 
 - 它直接跑模型，**不经过** `tools/rknn3_safe_run.py` 的准入 gate；
 - 循环体在首次设备运行失败后**不会停止**，违反"失败即停"；
-- `HANDOFF.md` 已封存补丁模型运行，`C-ADMISSION.md` 声明 A1 未实现、C 不开放。
+- [历史交接](../docs/archive/HANDOFF.md)已封存补丁模型运行，[当时的准入记录](../docs/archive/C-ADMISSION.md) 声明 A1 未实现、C 不开放。
   这里再放一份可直接照抄的命令等于开了一个后门。
 
 原始输出归档在 `results/2026-11-20-harden/`；引用请引归档，不要重跑。

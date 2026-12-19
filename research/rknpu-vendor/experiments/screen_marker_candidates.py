@@ -38,7 +38,7 @@ Usage
 -----
     python3 screen_marker_candidates.py \
         --rows results/sdpa_timeline_20261020/sdpa_regcmd_order_rows.csv \
-        --xml ../../../ppu-rknn-capture/registers.xml \
+        --xml ../../captures/ppu-rknn-capture/registers.xml \
         --out-dir results/marker_screen_20261021
 """
 

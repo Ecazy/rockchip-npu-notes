@@ -38,7 +38,7 @@ count of zero, or no line, means the arm computed on the CPU.
 Differential perplexity is the measure. Run `llama-perplexity` over the same text with and
 without `GGML_BACKEND_PATH`, and read the ratio. The defects this stack has met cost
 perplexity. One per-tensor int8 output scale costs 1.11-2.26x over two models, simulated
-on the host from their own activations ([chips/rk3576.md](chips/rk3576.md)). Perplexity
+on the host from their own activations ([chips/rk3576.md](../../chips/rk3576.md)). Perplexity
 scores that loss, and fluent output does not rule it out.
 
 ### Greedy diff
@@ -66,8 +66,8 @@ numerics, which is what the perplexity ratio is for.
   scatter and pack, submit, readback, the dispatch floor) dominates, and the CPU is faster.
   Do not judge prefill speed from a short interactive prompt, whose `Prompt: N t/s` figure
   is mostly measuring overhead. See
-  [perf/asr-cpu-relief.md](perf/asr-cpu-relief.md) §"Where the floor comes from" and
-  [perf/not-mac-bound.md](perf/not-mac-bound.md).
+  [perf/asr-cpu-relief.md](../../perf/asr-cpu-relief.md) §"Where the floor comes from" and
+  [perf/not-mac-bound.md](../../perf/not-mac-bound.md).
 - Discard the first, cold-clock run. The NPU idles at 200 MHz and ramps under load, so a
   cold run reads ~15% low. A short job finishes before the clock reaches 600 MHz. Compare
   warm runs. `llama-bench` discards the cold run, so use `-r 3`.
@@ -491,7 +491,7 @@ The faithfulness question differs from the LLM one. Encoder-only offload is bit-
 (CPU==NPU). A model whose decoder cross-attn offloads can diverge late, as fp16
 accumulation perturbs greedy decoding. That is expected, and is not an NPU bug. Cross-model
 speed and quality tables are in
-[perf/benchmarks.md](perf/benchmarks.md#speech-to-text-multi-model-transcribecpp-via-ggml-rocket).
+[perf/benchmarks.md](../../perf/benchmarks.md#speech-to-text-multi-model-transcribecpp-via-ggml-rocket).
 
 #### Flags for every STT model
 
@@ -583,7 +583,7 @@ transcript stays byte-identical.
 
 Under CPU contention the offloaded stream slows more than the CPU one. So pair it with
 `OMP_WAIT_POLICY=PASSIVE`
-([perf/asr-cpu-relief.md](perf/asr-cpu-relief.md#short-utterances-below-the-f16-floor)).
+([perf/asr-cpu-relief.md](../../perf/asr-cpu-relief.md#short-utterances-below-the-f16-floor)).
 
 ## Template for a new row
 

@@ -4,7 +4,7 @@ The NPU reads and writes data in NVDLA-style tiled "cube" layouts with an atomic
 block (here called C2). No register converts a layout, so the host scatters the weights
 into their tile layout in DRAM before submitting. A matmul's activation and output can
 skip theirs: a stride-only row-major form reads A and writes C as plain rows
-([../matmul-as-conv.md](../matmul-as-conv.md) §"Layouts"). The layouts below are what the
+([../docs/reference/matmul-as-conv.md](../docs/reference/matmul-as-conv.md) §"Layouts"). The layouts below are what the
 cube program reads and writes.
 
 A hardware sweep confirms all of them: a wrong layout gives sentinel or garbage columns.

@@ -14,7 +14,7 @@ window is capped at 16×16 ([ppu-pooling.md](ppu-pooling.md)). A global pool ove
 56×56 cannot run as one pool. A large or global pool must be lowered into many small ops.
 The reproducible rknn-toolkit2 capture harness shows the same: the `gavgpool_c16` /
 `avgpool_4x4` cases decompose into many ops rather than one clean PPU pool (see
-[../ppu-rknn-capture/README.md](../ppu-rknn-capture/README.md)).
+[../research/captures/ppu-rknn-capture/README.md](../research/captures/ppu-rknn-capture/README.md)).
 
 ## The decomposition: telescoping non-overlapping average pools
 

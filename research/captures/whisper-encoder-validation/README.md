@@ -1,7 +1,7 @@
 # Whisper encoder on the NPU: validation and in-model integration
 
 Reproduction scripts for the Whisper-encoder-on-the-FOSS-NPU work written up in
-[encodings/whisper-encoder.md](../encodings/whisper-encoder.md) §"Validation against whisper.cpp"
+[encodings/whisper-encoder.md](../../../encodings/whisper-encoder.md) §"Validation against whisper.cpp"
 and §"In-model fused integration". Two things are reproduced here:
 
 1. **Per-layer fidelity** of `rocket_encoder_block_fp16` vs whisper.cpp's real `base.en` encoder

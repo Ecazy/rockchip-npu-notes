@@ -8,9 +8,9 @@
 
 1. [CLAIMS.md](CLAIMS.md)：结论、证据等级、撤回项与未解问题的唯一台账。
 2. [EXECUTION-CONTRACT.md](EXECUTION-CONTRACT.md)：分层验收门（L0–L8）、观测通道登记、强制停止条件与当前实验队列。
-3. [HANDOFF.md](HANDOFF.md)：交接、操作入口与历史实验；顶部的用户约束优先于正文旧叙述。
+3. [模块入口](README.md) 区分当前实现与历史实验。查旧约束时参阅[历史交接](docs/archive/HANDOFF.md)，顶部的用户约束优先于正文旧叙述。
 4. 若本机存在，读取仓库根目录下 `.reviewer-loop/threads/rk1828-own-task/goal.md` 与 `requirements.md`：用户改定的主线和逐项验收要求。该目录被 Git 忽略，不假定其他 checkout 具备。
-5. 按任务查阅 [specs/](specs/)、[ONBOARD.md](ONBOARD.md)、[PLAN.md](PLAN.md) 及对应实验原始产物。
+5. 按任务查阅 [specs/](specs/)、[ONBOARD.md](docs/ONBOARD.md)、[PLAN.md](docs/archive/PLAN.md) 及对应实验原始产物。
 
 历史文档存在路线字母重用、状态和日期不一致。以用户当前指令及已明确记录的后续改定为准，不凭标题、轮数或日期推断当前状态。`PLAN.md` 的早期路线命名与 `C-ADMISSION.md` 的历史门禁不能自动覆盖当前主线要求；结论冲突回到台账和原始证据核对，不静默升级结论。
 
@@ -26,7 +26,7 @@
 | `tmp/` | 临时产物，不作为唯一验收证据 |
 | `../rk182x-re/` | 相关静态逆向资料与参考模型；按需核对来源版本 |
 
-主线常用入口为 `tools/emit_own_program.py`、`rk1828_emulate.py`、`rk1828_replay_build.py`、`rk1828_replay_engine.py`；具体参数先查源码或 `--help`。编译器支撑路线见 `ONBOARD.md`，离线复算入口为 `tools/rk1828_audit_records.py`，历史补丁审计入口为 `tools/rk1828_experiment_audit.py`。
+主线常用入口为 `tools/emit_own_program.py`、`rk1828_emulate.py`、`rk1828_replay_build.py`、`rk1828_replay_engine.py`；具体参数先查源码或 `--help`。编译器支撑路线见 `docs/ONBOARD.md`，离线复算入口为 `tools/rk1828_audit_records.py`，历史补丁审计入口为 `tools/rk1828_experiment_audit.py`。
 
 ## 实现与分析要求
 

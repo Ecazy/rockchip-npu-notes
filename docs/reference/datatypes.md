@@ -23,12 +23,12 @@ as throughput.
 
 Quantization's payoff on this hardware is memory footprint, not prefill speed: a smaller
 model fits in RAM and in the per-fd address window. See
-[perf/not-mac-bound.md](perf/not-mac-bound.md).
+[perf/not-mac-bound.md](../../perf/not-mac-bound.md).
 
 **‡ int16's int32 output saturates.** When its operand ranges keep the dot product inside
 int32, a task is exact. An int64-exact result over full-range operands takes four int8
 matmuls instead. See
-[encodings/output-transpose-int16.md](encodings/output-transpose-int16.md).
+[encodings/output-transpose-int16.md](../../encodings/output-transpose-int16.md).
 
 **§** tf32 uses precision 7 at the input stages of the pipeline (CNA/CORE). The output
 stage has no tf32 code, so it uses the fp32 accumulator (precision 5).
@@ -45,7 +45,7 @@ The native input->output pairings are:
 
 The matmul entries leave integer requant and dequant to the host. The DPU's output converter can
 requantize on chip, and the int8 convolution entries use it
-([encodings/out-cvt-converter.md](encodings/out-cvt-converter.md)).
+([encodings/out-cvt-converter.md](../../encodings/out-cvt-converter.md)).
 
 ## Scope of the menu
 
@@ -71,15 +71,15 @@ fp16 hybrid fallback. [TUNING.md](TUNING.md) has the flags.
   Neither is faster than fp16 at the current operating point (see the † note).
 - **int16.** It is present for completeness and as an exact integer reference. Its native
   int32 output saturates, so the exact path decomposes each operand into bytes and runs int8
-  matmuls ([encodings/output-transpose-int16.md](encodings/output-transpose-int16.md)).
+  matmuls ([encodings/output-transpose-int16.md](../../encodings/output-transpose-int16.md)).
 - **tf32.** It has a genuine 10-bit mantissa and fp32 range, and is the only 4-byte input
   path. It runs at half the MAC rate of fp16 and bf16, which already cover its use cases,
   so it is the lowest-value datatype in practice.
 
 ## Related notes
 
-- Precision-field encodings and how each was established: [encodings/precision-field.md](encodings/precision-field.md)
-- Per-datatype tile and cube layouts: [encodings/tile-layouts.md](encodings/tile-layouts.md)
-- The int8 and int4 output stride quirk: [encodings/size-e-quirk.md](encodings/size-e-quirk.md)
-- What the eltwise unit can accumulate: [encodings/k-accumulation.md](encodings/k-accumulation.md)
-- Why MAC advantages do not become speed: [perf/not-mac-bound.md](perf/not-mac-bound.md)
+- Precision-field encodings and how each was established: [encodings/precision-field.md](../../encodings/precision-field.md)
+- Per-datatype tile and cube layouts: [encodings/tile-layouts.md](../../encodings/tile-layouts.md)
+- The int8 and int4 output stride quirk: [encodings/size-e-quirk.md](../../encodings/size-e-quirk.md)
+- What the eltwise unit can accumulate: [encodings/k-accumulation.md](../../encodings/k-accumulation.md)
+- Why MAC advantages do not become speed: [perf/not-mac-bound.md](../../perf/not-mac-bound.md)

@@ -30,8 +30,8 @@ had, so its silence about them means nothing.
 | n/a | PC | `0x0000` | Rockchip's own: a register-program fetcher, so a "hardware layer" is a memory buffer instead of a CPU write sequence |
 
 The three absences are load-bearing negatives elsewhere in these notes. No RUBIK is why
-[the host packing cannot be moved on-chip](perf/ppu-pooling-not-detile.md). No CDP is why
-[reduction over the feature axis is a matmul](encodings/feature-reduce.md).
+[the host packing cannot be moved on-chip](../../perf/ppu-pooling-not-detile.md). No CDP is why
+[reduction over the feature axis is a matmul](../../encodings/feature-reduce.md).
 
 ## What transfers
 
@@ -80,7 +80,7 @@ Two things follow for this silicon. First, the allocation is by bank count from 
 NVDLA has no CBUF base register at all, and a layer stages implicitly from zero. The RK's
 `CNA_CBUF_CON0` is that count, plus a granule allowance on the RK3576. Neither is an address
 partition, which is the architectural reason
-[no partition was found on the RK3576](chips/rk3576.md).
+[no partition was found on the RK3576](../../chips/rk3576.md).
 
 Second, the feature-write path is a separate, single port. That is what the surviving RK3576
 hypothesis rests on. Contention there predicts extent proportional to the aggressor's feature
@@ -94,7 +94,7 @@ SRAM at INT34, INT48 or FP44 [source-confirmed]. It explicitly zeroes
 at the first stripe. It rounds and saturates to INT32/FP32 before the
 SDP, under a register NVDLA calls `D_CLIP_CFG.CLIP_TRUNCATE`, the RK's `CORE_CLIP_TRUNCATE`
 (`0x301C`). There is no cross-layer accumulate, which is the independent confirmation of
-[the K-accumulation ceiling](encodings/sdp-stage-precision.md).
+[the K-accumulation ceiling](../../encodings/sdp-stage-precision.md).
 
 ### DMA arbiters
 
@@ -105,7 +105,7 @@ arbiter select, and the AXI attributes.
 Nothing in this stack or in Mesa ever writes them. Read on an idle RK3588 core 0 they are
 `CFG_OUTSTANDING = 0x00000fff` (read outstanding already at the 8-bit maximum 255, write at
 15), `RD_WEIGHT_0 = 0x01010101` and `RD_WEIGHT_1 = 0x00000101`, with every client weighted
-equally [HW sweep, see [perf/hw-byte-counters.md](perf/hw-byte-counters.md)]. So the read path is
+equally [HW sweep, see [perf/hw-byte-counters.md](../../perf/hw-byte-counters.md)]. So the read path is
 not outstanding-limited at the default, and the only untried knobs are the relative weights
 and the write outstanding count.
 
@@ -119,7 +119,7 @@ clears it, which rounds half to even** (0.5 -> 0, 1.5 -> 2, −0.5 -> 0, −1.5 
 gives NVDLA's rule. Both settings are
 measured on the RK3576 and the RK3588, and the RK3576's BS-stage shift also rounds half to even
 [HW sweep, `tests/requant_round_probe.c`, `tests/rk3576_coeff_c.c`]. See
-[encodings/out-cvt-converter.md](encodings/out-cvt-converter.md) for what that costs and why
+[encodings/out-cvt-converter.md](../../encodings/out-cvt-converter.md) for what that costs and why
 the other gates do not exercise it.
 
 Inherited datapath semantics are worth a prediction rather than a conclusion. This one was
@@ -134,7 +134,7 @@ ancestor's silence about them is not evidence:
   RK streams a regcmd list from memory, which is the whole basis of `rocket`'s uAPI.
 - `CNA_CONV_CON1[16]` `DECONV` plus `CONV_CON3[13:11]/[10:8]` `DECONV_Y/X_STRIDE`: a
   transposed-convolution mode. NVDLA has no deconvolution engine at any revision. The mode is
-  live on the RK3588 (see [encodings/conv-transpose.md](encodings/conv-transpose.md)).
+  live on the RK3588 (see [encodings/conv-transpose.md](../../encodings/conv-transpose.md)).
 - `DPU_RDMA` `0x5024` (`BS_BASE_ADDR1`): an address the DPU reads a per-sign shift word through,
   `[5:0]` for non-negative results and `[13:8]` for negative. It is decoded on the RK3576, absent
   from Mesa's register map, and never written by the RK3588 emitters.
@@ -159,7 +159,7 @@ The RK's `CNA_CONV_CON1.CONV_MODE` is a 4-bit field of which only `0`, direct, i
 is room for it.
 
 Winograd is not worth pursuing here. [The matmul is DMA/dispatch-bound rather than
-MAC-bound](perf/not-mac-bound.md) at this operating point, so fewer MACs buy nothing. The cost is
+MAC-bound](../../perf/not-mac-bound.md) at this operating point, so fewer MACs buy nothing. The cost is
 an entirely new host cube layout and more CBUF pressure. If the dispatch floor falls far enough
 to make MACs the constraint, revisit it.
 
@@ -172,7 +172,7 @@ performance close to [batch] × [single-layer performance]".
 That is the shape of the LLM decode problem. In the matmul-as-conv formulation a matmul's M is
 already the batch axis, because M is the conv's spatial height. `librocketnpu` already reuses
 the weight across M, and
-[decode is slow for a different reason](perf/decode-gemv.md). The one part that would be new
+[decode is slow for a different reason](../../perf/decode-gemv.md). The one part that would be new
 is `BATCH_STRIDE`: NVDLA's batch cubes live at a fixed stride in memory rather than
 contiguously. No such field is identified in the RK map.
 

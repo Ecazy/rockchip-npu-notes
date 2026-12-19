@@ -4,7 +4,7 @@ First-party ground truth for on-NPU pooling. The capture: build a set of 1-op ON
 models, convert each to a `.rknn` for `rk3588` with `rknn-toolkit2` (offline compile, no
 NPU needed; the rk3588-target regcmd is identical on any host), then walk the `.rknn` for
 the 64-bit NPU command words and decode the PPU (`0x6000`) / PPU_RDMA (`0x7000`) page. The
-gahingwoo method ([SOURCES.md](../SOURCES.md)).
+gahingwoo method ([SOURCES.md](../../../SOURCES.md)).
 
 It gives the exact average-pool `RECIP_KERNEL` fixed-point format directly, rather than a
 host approximation. The `.rknn` and decoded transcripts are build artifacts; regenerate

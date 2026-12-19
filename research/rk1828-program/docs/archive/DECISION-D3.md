@@ -1,9 +1,9 @@
 # 决策点 D3：路线收敛判断（2026-11-20 第 12 轮）
 
 按 [PLAN](PLAN.md) 的 D3 约定，在投入继续扩大之前给出收敛判断。**依据全部是 11 轮真机实验**，
-证据索引见 [results/2026-11-20-hw](results/2026-11-20-hw/README.md)、
-[results/2026-11-20-harden](results/2026-11-20-harden/README.md)、
-[results/2026-11-20-g-safe](results/2026-11-20-g-safe/README.md)。
+证据索引见 [results/2026-11-20-hw](../../results/2026-11-20-hw/README.md)、
+[results/2026-11-20-harden](../../results/2026-11-20-harden/README.md)、
+[results/2026-11-20-g-safe](../../results/2026-11-20-g-safe/README.md)。
 
 ## 1. 已经达成的（都有真机证据）
 

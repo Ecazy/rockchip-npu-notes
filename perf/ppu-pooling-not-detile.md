@@ -34,7 +34,7 @@ de-tile (`detile_accum_f16`, NEON).
 
 The NPU has no engine that reorders between row-major and the cube layout in either
 direction. A matmul avoids the de-tile another way. Its DPU can write C row-major
-directly, by strides ([matmul-as-conv.md](../matmul-as-conv.md) §"Layouts"). That write is
+directly, by strides ([matmul-as-conv.md](../docs/reference/matmul-as-conv.md) §"Layouts"). That write is
 not a reorder of a cube.
 
 The absence of RUBIK is also why the framework layout ops (`TRANSPOSE`, `PAD`, `SLICE`,
@@ -55,7 +55,7 @@ HW-validated: MAX is bit-exact against the CPU, and AVG is within fp16-recip tol
 The related material:
 
 - [ppu-pooling.md](../encodings/ppu-pooling.md): the encoding
-- [ppu-rknn-capture/](../ppu-rknn-capture/): the reproducible capture harness
+- [ppu-rknn-capture/](../research/captures/ppu-rknn-capture/): the reproducible capture harness
 - `tests/pool_fp16_rocket.c`: the gate
 - `pool_npu`: the delegate opt-in, gated in `convert_test`
 

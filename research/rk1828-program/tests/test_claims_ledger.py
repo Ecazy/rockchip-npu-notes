@@ -8,6 +8,7 @@ reference must resolve to a defined entry.
 """
 
 import os
+from pathlib import Path
 import re
 import unittest
 
@@ -28,13 +29,13 @@ ARCHIVE_MARKERS = ('/history/', '/retracted-v1/', 'CLAIMS-before.md', 'CLAIMS.md
 @unittest.skipUnless(os.path.exists(LEDGER), "CLAIMS.md missing")
 class ClaimsLedgerTests(unittest.TestCase):
     def setUp(self):
-        self.text = open(LEDGER, encoding="utf-8").read()
+        self.text = Path(LEDGER).read_text(encoding="utf-8")
         self.defined = set(re.findall(r"\|\s*([CUKR]-\d+)\s*\|", self.text))
         # CLAIMS.md now keeps only currently-adopted conclusions; the historical numbering lives
         # in CLAIMS-EVIDENCE-INDEX.json. A reference resolves if either side registers the id.
         if os.path.exists(INDEX):
             self.indexed = set(re.findall(r"\b([CUKR]-\d{2,4})\b",
-                                          open(INDEX, encoding="utf-8").read()))
+                                          Path(INDEX).read_text(encoding="utf-8")))
         else:
             self.indexed = set()
         self.known = self.defined | self.indexed
@@ -46,7 +47,7 @@ class ClaimsLedgerTests(unittest.TestCase):
         missing = []
         for name in sorted(os.listdir(os.path.join(ROOT, "results"))):
             p = os.path.join(ROOT, "results", name, "README.md")
-            if os.path.exists(p) and HEADER not in open(p, encoding="utf-8").read():
+            if os.path.exists(p) and HEADER not in Path(p).read_text(encoding="utf-8"):
                 missing.append(name)
         self.assertEqual(missing, [], "result READMEs without a ledger pointer: %s" % missing)
 
@@ -64,18 +65,19 @@ class ClaimsLedgerTests(unittest.TestCase):
                 rel = os.path.relpath(p, os.path.join(ROOT, "results"))
                 if rel.split(os.sep)[0] < MIN_RESULTS_DIR:
                     continue
-                for ref in ID_RE.findall(open(p, encoding="utf-8").read()):
+                for ref in ID_RE.findall(Path(p).read_text(encoding="utf-8")):
                     # `U-` entries were open unknowns; the curated ledger dropped that namespace,
                     # so old documents may still mention them without anything to resolve to.
                     if ref.startswith("U-"):
                         continue
                     if ref not in self.known:
                         dangling.append((p, ref))
-        for ref in ID_RE.findall(open(os.path.join(ROOT, "HANDOFF.md"), encoding="utf-8").read()):
+        handoff = Path(ROOT, "docs", "archive", "HANDOFF.md")
+        for ref in ID_RE.findall(handoff.read_text(encoding="utf-8")):
             if ref.startswith("U-"):
                 continue
             if ref not in self.known:
-                dangling.append(("HANDOFF.md", ref))
+                dangling.append((str(handoff.relative_to(ROOT)), ref))
         self.assertEqual(dangling, [], "dangling claim references: %s" % dangling)
 
 

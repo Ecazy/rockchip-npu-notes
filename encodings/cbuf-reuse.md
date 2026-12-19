@@ -124,4 +124,4 @@ Part 2 of the same gate runs a single `K=10240` matmul (64×10240×256) through
 `librocketnpu`'s tiler. The result is correct (`Kt=576`, `nKt=18`, `nbad=0` against the
 fp32 CPU reference). That confirms RKNN's advertised `K<=10240` is an API-convenience
 window with no hidden single-pass trick. `librocketnpu`'s K-tiling already exceeds it. See
-[matmul-as-conv.md](../matmul-as-conv.md) §Tiling.
+[matmul-as-conv.md](../docs/reference/matmul-as-conv.md) §Tiling.

@@ -82,7 +82,7 @@ Notes on each field:
 
 - **`size_e = 3` for depthwise**, even when the output is fp16. This overrides the
   natural fp16 rule (`size_e = bytes-1 = 1`) documented in
-  [encodings/size-e-quirk.md](encodings/size-e-quirk.md). Depthwise forces the wider
+  [encodings/size-e-quirk.md](../../encodings/size-e-quirk.md). Depthwise forces the wider
   output-surface stride regardless of output byte width. It is another case of `size_e`
   not tracking the element size.
 
@@ -133,7 +133,7 @@ emits it with `conv_params_t.int8_out=1`. Its deltas from the int32-raw writer:
 - **`CORE_MISC_CFG QD_EN = 1`**, which the requant writer requires. The int8 matmul and the int32-raw conv use 0.
 - **`size_e = 3`, `SURF_ADD = dst_surf_stride·4`**: the int8-out stride, the capture's `SURFACE_ADD = 256 = OH·OW·4`. Like fp16 DW, `size_e` does not track the output byte width.
 - **A per-output-channel int32 bias in the BS ALU**, fetched by BRDMA: `DPU_BS_CFG` `0x20150`, `DPU_RDMA_BRDMA_CFG = BRDMA_DATA_USE(1)` and `DPU_RDMA_BS_BASE_ADDR` set to the bias cube.
-- **The `OUT_CVT` requant**, whose scale and shift come from the formula after this list and whose offset is the output zero point. [encodings/out-cvt-converter.md](encodings/out-cvt-converter.md) owns the converter.
+- **The `OUT_CVT` requant**, whose scale and shift come from the formula after this list and whose offset is the output zero point. [encodings/out-cvt-converter.md](../../encodings/out-cvt-converter.md) owns the converter.
 - **`CNA_PAD_CON1`** and **`DPU_BS_OW_OP`**, each with a trap of its own, described in the section named for it.
 
 ```
@@ -144,7 +144,7 @@ if scale == 0x8000:  scale = 0x4000;  shift = shift − 1
 
 The formula reproduces a Teflon capture's `SCALE=17675` and `SHIFT=22` [source-confirmed].
 Mesa's copy of it drops the carry on the last line, which halves or negates one scale in
-16384 ([encodings/out-cvt-converter.md](encodings/out-cvt-converter.md)).
+16384 ([encodings/out-cvt-converter.md](../../encodings/out-cvt-converter.md)).
 
 ### The int8 domain
 
@@ -284,6 +284,6 @@ about the function it computes. The oracle for the function is TFLite.
 bias fold, reads the output back raw, and uses `G = 64`. It programs each job at whole
 groups and tiles over channels. It takes per-tensor quant at any weight zero point, through
 CPEND. `rocket_conv2d_dw_int8_perc` takes a per-channel filter on the BS stage's per-channel
-multiplier (see [encodings/out-cvt-converter.md](encodings/out-cvt-converter.md)
+multiplier (see [encodings/out-cvt-converter.md](../../encodings/out-cvt-converter.md)
 §"Per-channel (per-axis) requant on the BS multiplier"). The `tflite-rocket` delegate routes
 both under `--option native_int8=1`.

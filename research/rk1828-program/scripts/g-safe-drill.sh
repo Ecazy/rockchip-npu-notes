@@ -3,7 +3,7 @@
 #
 # 目的：在**任何**地址重定向或指令修改实验之前，证明设备能从坏状态恢复，
 #       且恢复后官方基线仍逐位可复现（checksum 必须等于冻结 oracle）。
-# 依据：research/rk1828-program/PLAN.md 的 G-safe 门禁。
+# 依据：research/rk1828-program/docs/archive/PLAN.md 的 G-safe 门禁。
 #
 # 用法：
 #   bash g-safe-drill.sh --check           # 自检（不需要 root），确认路径与固件哈希

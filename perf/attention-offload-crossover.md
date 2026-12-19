@@ -290,7 +290,7 @@ causal, five workers [HW sweep, same sessions].
 
 Two passes are left, ~13 ms of a 42 ms range: the scores' de-tile out of the cube, and P's
 pack back into a cube for AV. A stride-only row-major form writes C and reads A as plain
-rows, free on the device to a 4 KiB row ([../matmul-as-conv.md](../matmul-as-conv.md)
+rows, free on the device to a 4 KiB row ([../docs/reference/matmul-as-conv.md](../docs/reference/matmul-as-conv.md)
 §"Layouts"). A QK row here is 2752 bytes, so that form would remove both passes
 **[expected]**. The library does not carry it.
 

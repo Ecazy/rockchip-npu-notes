@@ -1,21 +1,26 @@
 # 项目结构与扩展约定
 
-结构约定始于 2026-10-14；文档导航于 2026-10-26 整理。历史证据和上游主题笔记保持原位，阅读入口见 [文档导航](README.md)。
+先按[文档导航](README.md)选择平台。RK1828 的 Python 工具和 RK3588 的 CMake 工程独立维护。实验原始证据保留在各自模块。
 
 ## 目录
 
 ```text
 rockchip-npu-notes/
 ├── README.md                    # 中文首页与当前能力入口
-├── CMakeLists.txt               # 整个工作区的构建/CTest入口
+├── CMakeLists.txt               # RK3588 构建与 CTest 入口
 ├── docs/
 │   ├── README.md                # 按用途选择文档的统一导航
 │   ├── CAPABILITIES.md          # 支持范围、证据等级、缺口
 │   ├── PROJECT-STRUCTURE.md     # 本文
-│   └── archive/LEGACY-README.md # 原长首页快照与完整主题索引
+│   ├── reference/             # 硬件、数据类型、算子与调优参考
+│   └── archive/               # 旧首页、进展、同步和审计快照
 ├── scripts/                    # 文档精选打包、链接核验等仓库工具
 ├── research/
 │   ├── README.md               # 当前实现/历史实验/外部组件路由
+│   ├── rk1828-program/        # RV32、主机运行时、RAW2 与验收台账
+│   ├── rk1828/                # 早期多任务和核心控制专项
+│   ├── rk182x-re/             # 工具链与固件静态分析
+│   ├── captures/              # PPU、Teflon 和 Whisper 复现实验
 │   ├── custom-ops/
 │   │   ├── include/            # 公共Tensor、算子、调度接口
 │   │   ├── src/                # 实现与私有寄存器模板
@@ -33,15 +38,17 @@ rockchip-npu-notes/
 │   ├── tilelang-rknpu/        # 后端、完整模型及优化；README为模块导航
 │   ├── kernels/graphs/        # 算子与静态图专题报告（两个同级目录）
 │   └── scheduling/            # 调度、并发、成本与观测专题报告
-├── chips/encodings/perf/guide/ # 上游按主题组织的知识与历史数据
-└── RKNPU-STATUS.md             # 早期本地进展快照
+├── chips/                     # 芯片差异
+├── encodings/                 # 字段、寄存器及数据布局
+├── perf/                      # 性能测量及数据
+└── guide/                     # 上游指南
 ```
 
 公共库 `custom_ops` 与 `co_schedule` 是代码复用入口；CMake 传播 `include/`，私有模板只在 `src/`。
 真机测试、CLI 和 Hook 不进入公共 API 实现目录。
 上游生成器通过固定版本 `rocket-userspace` 引入，厂商 provider 通过 `rknpu-submit` 引入，没有复制改写它们。
 
-## 构建和兼容性
+## RK3588 构建和兼容性
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

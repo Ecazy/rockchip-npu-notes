@@ -1,6 +1,6 @@
 # Teflon EW-operand capture
 
-Capture for the **EW two-operand RE** ([../encodings/dpu-lut-activation.md](../encodings/dpu-lut-activation.md)):
+Capture for the **EW two-operand RE** ([../../../encodings/dpu-lut-activation.md](../../../encodings/dpu-lut-activation.md)):
 how the rocket DPU reads a *second*
 tensor for an elementwise op (the question that blocks a fully-on-NPU HardSwish/SiLU
 `x·gate(x)` multiply).
@@ -65,7 +65,7 @@ ERDMA-operand program computes a two-buffer EW op exactly, with no conv
 [HW sweep, RK3588, `tests/ew_int_probe.c`], once `DATA_CUBE_CHANNEL` carries `ORIG_CHANNEL`
 and `COMB_USE` bit 0 is clear. `gen_ew_mul_fp16` carries both wrong, which is why it
 fails. The fields are in
-[../encodings/sdp-stage-precision.md](../encodings/sdp-stage-precision.md) §"A two-buffer EW op
+[../../../encodings/sdp-stage-precision.md](../../../encodings/sdp-stage-precision.md) §"A two-buffer EW op
 needs no conv main feed".
 
 Feeding the EW operand path with an **identity matmul** as the main (the fp16 K-accum
@@ -75,4 +75,4 @@ machinery, `gen_matmul_fp16` `accumulate=1`) and switching the EW op add->mul
 same datapath). This is wired into `rocket_ew_mul_fp16` and the fully-on-NPU
 HardSwish/SiLU (`ROCKET_ACT_NPU_MUL=1`). The operand transport here (ERDMA `EW_BASE` +
 MRDMA `SRC_BASE` + `COMB_USE(5)`) is the add-path's verbatim; only the EW op field
-differs. Detail: [../encodings/dpu-lut-activation.md](../encodings/dpu-lut-activation.md).
+differs. Detail: [../../../encodings/dpu-lut-activation.md](../../../encodings/dpu-lut-activation.md).

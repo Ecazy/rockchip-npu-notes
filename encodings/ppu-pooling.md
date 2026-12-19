@@ -17,7 +17,7 @@ hardware gate is `tests/pool_fp16_rocket.c`. The delegate opt-in is `pool_npu` i
 The full PPU pooling program below is validated on hardware: `gen_pool_fp16` runs bit-exact
 for MAX and within fp16-recip tolerance for AVG (see HW validation, below). The program
 comes from a reproducible rknn-toolkit2 capture harness
-([ppu-rknn-capture/](../ppu-rknn-capture/)), including the average-reciprocal
+([ppu-rknn-capture/](../research/captures/ppu-rknn-capture/)), including the average-reciprocal
 `fp16(65536/k)` format.
 
 ## The PPU pooling program (fp16, C2=8)

@@ -6,9 +6,9 @@ remain are a handful of opt-ins. Their value depends on the model, the workload 
 RAM you have.
 
 Each project's `API.md` is the per-flag reference (the flag -> meaning tables), and
-[perf/](perf/) holds the evidence behind each number. This guide is the decision layer for
+[perf/](../../perf/) holds the evidence behind each number. This guide is the decision layer for
 both. For per-model behavior and sampling, see [MODEL-NOTES.md](MODEL-NOTES.md). For the
-raw benchmarks, see [perf/benchmarks.md](perf/benchmarks.md).
+raw benchmarks, see [perf/benchmarks.md](../../perf/benchmarks.md).
 
 All figures are warm medians on the RK3588 at 600 MHz, the same model NPU-vs-CPU
 (8-thread) [HW sweep]. Where a recipe inherits a delta that was measured on one model, the
@@ -64,7 +64,7 @@ is an A/B arm, not a recommendation.
 
 Precision (`ROCKET_INT4`, `ROCKET_INT8` or a `Q4_K_M` GGUF) is a RAM and model-fit lever,
 not a speed lever. Quantization does not speed prefill at this operating point
-([perf/not-mac-bound.md](perf/not-mac-bound.md)). Choose it to make a model fit or to
+([perf/not-mac-bound.md](../../perf/not-mac-bound.md)). Choose it to make a model fit or to
 speed decode, never to speed prefill.
 
 If you read nothing else, raise the clock. Then run a quantized GGUF with
@@ -79,7 +79,7 @@ Do these once. Every number in this stack assumes them:
   `patches/rocket` clock patch takes it to 600 MHz, which is ~1.43x: Gemma-4-12B pp2048
   goes 7.98 -> 11.40 t/s [HW sweep]. Load the module with `rocket_npu_clk_hz=600000000`.
   A 900 MHz clock gives no gain here, and **pinning it hard-locks the box**. See
-  [perf/clock.md](perf/clock.md).
+  [perf/clock.md](../../perf/clock.md).
 - **Run under `sudo -E`.** Plain `sudo` strips the environment. That drops both the
   `/dev/accel` privilege context and every `ROCKET_*` and `GGML_BACKEND_PATH` knob. `-E`
   keeps them.
@@ -168,7 +168,7 @@ their source. The opt-in entries give the RAM math per lever.
 ### Interactive chat (short prompts, decode-bound)
 
 A short user turn spends almost all its wall time in decode. Decode is CPU-bound and
-bandwidth-limited on both backends ([perf/decode-gemv.md](perf/decode-gemv.md)). The NPU
+bandwidth-limited on both backends ([perf/decode-gemv.md](../../perf/decode-gemv.md)). The NPU
 barely touches the turn. A quantized GGUF's prefill falls below its offload floor and runs on
 the CPU. An F16 prefill of 32 tokens or more offloads, but the turn stays decode-bound. Three
 facts follow:
@@ -195,7 +195,7 @@ fixed setup cost of residency amortizes across turns. The flags by model:
 - **Quantized, fp16 footprint does not fit:** `-b 2048 -ub 2048`.
 - **F16 with RAM to spare:** `ROCKET_F16_RESIDENT=auto`.
 - **Attention offload:** nothing to set. It is automatic and pays once the context passes
-  ~2K ([perf/attention-offload-crossover.md](perf/attention-offload-crossover.md)).
+  ~2K ([perf/attention-offload-crossover.md](../../perf/attention-offload-crossover.md)).
 - **MoE model:** nothing to set. The expert offload is on by default and declines itself
   where it would not pay (below).
 
@@ -239,7 +239,7 @@ the CPU. The win grows with the model, from tiny.en at 1.18x to large-v3 at 2.14
   `parakeet-cli` ties the CPU at 1.3-1.8 s and runs 1.18-1.73x faster at 2-6 s
   [HW sweep]. It frees 34-61% of the CPU. When another process shares the cores, add
   `OMP_WAIT_POLICY=PASSIVE`. See
-  [perf/asr-cpu-relief.md](perf/asr-cpu-relief.md#short-utterances-below-the-f16-floor).
+  [perf/asr-cpu-relief.md](../../perf/asr-cpu-relief.md#short-utterances-below-the-f16-floor).
 - **Best real-transcription target: large-v3-turbo.** It pairs the full 32-layer encoder
   (NPU-accelerated, 2.12x) with a 4-layer decoder (~6x cheaper per step). So the
   accelerated encoder carries most of the transcription.
@@ -254,7 +254,7 @@ the Frigate `rocket.py` plugin. MobileDet COCO mAP is CPU-parity (0.3321 vs 0.33
 Throughput comes from a process pool, one process per camera, each pinned with
 `ROCKET_CPU_AFFINITY` (3.20 -> 9.55 detection_fps, P=1->4). A single MobileDet stream
 runs 56 ms warm with the governor pinned and 76 ms on `ondemand`. So pin the governor for
-latency ([perf/benchmarks.md](perf/benchmarks.md) §"Single-stream latency").
+latency ([perf/benchmarks.md](../../perf/benchmarks.md) §"Single-stream latency").
 
 ## LLM configuration by scenario
 
@@ -294,7 +294,7 @@ Each entry gives:
   (no swap on this one), confirm that it still fits.
 - **Trap:** never compare a `-ub 512` number against a `-ub 2048` one. A whole class of
   phantom "regressions" is this mistake. See
-  [perf/quant-prefill-microbatch.md](perf/quant-prefill-microbatch.md).
+  [perf/quant-prefill-microbatch.md](../../perf/quant-prefill-microbatch.md).
 
 #### Measured gain
 
@@ -422,7 +422,7 @@ in the set, and its per-pass spread is the widest at 6.3%. Read its sign, not it
 - **Delta:** single-digit percent, ~+6% pp2048 and +9% pp512 on a 3B F16 model
   [HW sweep]. A fusable projection group (Q\|K\|V, gate\|up) goes resident as one combined
   weight. That stacks pack-once with a shared packA, for a further ~+5.7%. See
-  [perf/weight-residency-fusion.md](perf/weight-residency-fusion.md) for the mechanism and
+  [perf/weight-residency-fusion.md](../../perf/weight-residency-fusion.md) for the mechanism and
   the A/B.
 
 ### MoE routed experts on the NPU
@@ -478,7 +478,7 @@ micro-batch. **Do not read one MoE's ratio across to another.**
 `ROCKET_MOE_MIN_WORK=240` admits DeepSeek's marginal cell (1.05x at `M_e` = 96). That
 cell repays its ~18 s expert ingest only after ~7 700 tokens of prefill at that shape
 [host-computed]. The count takes the 2026-08 ratio at the 2026-10-09 ingest
-([perf/benchmarks.md](perf/benchmarks.md) §"The third architecture, and the threshold declines
+([perf/benchmarks.md](../../perf/benchmarks.md) §"The third architecture, and the threshold declines
 it correctly"). So lower the floor only for a workload that prefills that much.
 
 #### `ROCKET_MOE=1`
@@ -669,7 +669,7 @@ DeepSeek, so no row threshold separates them.
 
 The datapath levers are default-on, so the stock-vs-tuned gap for a dense F16 model is
 small. The tuned config is mostly the default, and the F16 numbers in
-[perf/benchmarks.md](perf/benchmarks.md) are already at it. The large default-vs-tuned
+[perf/benchmarks.md](../../perf/benchmarks.md) are already at it. The large default-vs-tuned
 gaps are on the quantized path, where the llama.cpp and stack defaults leave speed
 unclaimed:
 
@@ -690,7 +690,7 @@ win. You do not set them, because they are on. The actionable rows are the first
 
 The flag defaults are model-independent, so the recipes hold. The per-model paired
 default-vs-tuned A/B has been run only on a subset. Where a recipe implies a per-model
-number that is not in [perf/benchmarks.md](perf/benchmarks.md), treat it as a projection,
+number that is not in [perf/benchmarks.md](../../perf/benchmarks.md), treat it as a projection,
 not a datum. The gaps, and the plan to close them into a full model × use-case × flag
 matrix, are tracked outside this repository. The
 largest ones:

@@ -263,7 +263,7 @@ def run_device(probe_cmd: list[str], approval: str, hold_park: bool) -> int:
 
     It is kept only as a sketch of the intended shape; main() refuses --run.
     """
-    raise SystemExit("run_device is disabled; see A1-A3-DESIGN.md §1.5")
+    raise SystemExit("run_device is disabled; see docs/archive/A1-A3-DESIGN.md §1.5")
 
 def _run_device_unreachable(probe_cmd: list[str], approval: str, hold_park: bool) -> int:
     import rkep_dma_state as dma
@@ -342,7 +342,7 @@ def main() -> int:
               "(see --verify-lifecycle), but the controlled-holder protocol is "
               "not implemented: probe hand-over, task-bound completion token and "
               "a non-exiting HOLD path are all still missing.\n"
-              "See A1-A3-DESIGN.md §1.5 — A1 status is "
+              "See docs/archive/A1-A3-DESIGN.md §1.5 — A1 status is "
               "'primitive verified, holder protocol incomplete'.",
               file=sys.stderr)
         return 6

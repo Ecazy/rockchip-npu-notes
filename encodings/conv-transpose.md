@@ -97,7 +97,7 @@ Its fields are `CNA_CONV_CON1[16]` `DECONV`, `CNA_CONV_CON3[13:11]` `DECONV_Y_ST
 `[10:8]` `DECONV_X_STRIDE` [Mesa `registers.xml` and allbilly `rkt_registers.h`, both naming
 all three]. NVDLA has no deconvolution engine at any revision, so the mode is Rockchip's own
 addition, and the NVDLA documentation says nothing about it
-([nvdla-lineage.md](../nvdla-lineage.md)).
+([nvdla-lineage.md](../docs/reference/nvdla-lineage.md)).
 
 The mode is live on the RK3588 [HW sweep, Turing RK1, `tests/deconv_mode_probe.c`]. The
 probe runs a 32×8×8 k3 stride-1 fp16 conv once plain, and once per cell with the mode bit
@@ -321,5 +321,5 @@ CPU arm in this file ran at two threads only. The route refuses depthwise and th
 Small integer inputs keep every result exact in fp16 (`|sum| < 2048`), so the bar is
 `max_abs == 0` (lowering) and `<= 1.0` (HW fp16 narrowing). All sweep shapes pass `max_abs = 0`.
 
-See also: [matmul-as-conv.md](../matmul-as-conv.md) (the forward conv = CNA primitive),
-[depthwise-conv.md](../depthwise-conv.md), [tile-layouts.md](tile-layouts.md).
+See also: [matmul-as-conv.md](../docs/reference/matmul-as-conv.md) (the forward conv = CNA primitive),
+[depthwise-conv.md](../docs/reference/depthwise-conv.md), [tile-layouts.md](tile-layouts.md).

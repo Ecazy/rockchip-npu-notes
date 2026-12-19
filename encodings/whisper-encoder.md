@@ -308,4 +308,4 @@ al., *Attention Distribution-Aware Softmax for NPU-Accelerated On-Device Inferen
 non-uniform LUT, −18.5% cycles/call), which is orthogonal to the dominant cost here
 (transfers). Its quant-domain, clamp-`[-20,0]`, in-domain-row-max recipe is a good design
 reference for a fully-on-NPU resident softmax. The reproduction harness and the whisper
-patcher are in [whisper-encoder-validation/](../whisper-encoder-validation/).
+patcher are in [whisper-encoder-validation/](../research/captures/whisper-encoder-validation/).

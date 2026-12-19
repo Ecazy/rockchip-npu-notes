@@ -1,4 +1,6 @@
-# RKNPU 当前能力总览
+# RKNPU 能力总览
+
+[RK1828 验收与证据](../research/rk1828-program/README.md) 单独维护。下文第 1 至 7 节及开发入口适用于 RK3588。
 
 整理日期：2026-10-14。依据当前工作区代码与现存证据；目标环境为 Orange Pi 5 Plus / RK3588，厂商 RKNPU 0.9.8，内核 `6.1.43-rockchip-rk3588-rknpu098`。各正式轮的 NPU 频率及控制方式以专项报告为准。
 
@@ -30,7 +32,7 @@
 | Capture/Hook | 捕获 ioctl、描述符、命令、寄存器组、IRQ 和 BO 生命周期 | 历史厂商 + 本地 Hook；完整捕获和实际执行范围分别检查 |
 | 寄存器消融 | 用关闭/替换字段和独立输出检查分析任务行为 | 历史实验方法；不是全部字段均已穷举验证 |
 
-CBUF/bank 容量规划、SDP precision、DMA stride 等可参考 [硬件概览](../hardware-overview.md)、[布局](../encodings/tile-layouts.md)、[精度字段](../encodings/precision-field.md)。主线 Rocket 和厂商驱动的调度、地址空间及同步语义分别判断。
+CBUF/bank 容量规划、SDP precision、DMA stride 等可参考 [硬件概览](reference/hardware-overview.md)、[布局](../encodings/tile-layouts.md)、[精度字段](../encodings/precision-field.md)。主线 Rocket 和厂商驱动的调度、地址空间及同步语义分别判断。
 
 ## 3. 当前自写框架可以直接调用的能力
 
@@ -138,7 +140,7 @@ $$
 | `patches` | 内核/平台补丁，Rocket 路径扩展 | 核对匹配内核；当前设备未自动应用这些补丁 |
 
 上游笔记另报告 INT4/INT8/INT16/FP16/BF16/TF32 MatMul、requant、CBUF reuse 与更宽布局配方。
-这些属于上游环境的硬件报告/组件能力，不能与本地 FP16 厂商实现的支持矩阵合并。见 [数据类型](../datatypes.md)、[CBUF reuse](../encodings/cbuf-reuse.md)、[requant](../encodings/out-cvt-converter.md)。
+这些属于上游环境的硬件报告/组件能力，不能与本地 FP16 厂商实现的支持矩阵合并。见 [数据类型](reference/datatypes.md)、[CBUF reuse](../encodings/cbuf-reuse.md)、[requant](../encodings/out-cvt-converter.md)。
 
 ## 7. 关键验收与当前缺口
 
@@ -157,23 +159,9 @@ $$
 新增 [静态图编译与 SwiGLU FFN](../research/graphs/STATIC-GRAPH-COMPILER.md) 已完成 M/N/K 分解和静态子图 BO 规划。优先扩展方向：精确 enqueue/kick/job-ID tracepoint；减少 Submit 打包/分配开销；有数值契约的 Softmax/纯 NPU 归一化；将历史 Conv/梯度配方迁入统一接口。
 RK182X 多卡和跨芯片通信没有由这些 RK3588 片内三核实验得到验证。迁移到 RK1828/RKNN3 的分档判定见 [RK1828 能力迁移盘点](../chips/rk1828-portability.md)：数据通路代数与方法学可直接继承，命令生成与提交栈不可继承（该机没有 Host 侧 regcmd 路径）。
 
-## 7b. RK1828 / RKNN3 现状（真机 15 轮，2026-11-20）
+## 7b. RK1828 / RKNN3
 
-设备：M.2 `1d87:182a`，8 核，固件/runtime **V1.2.0**（本仓库其余内容仍以 RK3588 为口径）。
-
-| 已具备（真机证据） | 尚不具备 |
-|---|---|
-| 官方基线 + 确定性 oracle（`0x15ad8318e64ce586`） | **自写新算子**：不能新增我们自己的任务 |
-| G-safe 自动化两级恢复 3/3，最坏 18 s | 代码区不可改（7 条注入路径全 `rknn3_run failed`） |
-| 容器四段分解与定位/长度公式 | 设备完成回报 `ACK_FAIL`，缺 `PC+0x40` 触发协议 |
-| CNA 几何字段解码（`w4/w5/w3.lo`）并经语义补丁验证 | 精度/数据类型位域未解 |
-| 自建子镜像可装载、可 init、张量属性正确 | 固件**重刷**稳定失败（2/2）；人工断电不可用 |
-| `RKNN_LOG_LEVEL=3` 结构化观测（[probe 工具](../research/rk1828-program/tools/rknn3_probe.py)） | per-task 服务时间不可观测 |
-
-口径提醒：**"能改厂商任务的参数"不等于"能写自己的算子"**，两者在本页分开登记。
-恢复能力只能表述为"**固件完好前提下**自动化两级 ≤18 s"：固件重刷两次演练均失败（2/2），
-恢复实际依靠驱动重新枚举 + 服务重启 + 已有固件复位；断电恢复不可用（用户约束）。
-详见 [D3 收敛判断](../research/rk1828-program/DECISION-D3.md)。
+[模块首页](../research/rk1828-program/README.md) 汇总现行入口与验收边界。2026-11-20 的[D3 决策](../research/rk1828-program/docs/archive/DECISION-D3.md)只描述早期容器试验，后续 RAW2 结果见[结论台账](../research/rk1828-program/CLAIMS.md) C-1919。
 
 ## 8. 开发入口
 

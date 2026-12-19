@@ -4,9 +4,9 @@
 > 主线转向“生成”验收（见 goal 草案/台账）。
 
 > 本文是**给下一个接手者**写的，假设你没读过任何先前对话。
-> 一页纸状态见 [specs/bypass-rknn-status.md](specs/bypass-rknn-status.md)；
-> 结论一律以 [CLAIMS.md](CLAIMS.md) 的 `C-1811…C-1835` 为准，本文只是导航。
-> 设备纪律见 [AGENTS.md](AGENTS.md)，冲突时以它为准。
+> 一页纸状态见 [specs/bypass-rknn-status.md](../../specs/bypass-rknn-status.md)；
+> 结论一律以 [CLAIMS.md](../../CLAIMS.md) 的 `C-1811…C-1835` 为准，本文只是导航。
+> 设备纪律见 [AGENTS.md](../../AGENTS.md)，冲突时以它为准。
 
 ---
 

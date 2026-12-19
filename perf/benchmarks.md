@@ -645,7 +645,7 @@ attention, comfortably "within noise".
 > faithfulness metric. The gate declines such ops, which is also +26% at pp2048, because the
 > offload pays to compute the wrong answer.
 
-Faithfulness is gated the way [MODEL-NOTES.md](../MODEL-NOTES.md) prescribes for a reasoning
+Faithfulness is gated the way [MODEL-NOTES.md](../docs/reference/MODEL-NOTES.md) prescribes for a reasoning
 model. The prompt is a real ~1400-token passage, chosen to clear the FA `n_kv` floor of 1024. The
 gate therefore reaches the regime where that class of bug lives. A short prompt passes with such a
 bug live.
@@ -2139,7 +2139,7 @@ and 135.0 ms. The governor parks the cores an offloading process leaves idle
 Three host costs account for most of the gap:
 
 - Per-element cube packs. Where the conv entries pack their cubes one element at a time, that loop
-  is 83% of the int8 depthwise call ([../depthwise-conv.md](../depthwise-conv.md)).
+  is 83% of the int8 depthwise call ([../docs/reference/depthwise-conv.md](../docs/reference/depthwise-conv.md)).
 - Buffers sized for the largest call and synced whole on every call
   ([bo-sync-cost.md](bo-sync-cost.md)).
 - The int32 readback and the host requant. On MobileDet's direct convs the `read` phase is the

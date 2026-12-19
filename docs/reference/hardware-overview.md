@@ -36,8 +36,8 @@ reciprocal and exp on-chip.
 The DPU composes with the matmul and a host-side feature-axis reduce (the PPU cannot
 reduce channels). That is enough to run RMSNorm, LayerNorm and softmax, and a full
 transformer or Whisper encoder block on the NPU. See
-[encodings/dpu-lut-activation.md](encodings/dpu-lut-activation.md) and
-[encodings/whisper-encoder.md](encodings/whisper-encoder.md).
+[encodings/dpu-lut-activation.md](../../encodings/dpu-lut-activation.md) and
+[encodings/whisper-encoder.md](../../encodings/whisper-encoder.md).
 
 ### Index operations
 
@@ -49,7 +49,7 @@ contraction (matmul) nor a pool (PPU), so no on-chip block supplies it.
 
 Anything linear along the contraction axis is a matmul against a ones weight, which can be
 triangular, and needs no new regcmd. That covers a full reduce, a weighted reduce, and a
-prefix scan (cumsum). See [encodings/feature-reduce.md](encodings/feature-reduce.md).
+prefix scan (cumsum). See [encodings/feature-reduce.md](../../encodings/feature-reduce.md).
 
 ### Convolution engine
 
@@ -61,7 +61,7 @@ The NPU is a convolution engine. It has no matmul primitive, so you express a ma
 Accumulators are wide and NVDLA-shaped: int8 accumulates in INT34->INT32, int16 in INT48,
 and fp16 in FP44/FP48->FP32. The CACC integer accumulator is 48-bit for int16 and 34-bit
 for int8 [source-confirmed]. The source is a note in Mesa `rkt_coefs.c`, cited in
-[encodings/output-transpose-int16.md](encodings/output-transpose-int16.md).
+[encodings/output-transpose-int16.md](../../encodings/output-transpose-int16.md).
 
 The accumulator width is why large-K fp16 does not lose range. It is also why the
 "gibberish" people see is an activation-quant problem, not an accumulator one.
@@ -71,7 +71,7 @@ The accumulator width is why large-K fp16 does not lose range. It is also why th
 Data lives in DRAM in NVDLA-style cube layouts with an atomic channel block ("C2"). The
 host pre-scatters weights into them. A matmul's activation and output can instead stay
 row-major by strides ([matmul-as-conv.md](matmul-as-conv.md) §"Layouts"). See
-[encodings/tile-layouts.md](encodings/tile-layouts.md).
+[encodings/tile-layouts.md](../../encodings/tile-layouts.md).
 
 ## Three cores
 
@@ -83,7 +83,7 @@ Under `rocket` you reach them by **opening 3+ file descriptors**, not by a core-
 the submit. The driver creates one `drm_sched` per core but one scheduling entity per fd,
 and an entity pins to one core while it has queued work. One fd with many jobs serializes
 onto one core. N fds spread across the N cores [HW sweep, source-confirmed]. See
-[perf/iova-and-multicore.md](perf/iova-and-multicore.md).
+[perf/iova-and-multicore.md](../../perf/iova-and-multicore.md).
 
 ## CBUF
 
@@ -95,7 +95,7 @@ bound the contraction depth `Kt` that fits at a given output tile (Mt × Nt).
 The size limits SHARD reports for its ViT encoder are rknn-toolkit2's, not the CBUF's. Its
 `0xe010 "REGTASK Overflow"` is a separate limit: a 13-bit operand-index ceiling
 (operand indices > 8191), not a CBUF-capacity error. See
-[encodings/dpu-lut-activation.md](encodings/dpu-lut-activation.md).
+[encodings/dpu-lut-activation.md](../../encodings/dpu-lut-activation.md).
 
 The concrete `Kt` at Mt=Nt=256 shows why quantization changes tiling. Smaller elements
 pack more K per bank:
@@ -108,19 +108,19 @@ pack more K per bank:
 
 The measured rule is `Kt ∝ 1/element-bytes` [HW sweep]. With its denser pack, int4 can
 reach `nKt=1` (single-pass K, no readback K-accumulation) on Gemma's `K=3840` by shrinking
-the output tile to 64×64. See [encodings/k-accumulation.md](encodings/k-accumulation.md).
+the output tile to 64×64. See [encodings/k-accumulation.md](../../encodings/k-accumulation.md).
 
 The CBUF also has operand-reuse bits. They let a task reuse a tile already resident from
 the previous task on the same core, instead of re-fetching it from DRAM. See
-[encodings/cbuf-reuse.md](encodings/cbuf-reuse.md).
+[encodings/cbuf-reuse.md](../../encodings/cbuf-reuse.md).
 
 The bank count you declare for the feature has a quirk. **The int8 feature DMA over-reads
 by one bank**, so it needs `data_bank = ceil(bytes/bank) + 1`. fp16 is immune. See
-[encodings/cbuf-bank-slack.md](encodings/cbuf-bank-slack.md).
+[encodings/cbuf-bank-slack.md](../../encodings/cbuf-bank-slack.md).
 
 > There is also an on-chip SRAM (~956 KB, proprietary path gates it behind
 > `CONFIG_ROCKCHIP_RKNPU_SRAM` + debugfs). Mainline `rocket` does not expose it. See
-> [perf/sram-nbuf.md](perf/sram-nbuf.md).
+> [perf/sram-nbuf.md](../../perf/sram-nbuf.md).
 
 ## The precision menu
 
@@ -131,7 +131,7 @@ saturates rather than wraps.
 
 The full capability table is in [datatypes.md](datatypes.md): precision values, output
 types, MAC rates, and what each datatype is for. The encoding detail is in
-[encodings/precision-field.md](encodings/precision-field.md).
+[encodings/precision-field.md](../../encodings/precision-field.md).
 
 ## Rated and measured throughput
 
@@ -145,7 +145,7 @@ at 600 MHz across precisions (fp16 ~ int8 ~ int4). That is about 15% of the theo
 fp16 MAC peak and ~4% of the int4 peak. **At this operating point the matmul is
 DMA/dispatch-bound, not MAC-bound**, so the 2x and 4x quant MAC advantages do not express
 as speed. This is the single most important performance fact.
-[perf/not-mac-bound.md](perf/not-mac-bound.md) owns it and states its scope.
+[perf/not-mac-bound.md](../../perf/not-mac-bound.md) owns it and states its scope.
 
 ## Boot clock
 
@@ -154,7 +154,7 @@ max). The cause is that mainline `rocket` has no NPU devfreq, and 200 MHz is the
 `POWER_DOWN_FREQ`. Raising the clock is worth ~1.43x.
 
 **Raising it the wrong way is dangerous.** The power domain is off cold, and setting the
-PLL cold wedges the SCMI firmware. See [perf/clock.md](perf/clock.md).
+PLL cold wedges the SCMI firmware. See [perf/clock.md](../../perf/clock.md).
 
 ## Kernel interface
 

@@ -2,7 +2,7 @@
 
 日期：2026-11-20（rev2）。目标：**在 RK1828 上具备与 RK3588 同类的自写算子能力**——自己决定张量/BO 布局、块级程序、task 顺序与同步，并有可复现的数值门禁。
 
-上游判定见 [RK1828 能力迁移盘点](../../chips/rk1828-portability.md)。**状态：方案 rev7，**真机注入实验已开始**（见 [results/2026-11-20-hw](results/2026-11-20-hw/README.md)）。证据等级沿用本仓库口径（本地真机 / 历史厂商 / 组件上游 / 待补齐），另以「静态实证」「先验」「待真机」作为子标签，不替换原等级。
+上游判定见 [RK1828 能力迁移盘点](../../../../chips/rk1828-portability.md)。**状态：方案 rev7，**真机注入实验已开始**（见 [results/2026-11-20-hw](../../results/2026-11-20-hw/README.md)）。证据等级沿用本仓库口径（本地真机 / 历史厂商 / 组件上游 / 待补齐），另以「静态实证」「先验」「待真机」作为子标签，不替换原等级。
 
 revision 记录：rev2 拆分 H1/H2（取指 ≠ 载荷兼容；明文 ≠ 校验 ≠ 执行）、新增路线 E、G0 改为纯静态可验证、新增 G-safe、补齐 P1–P5 契约、重定义观测等级。rev3 撤回"全部 80 个 task 同构"与"capstone 在首条 V 指令处截断"两处错误；解析器改为遇未知指令/控制转移即失效，附单元测试；补上"禁止以进程退出做隔离"的驱动级依据；G1b 明确为位级等价。rev4 把"覆盖要求"与"验收条件"分开，并把逐原语 `acceptance-rk1828-<op>.json` 的必填字段、检查器接口、冻结时点与"缺失即失败"规则写入 G2。rev5 撤去验收示例中对 RK1828 tile 大小与 K 上限的未认证断言，改为跨代比较用例 + 由已认证 `profile_ref` 展开的边界生成规则，并把 4096 类上限明确为需 `contract_ref` 支撑的软件契约。
 
@@ -16,7 +16,7 @@ revision 记录：rev2 拆分 H1/H2（取指 ≠ 载荷兼容；明文 ≠ 校�
 4. 有独立数值 oracle 与失败即停的门禁，结论不靠人眼。
 5. 有一条约定的观测路径，能回答"这段时间花在哪"；达不到时报降级口径。
 
-**版本域（rev6 起）**：设备实测为 **V1.2.0**（固件 `fb911b6d…`、`librknn3_api 1.2.0`、设备 `rknn3rt_srv 1.2.0`、模型 `mobilenet_v2_v120.rknn`）。审计与 [rk182x-re](../../research/rk182x-re/README.md) 的静态结论来自 V1.1.0，只作历史对照。容器为 **boot version 3**（`entry_point=0xa200`、`exec_params=0x80`、command 起点 `0xabe0`）。
+**版本域（rev6 起）**：设备实测为 **V1.2.0**（固件 `fb911b6d…`、`librknn3_api 1.2.0`、设备 `rknn3rt_srv 1.2.0`、模型 `mobilenet_v2_v120.rknn`）。审计与 [rk182x-re](../../../rk182x-re/README.md) 的静态结论来自 V1.1.0，只作历史对照。容器为 **boot version 3**（`entry_point=0xa200`、`exec_params=0x80`、command 起点 `0xabe0`）。
 
 约束（架构决定，不是选择）：
 
@@ -31,13 +31,13 @@ revision 记录：rev2 拆分 H1/H2（取指 ≠ 载荷兼容；明文 ≠ 校�
 | 事实 | 依据 | 含义 |
 |---|---|---|
 | 块基址 PC/CNA/CORE/DPU/DPU_RDMA 与 RK3588 一致（另有 `+0x2400` DDMA） | `rk182x-re/evidence/rknrv_reg_base.h.txt` | 数据通路知识可用于生成寄存器组 |
-| `S_POINTER` 在各块 `+0x04`，`0x3e`/`0x30` 与 RK3588 实测语义吻合 | `rknrv_reg_commit.h` + [regcmd-task-model](../../encodings/regcmd-task-model.md) | pingpong 双组交接可作先验 |
+| `S_POINTER` 在各块 `+0x04`，`0x3e`/`0x30` 与 RK3588 实测语义吻合 | `rknrv_reg_commit.h` + [regcmd-task-model](../../../../encodings/regcmd-task-model.md) | pingpong 双组交接可作先验 |
 | **块内偏移已重排**（burst 在 `+0x10`，RK3588 同偏移是 kernel-group/stride） | 模板 vs 厂商 guide | 逐算子发射器必须重建，禁止按偏移搬运 |
 | `exec_params` = `const_addr`/`internal_addr[8]`/`core_mask`/`task_id`/`io_addr[]` | `exec_params_model.h` + `.rknn` 实测 | 重定位规则是第一等公民 |
 
 ## 3. 本轮静态证据
 
-完整产物、哈希、复跑命令见 [results/2026-11-20](results/2026-11-20/README.md)。要点与**结论强度**：
+完整产物、哈希、复跑命令见 [results/2026-11-20](../../results/2026-11-20/README.md)。要点与**结论强度**：
 
 1. **三种"停止"必须分开。** capstone 仅 RV32 模式停在 `0xac04`，该处字节为 `00000000`（零填充，启用 C 后即 `c.unimp`）；启用 RV32+C 后继续到 `0xad8c`，此处字节为 `57f0370d`（`vsetvli`），这才是 V 扩展覆盖限制。主解码器用 `llvm-objdump-16`（`+m,+a,+f,+c,+v,+zicsr`）解出 11460 条指令、377 条向量 MMIO store、19 条标量 MMIO store、707 条未解析内存操作、1072 个 `<unknown>` 字。
 2. **任务不止一类。** 以 80 次完成轮询（`csrr 0x7D0`）为界得到 81 段，向量搬运次数分布为 `{5 次: 70 段, 3 次: 9 段, 0 次: 2 段}`。70 段含 `CNA+0x20`+`CORE+0x20`（完整任务），9 段只有 `DPU+0x10`/`DPU+0x90`/`DPU_RDMA+0x20`（纯 DPU 任务）。**不存在统一模板**；这与 RK3588 侧"MatMul 任务 vs 纯 DPU 任务"的区分同构。
@@ -67,17 +67,17 @@ rev1 曾据截断结果推断"命令体含跳转表/数据段"，rev2 曾据 cap
 |---|---|---|---|---|
 | **H1a** | PC 传输/取指编码兼容：三控制字段语义与 RK3588 相同 | 路线 D 可用作发射器捷径 | 先在安全地址范围内确认三字段的目标含义，再提交一段**只写哨兵**的最小流，最后才用算子流 | 路线 D 关闭，转 E/B |
 | **H1b** | 目标寄存器 profile 兼容：块内偏移/字段/精度/几何可映射 | 我们的寄存器组知识可直接产出 | 对目标算子逐字段按"值+功能"匹配并与厂商产物 diff（同一几何） | 重建映射，工作量计 E 内 |
-| **H2a** | ~~运行时接受明文容器载荷~~ | **成立**：6 个改动镜像全部成功装载 | 见 [harden](results/2026-11-20-harden/README.md) | — |
+| **H2a** | ~~运行时接受明文容器载荷~~ | **成立**：6 个改动镜像全部成功装载 | 见 [harden](../../results/2026-11-20-harden/README.md) | — |
 | **H2b** | 完整性/加密校验的位置与范围已知 | **部分**：`NNRV` 魔数不校验；`entry_point` 被读且生效；未见整镜像校验 | — | 完整性字段是否存在仍未定 |
-| **H2c** | ~~我们修改的字节确实被执行~~ | **成立**：单槽清零使 `rknn3_run` 失败；零改魔数仍正确跑完（排除整镜像校验） | 见 [harden](results/2026-11-20-harden/README.md) | — |
+| **H2c** | ~~我们修改的字节确实被执行~~ | **成立**：单槽清零使 `rknn3_run` 失败；零改魔数仍正确跑完（排除整镜像校验） | 见 [harden](../../results/2026-11-20-harden/README.md) | — |
 | **H3** | `exec_params` 地址更新是唯一必需重定位 | 程序只需固定地址约定 | 改 `io_addr[]`/`internal_addr[]` 指向自有 BO 后重跑 | 需恢复更多派生规则 |
 | **H4** | 单核 program 可独立运行 | 可做裸算子验证 | 忽略 `core_mask` 之外字段，单核装载运行 | 先复现调度器语义 |
 | **H5** | ~~`RKNRV_P1` == RK1828~~ | **已定案**：运行中的 v1.2.0 模型初始化段写 `0x7007`/`0x700`/`PC+0x18=0`，只匹配 P1 分支 | — | — |
 | **H6** | PPU 块存在 | 池化/行归约可迁 | 块位图消融探测 | PPU 配方永久归 C 类 |
 | **H7** | 存在可用的设备侧时间源（自定义 CSR / `rdcycle` / profile params） | 观测可达 L1/L2 | 读 `rdcycle` 与自定义 CSR，验证单调性、频率、回绕 | 停在 L0（Host 包络） |
-| **H8** | ~~上游 RV32 工具链可替代 wheel 内 `rknrv_toolchain`~~ | **已定案（构建侧）**：`llvm-mc-16` + `llvm-objcopy-16` 无需链接器即可产出子镜像，boot 头 6 个字段与厂商产物逐字节一致 | 见 [W5](results/2026-11-20-hw/README.md#w5用上游工具链产出最小子镜像g0-的一项已满足) | 装载可行性仍待 G-safe 后验证 |
+| **H8** | ~~上游 RV32 工具链可替代 wheel 内 `rknrv_toolchain`~~ | **已定案（构建侧）**：`llvm-mc-16` + `llvm-objcopy-16` 无需链接器即可产出子镜像，boot 头 6 个字段与厂商产物逐字节一致 | 见 [W5](../../results/2026-11-20-hw/README.md#w5用上游工具链产出最小子镜像g0-的一项已满足) | 装载可行性仍待 G-safe 后验证 |
 | **H10** | ~~装载路径数据驱动、可被我们独立驱动~~ | **成立**：定位公式 `sub = 0x380+0x60+u64@0x388`、`size = u64@0x390` 已由三组实验反推并长度闭合；`exec_type`/`exec_params` 生效 | 6 项头部字段实验 | 路线 B 可开工 |
-| **H9a** | ~~注入自己的 RV32 程序~~ | **否证（2026-11-20）**：7 条注入路径全部 `rknn3_run failed`；代码区不可改而数据表可改 | 见 [harden](results/2026-11-20-harden/README.md) | 自写程序须走路线 B（自建容器/装载路径） |
+| **H9a** | ~~注入自己的 RV32 程序~~ | **否证（2026-11-20）**：7 条注入路径全部 `rknn3_run failed`；代码区不可改而数据表可改 | 见 [harden](../../results/2026-11-20-harden/README.md) | 自写程序须走路线 B（自建容器/装载路径） |
 | **H9** | 每-task 骨架可复用，产物可为"寄存器组表"（限已分类的"含 CNA/CORE 完整任务"与"纯 DPU 任务"两类） | 自写算子成本降一个量级 | 在同一骨架的同类任务上只替换一组寄存器值，观察行为按预期改变；同时验证未分类算子（attention/PPU）是否也能落入该骨架 | 回到路线 B：自写完整程序；适用范围收窄为已分类两类 |
 
 每条假设都必须落一条 `results/<date>/` 记录；无记录视为未验证。
@@ -143,7 +143,7 @@ rev1 曾据截断结果推断"命令体含跳转表/数据段"，rev2 曾据 cap
 | `data` | 数据域（如 FP16 均匀 `[-1,1]`、缩放变体 `[-8,8]`）、随机种子、每用例抽样次数 |
 | `illegal[]` | 非法输入清单：越界地址、超声明上限的 K、不支持 dtype、未认证字段；每条给预期错误类别 |
 | `repeats` | 确定性与重复性次数 |
-| `thresholds` | 逐用例绝对门限，并注明来源（本算子 `NumericContract` 的字段名，或 [OPERATOR-DELIVERY](../custom-ops/results/2026-10-09/OPERATOR-DELIVERY.md) 中对应条目的路径与行号） |
+| `thresholds` | 逐用例绝对门限，并注明来源（本算子 `NumericContract` 的字段名，或 [OPERATOR-DELIVERY](../../../custom-ops/results/2026-10-09/OPERATOR-DELIVERY.md) 中对应条目的路径与行号） |
 | `exit_codes` | `0` 通过 / `2` 数值不达标 / `3` 资源或设备错误 |
 | `profile_ref` | **已认证目标 profile** 的路径、版本与 SHA256。tile 边界、尾块与上限外用例必须由它派生，不得内联假设 |
 | `contract_ref` | 软件支持契约的名字与来源（例如"逻辑 M/N/K ≤ 4096"若是我们自己声明的软件上限，必须在此写明并按该契约判非法输入） |
@@ -211,7 +211,7 @@ rev1 曾据截断结果推断"命令体含跳转表/数据段"，rev2 曾据 cap
 
 把 `co_graph`/`co_linear`/attention/GDN 的**配方与容差**接到新后端（审计 B 类 22–29）。
 
-**G5**：SwiGLU FFN 使用既有具名验收配置 [numeric_acceptance_device_ffn.json](../tilelang-rknpu/models/numeric_acceptance_device_ffn.json) 的样本集合与门限口径（该文件已冻结 32 个样本索引与 `expected_sha256`）；RK1828 侧的样本输入与期望输出另存 `acceptance-rk1828-ffn.json` 并冻结哈希。判定：FFN 输出对 FP64 oracle 达标；逐 task 数与 RK3588 实现的差异必须解释；`co_graph` 规划出的执行计划与手工调用结果一致。
+**G5**：SwiGLU FFN 使用既有具名验收配置 [numeric_acceptance_device_ffn.json](../../../tilelang-rknpu/models/numeric_acceptance_device_ffn.json) 的样本集合与门限口径（该文件已冻结 32 个样本索引与 `expected_sha256`）；RK1828 侧的样本输入与期望输出另存 `acceptance-rk1828-ffn.json` 并冻结哈希。判定：FFN 输出对 FP64 oracle 达标；逐 task 数与 RK3588 实现的差异必须解释；`co_graph` 规划出的执行计划与手工调用结果一致。
 
 **失败动作**：图接口不达标则回退为"仅原语可用"，不宣称框架级能力。
 

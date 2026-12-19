@@ -77,6 +77,6 @@ sys.exit(1)
 PY
 rc=$?
 say "-------"
-[ "$rc" -eq 0 ] && say "有可用电平方位，A3 可继续设计。" || say "无可用电平方位，A3 需换证据源（见 A1-A3-DESIGN.md §6）。"
+[ "$rc" -eq 0 ] && say "有可用电平方位，A3 可继续设计。" || say "无可用电平方位，A3 需换证据源（见 docs/archive/A1-A3-DESIGN.md §6）。"
 say "产物：$OUT/poll.json"
 exit "$rc"

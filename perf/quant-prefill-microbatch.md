@@ -118,7 +118,7 @@ removes that too, and the default `-ub` presents it four times as often.
 
 Gemma-4-12B places only part of its weights and still gains 3.5% unstacked. The unstacked arm also places more of
 them, 83-87% against 73-74%, because `-ub 2048` spends RAM on compute buffers
-([../TUNING.md](../TUNING.md) §"Residency in place of `-ub 2048`").
+([../docs/reference/TUNING.md](../docs/reference/TUNING.md) §"Residency in place of `-ub 2048`").
 
 ### Load sensitivity
 

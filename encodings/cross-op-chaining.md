@@ -24,7 +24,7 @@ matmul's CNA reads. The host does not need to de-tile `C1` to row-major and re-s
 The second matmul can read the first's output BO at the same IOVA.
 
 This does not contradict the "no on-chip layout conversion" rule
-([../matmul-as-conv.md](../matmul-as-conv.md)). That rule is about the host boundary
+([../docs/reference/matmul-as-conv.md](../docs/reference/matmul-as-conv.md)). That rule is about the host boundary
 between row-major and cube. The host must scatter the model's row-major activations in and
 de-scatter the row-major result out. The rule says nothing about cube -> cube between two
 NPU ops, and for fp16 the two cubes coincide.

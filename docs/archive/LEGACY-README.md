@@ -1,6 +1,6 @@
 # Rockchip NPU reverse-engineering notes
 
-当前工作区的中文进展汇总见 [RKNPU 逆向进展与已获信息](../../RKNPU-STATUS.md)，区分本地实现、历史硬件证据与上游知识，并记录离线检查结果和待解决问题。
+当前工作区的中文能力与文档入口见 [能力总览](../CAPABILITIES.md) 与 [文档导航](../README.md)（原历史快照 `RKNPU-STATUS.md` 已移除）。
 
 上游指南对应的 6 个独立组件仓库已获取到 [research/upstream-components/](../../research/upstream-components/README.md)，该目录提供用途索引和版本清单。
 
@@ -12,7 +12,7 @@
 
 [可控多核分配与调度 Profiling](../../research/scheduling/MULTICORE-SCHEDULING-PROFILING.md) 已验证逐次 Submit 的单核 Mask、用户态候选集合选择与实际 IRQ 映射，并可靠区分排队区间、驱动服务时长和剩余 Host 开销；精确入队和纯硬件起止时间仍未暴露。
 
-2026-10-09 的 [README 能力真机验证](../../research/validation/2026-10-09/README.md) 记录 RK3588 厂商驱动上的算子和前端测试结果，包含跳过项、构建问题与原始日志。
+2026-10-09 的 README 能力真机验证（原路径 `research/validation/2026-10-09/README.md`，当前缺失） 记录 RK3588 厂商驱动上的算子和前端测试结果，包含跳过项、构建问题与原始日志。
 
 ## Local vendor-driver research integration
 
@@ -81,10 +81,10 @@ Each label links to the note that owns the fact and its evidence.
 
 ### Capabilities
 
-- **[Datatypes](../../datatypes.md).** The integer types are int4, int8 and int16, and the float types
+- **[Datatypes](../reference/datatypes.md).** The integer types are int4, int8 and int16, and the float types
   are fp16, bf16 and tf32. Each has a working native matmul [HW sweep]. int16's int32 output
   saturates, so an int64-exact int16 matmul takes four int8 matmuls.
-- **[Layouts](../../matmul-as-conv.md).** No register converts a layout, so weights must be scattered
+- **[Layouts](../reference/matmul-as-conv.md).** No register converts a layout, so weights must be scattered
   into the cube layout on the host [source-confirmed]. A matmul's activation and output need no
   packing: a stride-only form reads A and writes C as plain rows [HW sweep]. Its device cost
   grows with the output's row pitch once a row passes 4 KiB.
@@ -118,7 +118,7 @@ Each of these produces a wrong answer or a stalled job, with no error that names
 - **[Output stride](../../encodings/size-e-quirk.md).** The int8 and int4 outputs stride as `size_e=7`
   whatever their byte width, and the natural width leaves most of the output unwritten
   [HW sweep]. int16's int32 output takes the natural `size_e=3`, and hangs at 7.
-- **[Matmul height](../../matmul-as-conv.md).** Matmul rows are the convolution's spatial height, and a
+- **[Matmul height](../reference/matmul-as-conv.md).** Matmul rows are the convolution's spatial height, and a
   height below 4 mis-computes at every datatype [HW sweep]. `M%4==0` is the real constraint, so
   pad a single-row matmul to 4 rows.
 - **[CBUF bank slack](../../encodings/cbuf-bank-slack.md).** At some tile geometries the int8 feature
@@ -135,7 +135,7 @@ Each of these produces a wrong answer or a stalled job, with no error that names
   identically except on output lane 0 of each 16-channel group. There each core rarely writes
   2^-16 low, on its own set of inputs [HW sweep]. `rocket` places a job on a core by load, so
   one fp16 run compared to another compares core draws. The integer paths are core-invariant.
-- **[Convolution tile limits](../../matmul-as-conv.md).** One convolution task takes at most 1022
+- **[Convolution tile limits](../reference/matmul-as-conv.md).** One convolution task takes at most 1022
   input rows by 2047 columns. A wider tile wraps its field and computes a plausible wrong
   surface [HW sweep].
 - **[Cube-dimension ceiling](../../encodings/dpu-lut-activation.md).** Stay under the 13-bit maximum of
@@ -167,11 +167,11 @@ the file holds the claims and their evidence.
 
 | Document | Covers |
 |---|---|
-| [hardware-overview.md](../../hardware-overview.md) | What the NPU is: its NVDLA lineage, the block pipeline, the cores and CBUF, and rated against measured throughput |
-| [nvdla-lineage.md](../../nvdla-lineage.md) | What the NVDLA's open documentation carries for this part, where it is wrong for this silicon, and the Rockchip additions it does not describe |
-| [datatypes.md](../../datatypes.md) | The datatype capability matrix: precision field, output type, MAC rate and use, per datatype |
-| [matmul-as-conv.md](../../matmul-as-conv.md) | How a matmul runs as a 1×1 convolution: the data flow, the layouts, tiling, the alignment rules, and a KxK convolution run as an im2col matmul |
-| [depthwise-conv.md](../../depthwise-conv.md) | How a depthwise convolution differs from a direct one |
+| [hardware-overview.md](../reference/hardware-overview.md) | What the NPU is: its NVDLA lineage, the block pipeline, the cores and CBUF, and rated against measured throughput |
+| [nvdla-lineage.md](../reference/nvdla-lineage.md) | What the NVDLA's open documentation carries for this part, where it is wrong for this silicon, and the Rockchip additions it does not describe |
+| [datatypes.md](../reference/datatypes.md) | The datatype capability matrix: precision field, output type, MAC rate and use, per datatype |
+| [matmul-as-conv.md](../reference/matmul-as-conv.md) | How a matmul runs as a 1×1 convolution: the data flow, the layouts, tiling, the alignment rules, and a KxK convolution run as an im2col matmul |
+| [depthwise-conv.md](../reference/depthwise-conv.md) | How a depthwise convolution differs from a direct one |
 
 ### Per-SoC sheets
 
@@ -249,8 +249,8 @@ the file holds the claims and their evidence.
 
 | Document | Covers |
 |---|---|
-| [MODEL-NOTES.md](../../MODEL-NOTES.md) | Per-model behavior on the stack: faithfulness checks, sampling settings, quirks |
-| [TUNING.md](../../TUNING.md) | Which flags to set for a workload |
+| [MODEL-NOTES.md](../reference/MODEL-NOTES.md) | Per-model behavior on the stack: faithfulness checks, sampling settings, quirks |
+| [TUNING.md](../reference/TUNING.md) | Which flags to set for a workload |
 | [guide/](../../guide/) | The start-to-finish walkthrough across the driver library, the frontends and the kernel patches |
 
 ### Sources and captures
@@ -258,9 +258,9 @@ the file holds the claims and their evidence.
 | Document | Covers |
 |---|---|
 | [SOURCES.md](../../SOURCES.md) | Every external source, and what each was good for |
-| [ppu-rknn-capture/](../../ppu-rknn-capture/) | The vendor compiler's PPU pooling program, captured and decoded |
-| [teflon-add-capture/](../../teflon-add-capture/) | A Teflon regcmd capture for the elementwise-operand work |
-| [whisper-encoder-validation/](../../whisper-encoder-validation/) | Scripts that reproduce the Whisper encoder validation |
+| [ppu-rknn-capture/](../../research/captures/ppu-rknn-capture/) | The vendor compiler's PPU pooling program, captured and decoded |
+| [teflon-add-capture/](../../research/captures/teflon-add-capture/) | A Teflon regcmd capture for the elementwise-operand work |
+| [whisper-encoder-validation/](../../research/captures/whisper-encoder-validation/) | Scripts that reproduce the Whisper encoder validation |
 
 ## License
 
@@ -268,11 +268,11 @@ The documentation in this repository (the prose notes, tables, and encoding writ
 licensed under [Creative Commons Attribution 4.0 International](../../LICENSE) (CC-BY-4.0): reuse it
 freely with attribution.
 
-The helper scripts under `ppu-rknn-capture/` and the harnesses under `perf/data/rknn-encoder/`
+The helper scripts under `research/captures/ppu-rknn-capture/` and the harnesses under `perf/data/rknn-encoder/`
 and `perf/data/siglip-rknn/` carry their own `SPDX-License-Identifier: GPL-3.0-or-later`
 headers. They are licensed accordingly. The two C programs in `perf/data/rknn-encoder/` link
 Rockchip's proprietary `librknnrt`. Three scripts in `perf/data/siglip-rknn/` import Rockchip's
 proprietary rknn-toolkit2 or rknn-toolkit-lite2. Each of these grants the GPL version 3
 section 7 permission to convey it combined with that library. Third-party captures retain their upstream copyright and license terms, notably
-`ppu-rknn-capture/registers.xml` (from the Mesa `rocket`/Teflon driver), credited in
+`research/captures/ppu-rknn-capture/registers.xml` (from the Mesa `rocket`/Teflon driver), credited in
 [SOURCES.md](../../SOURCES.md).

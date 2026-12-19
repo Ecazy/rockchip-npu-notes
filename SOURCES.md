@@ -180,7 +180,7 @@ and the FOSS Mesa driver (see the [README](README.md) evidence tags).
   output is the reverse-engineering input for the PPU pooling family, which the FOSS
   Mesa/Teflon path never emits. A 1-op ONNX pool compiled to a `.rknn` and decoded for the
   PPU / PPU_RDMA register page yields the exact `RECIP_KERNEL = fp16(65536/k)` reciprocal
-  format (method in [ppu-rknn-capture/](ppu-rknn-capture/), and no vendor artifacts are
+  format (method in [ppu-rknn-capture/](research/captures/ppu-rknn-capture/), and no vendor artifacts are
   redistributed). Every other encoding here comes from the FOSS Mesa driver plus HW sweep.
   RKNN3 (targeting RK1820 / RK3572) is a different NPU generation, out of scope.
 
@@ -189,7 +189,7 @@ and the FOSS Mesa driver (see the [README](README.md) evidence tags).
   tile-layout matrix and the same-A/B-datatype-only constraint (cf.
   [encodings/tile-layouts.md](encodings/tile-layouts.md)). Its §6 covers the quant path
   (INT8-only, per-channel weights / per-tensor activations, range solvers, hybrid FP16
-  fallback, cf. [datatypes.md](datatypes.md)), and §5.3.3 the multi-core split op list and
+  fallback, cf. [datatypes.md](docs/reference/datatypes.md)), and §5.3.3 the multi-core split op list and
   the IRQ-affinity tip (cf. [perf/iova-and-multicore.md](perf/iova-and-multicore.md)).
 
   The runtime header `rknn_api.h` carries the perf/mem query structs, and `rknn_mem_size` is
@@ -482,7 +482,7 @@ and the FOSS Mesa driver (see the [README](README.md) evidence tags).
   | IOMMU attach-once / detach-on-power-down, not per-job | The keep-attached patch ([iova-and-multicore.md](perf/iova-and-multicore.md)) |
   | Ping-pong producer/consumer register groups (`S_POINTER`): the executer reads the consumer group, and misalignment -> stale geometry -> zero/garbage output. The groups need per-job re-init | They are the mechanism that decides where a delta regcmd task lands ([regcmd-task-model.md](encodings/regcmd-task-model.md)) |
   | Requant is a right-shift whose magnitude is load-bearing (vendor 26-bit vs a wrong 14-bit -> saturation to black/white) | The per-scale QNNPACK shift in the conv int8-out path ([out-cvt-converter.md](encodings/out-cvt-converter.md)) |
-  | Per-channel zero-point correction in a weight-buffer tail (8-OC groups, 64 B = 8×32-bit + 8×16-bit + 8×16-bit, the 16-bit holding `128 − weight_zp`, term `(128−wt_zp)·input_sum`) | The term CPEND adds on chip here ([depthwise-conv.md](depthwise-conv.md) §"`DPU_BS_OW_OP` is the CPEND operand"), and the term a host box-sum adds where a program cannot reach CPEND |
+  | Per-channel zero-point correction in a weight-buffer tail (8-OC groups, 64 B = 8×32-bit + 8×16-bit + 8×16-bit, the 16-bit holding `128 − weight_zp`, term `(128−wt_zp)·input_sum`) | The term CPEND adds on chip here ([depthwise-conv.md](docs/reference/depthwise-conv.md) §"`DPU_BS_OW_OP` is the CPEND operand"), and the term a host box-sum adds where a program cannot reach CPEND |
   | The `dt_wr`/`dt_rd`/`wt_rd` byte counters are readable on RK3576 | The [hw-byte-counters.md](perf/hw-byte-counters.md) table predicts exactly that (rk3576 config wires `0x2234/38/3c`, while rk3588 nulls them and that page hard-locks). It does not reopen the RK3588 negative here: it confirms the sibling asymmetry |
 
   The net is strong independent validation of the shared NVDLA-derived IP, plus two
@@ -1048,7 +1048,7 @@ and the FOSS Mesa driver (see the [README](README.md) evidence tags).
 
   Three machine facts match. The first is `M % 4`: their guide states "M=1, 2, 3 produce
   completely wrong results", and `npu_cna_cache_run_m()` pads to `M4 = 4` before every submit.
-  That is the same trap and the same workaround as [matmul-as-conv.md](matmul-as-conv.md). It
+  That is the same trap and the same workaround as [matmul-as-conv.md](docs/reference/matmul-as-conv.md). It
   is also a second RK3588 witness for the row in
   [chips/porting-patterns.md](chips/porting-patterns.md) where the RK3576 carries no M
   constraint. The second is CBUF = 12 banks × 32768 B, and the third is `nbuf_size=0` with
@@ -1137,7 +1137,7 @@ and the FOSS Mesa driver (see the [README](README.md) evidence tags).
   large matmuls are unchanged at 235 vs 237 ms. The setting sits upstream of the driver
   entirely, so unlike the rest of that repo it is expected to port to `rocket` unchanged. It
   is a different layer from the MCIF per-client 2-bit QoS at `0x8000` in
-  [nvdla-lineage.md](nvdla-lineage.md), and neither layer has been measured here.
+  [nvdla-lineage.md](docs/reference/nvdla-lineage.md), and neither layer has been measured here.
 
   Their reading of it is that the null result at 1 MB "definitively proves" the ceiling is the
   internal DMA engine's. The test does not support that reading. A null result at one priority
@@ -1547,7 +1547,7 @@ and the FOSS Mesa driver (see the [README](README.md) evidence tags).
 
 - **NVDLA hardware manual v1** ([nvdla.org](http://nvdla.org/)): the only authoritative prose
   about this datapath, since Rockchip publishes a register list and no semantics. The note
-  [nvdla-lineage.md](nvdla-lineage.md) works through which of the questions here it answers,
+  [nvdla-lineage.md](docs/reference/nvdla-lineage.md) works through which of the questions here it answers,
   which it answers wrongly for this silicon, and which it cannot reach. That note also carries
   a per-page reading list. In short, the structure transfers (blocks, the ping-pong register
   file, CBUF banking and ports, CACC's within-one-layer accumulate, the MCIF/SRAMIF arbiters).

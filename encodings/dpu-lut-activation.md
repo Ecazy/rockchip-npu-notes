@@ -115,7 +115,7 @@ operand index > 8191. Large transposes are among the cases, independent of the L
 Treat 8191 as a hard silicon ceiling on every 13-bit cube-dimension field
 (`DPU_DATA_CUBE_WIDTH` / `HEIGHT` / `CHANNEL` and the PPU/RDMA mirrors), and tile below
 it. The CNA's input width and height are narrower still, 11 bits, which is the binding
-limit for a convolution ([../matmul-as-conv.md](../matmul-as-conv.md) §"Per-tile geometry
+limit for a convolution ([../docs/reference/matmul-as-conv.md](../docs/reference/matmul-as-conv.md) §"Per-tile geometry
 limits"). The LUT, pool and reduce entries refuse past 13 bits, and the regcmd emitters
 refuse any CNA or DPU extent past its field.
 
@@ -143,7 +143,7 @@ two-buffer EW op needs no conv main feed".
 A `COMB_USE` sweep with `ORIG_CHANNEL` held at 0 therefore finds no working value.
 
 Mesa drives a second EW operand only as the residual of a conv (`add_tensor`), with the conv as
-the main feed [source-confirmed, [../teflon-add-capture/](../teflon-add-capture/)]. That is
+the main feed [source-confirmed, [../research/captures/teflon-add-capture/](../research/captures/teflon-add-capture/)]. That is
 Mesa's choice of program, not a constraint of the datapath.
 
 ### The identity-conv main feed

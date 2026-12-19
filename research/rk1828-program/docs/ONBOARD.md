@@ -1,8 +1,8 @@
 # ONBOARD — 一条命令：我们的模型 → 编译 → 上卡 → 独立数值验收
 
-> 结论与证据等级一律见 [`CLAIMS.md`](CLAIMS.md)（本文件是操作手册，不是结论来源）。
+> 结论与证据等级一律见 [`CLAIMS.md`](../CLAIMS.md)（本文件是操作手册，不是结论来源）。
 
-> 当前最终目标以`.reviewer-loop/threads/rk1828-direct-hw/goal.md`为准；固定算子构建及新等待合同见[rv32-e43-admission](specs/rv32-e43-admission.md)。C-242已撤回原完成声明；下文vendor编译流程仅供支撑／参考，不能代替自主配置与最终多Core、多Task验收。
+> 当前最终目标以`.reviewer-loop/threads/rk1828-direct-hw/goal.md`为准；固定算子构建及新等待合同见[rv32-e43-admission](../specs/rv32-e43-admission.md)。C-242已撤回原完成声明；下文vendor编译流程仅供支撑／参考，不能代替自主配置与最终多Core、多Task验收。
 
 ## 0. 它解决什么
 

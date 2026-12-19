@@ -155,7 +155,7 @@ Each ratio pairs two arms inside one of five rotated passes, with memory reset b
 
 The CPU-only arm moves here, where the busy XNNPACK arm above did not. With ONNX Runtime's spinning
 off, its threads block between operators and `ondemand` clocks them down as well. So a spin-off CPU
-arm carries the same bias as the NPU arm, smaller. See [../matmul-as-conv.md](../matmul-as-conv.md)
+arm carries the same bias as the NPU arm, smaller. See [../docs/reference/matmul-as-conv.md](../docs/reference/matmul-as-conv.md)
 §"A convolution on the resident matmul" for the entry these numbers ran on.
 
 ## whisper.cpp's CPU decoder

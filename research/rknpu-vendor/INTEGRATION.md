@@ -30,7 +30,7 @@
 | --- | --- | --- | --- |
 | 命令与任务 ABI | [regcmd-task-model](../../encodings/regcmd-task-model.md) | 台账 A1～A10；`source/hook/rknpu/` | 64 位命令编码可核对；ioctl 和 task 描述符分别记录 |
 | block 使能位 | [regcmd-task-model](../../encodings/regcmd-task-model.md)、[ppu-pooling](../../encodings/ppu-pooling.md) | §7.194；`experiments/results/vendor_op_semantics_20261002/` | CORE 无独立位的观察可补充；bit0 的命名存在差异 |
-| INT8、FP16 布局 | [tile-layouts](../../encodings/tile-layouts.md)、[matmul-as-conv](../../matmul-as-conv.md) | §5、§7.15、§7.18、§7.36；`min_conv_exp.c` | 按输入、权重、输出及数据类型分别核对；保留矩形核判别数据 |
+| INT8、FP16 布局 | [tile-layouts](../../encodings/tile-layouts.md)、[matmul-as-conv](../../docs/reference/matmul-as-conv.md) | §5、§7.15、§7.18、§7.36；`min_conv_exp.c` | 按输入、权重、输出及数据类型分别核对；保留矩形核判别数据 |
 | CBUF 与 tile | [cbuf-bank-slack](../../encodings/cbuf-bank-slack.md)、[cbuf-reuse](../../encodings/cbuf-reuse.md) | §7.31、§7.32、§7.38；`experiments/results/vendor_bank_rules_20260930/` | 12 × 32 KiB 可对照；bank 余量、grains 公式需匹配发射配置 |
 | 多核与 IOVA | [iova-and-multicore](../../perf/iova-and-multicore.md) | A6、A7、§7.170、§7.171；`experiments/results/multicore_vendor_20260930/` | 主线 fd 调度与厂商 subcore 槽位分别记录；IOVA 查找保留 domain 条件 |
 | task 链与寄存器状态 | [regcmd-task-model](../../encodings/regcmd-task-model.md)、[cross-op-chaining](../../encodings/cross-op-chaining.md) | §7.173～§7.188；`experiments/results/chain_cbc_20261003/` | 分开核对协议完成、输出正确与跨算子 BO 复用 |

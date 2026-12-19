@@ -34,8 +34,8 @@ The component repositories live under `github.com/gregordinary/`, each by the na
 register program you hand it. The library expresses a matmul as a 1×1 convolution over
 those blocks, and emits those programs. The frontends map a model's operators onto the
 library. The optional patches tune the kernel side. For the hardware reasoning, start with
-[../hardware-overview.md](../hardware-overview.md) and
-[../matmul-as-conv.md](../matmul-as-conv.md).
+[../docs/reference/hardware-overview.md](../docs/reference/hardware-overview.md) and
+[../docs/reference/matmul-as-conv.md](../docs/reference/matmul-as-conv.md).
 
 ## Prerequisites
 
@@ -104,8 +104,8 @@ wall-clock time, or measure it externally with a DDR/NOC PMU.
 
 The reference notes in this repository explain why the stack behaves as it does:
 
-- [../datatypes.md](../datatypes.md): the datatype capability matrix (int4, int8, int16, fp16, bf16, tf32)
-- [../hardware-overview.md](../hardware-overview.md): the NPU at the level you need to drive it
-- [../matmul-as-conv.md](../matmul-as-conv.md): how a matmul becomes a 1×1 convolution
+- [../docs/reference/datatypes.md](../docs/reference/datatypes.md): the datatype capability matrix (int4, int8, int16, fp16, bf16, tf32)
+- [../docs/reference/hardware-overview.md](../docs/reference/hardware-overview.md): the NPU at the level you need to drive it
+- [../docs/reference/matmul-as-conv.md](../docs/reference/matmul-as-conv.md): how a matmul becomes a 1×1 convolution
 - [../perf/not-mac-bound.md](../perf/not-mac-bound.md): why quantization saves memory, not time
 - [../encodings/](../encodings/): precision fields, tile layouts, K-accumulation, and the hardware traps

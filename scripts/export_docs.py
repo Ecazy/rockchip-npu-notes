@@ -5,12 +5,13 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 SELECTED={
  'docs/CAPABILITIES.md':'01-当前能力总览.md',
  'docs/PROJECT-STRUCTURE.md':'02-项目结构与扩展约定.md',
- 'research/MULTICORE-SCHEDULING-PROFILING.md':'03-多核分配与调度Profiling.md',
- 'research/FP16-K-TILING.md':'04-FP16-K分片与加速.md',
- 'research/TWO-TASK-CHAINING.md':'05-Task链与寄存器组验收.md',
+ 'research/scheduling/MULTICORE-SCHEDULING-PROFILING.md':'03-多核分配与调度Profiling.md',
+ 'research/kernels/FP16-K-TILING.md':'04-FP16-K分片与加速.md',
+ 'research/scheduling/TWO-TASK-CHAINING.md':'05-Task链与寄存器组验收.md',
  'research/custom-ops/README.md':'06-自写算子使用指南.md',
  'research/custom-ops/results/2026-10-09/OPERATOR-DELIVERY.md':'07-完整算子交付验收.md',
- 'hardware-overview.md':'08-硬件结构参考.md',
+ 'docs/reference/hardware-overview.md':'08-硬件结构参考.md',
+ 'research/rk1828-program/README.md':'09-RK1828开发入口.md',
 }
 LINK=re.compile(r'(?<!!)\[([^\]]+)\]\(([^)]+)\)')
 def build(out,date):

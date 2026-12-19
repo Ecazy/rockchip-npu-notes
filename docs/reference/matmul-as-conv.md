@@ -28,8 +28,8 @@ For one output tile (Mt rows × Nt channels, contracting Kt):
 4. **DPU** writes the output tile `C[Mt, Nt]` back to DRAM in the output cube layout.
    The DPU-RDMA / eltwise sub-unit is involved here. It is the source of the MRDMA trap
    and of the optional fp16 K-accumulation (see
-   [encodings/mrdma-trap.md](encodings/mrdma-trap.md) and
-   [encodings/k-accumulation.md](encodings/k-accumulation.md)).
+   [encodings/mrdma-trap.md](../../encodings/mrdma-trap.md) and
+   [encodings/k-accumulation.md](../../encodings/k-accumulation.md)).
 
 ## Layouts
 
@@ -41,7 +41,7 @@ oc1/ic1/x/y/oc2/ic2 reorder, WEIGHT_ATOMIC_SIZE=32) and input features (`rkt_ml.
 FEATURE_ATOMIC_SIZE=16) into the cube layouts in DRAM before upload.
 
 The weights have to be packed on the host. The weight tile layout
-([encodings/tile-layouts.md](encodings/tile-layouts.md)) is the only one the weight load
+([encodings/tile-layouts.md](../../encodings/tile-layouts.md)) is the only one the weight load
 reads. So a streamed weight pays a host scatter per call, and a resident weight pays it
 once.
 
@@ -133,7 +133,7 @@ at the same pitches, through the same IOMMU, at no cost.
 
 Each wait was on a 4 KiB BO that the job lists as an output, and every arm's BOs were the
 same size. The reason is that `PREP_BO` syncs the whole BO it waits on
-([perf/bo-sync-cost.md](perf/bo-sync-cost.md)). Waiting on a 4 MiB row-major C against the
+([perf/bo-sync-cost.md](../../perf/bo-sync-cost.md)). Waiting on a 4 MiB row-major C against the
 cube program's 256 KiB, the four shapes read 1.36-2.07x. The same programs read 1.22-1.73x
 with the wait moved to the small BO.
 
@@ -175,7 +175,7 @@ device add of 0-7% leaves it no margin, so `librocketnpu` still packs A and de-s
 
 The second is of a ViT encoder's flash attention at 1370 tokens [HW sweep 2026-10-10, RK3588,
 600 MHz]. There the scores' de-tile and P's pack are ~13 ms of a 42 ms head range, ~31% of the
-call. See [perf/attention-offload-crossover.md](perf/attention-offload-crossover.md)
+call. See [perf/attention-offload-crossover.md](../../perf/attention-offload-crossover.md)
 §"What remains".
 
 ## Tiling
@@ -183,7 +183,7 @@ call. See [perf/attention-offload-crossover.md](perf/attention-offload-crossover
 A single tile must fit the 12×32 KB CBUF (input tile + weight tile both resident). **For
 int8, the feature must be given one bank of slack beyond `ceil(bytes/bank)`.** Without it,
 the feature DMA over-reads and garbles the tail rows (see
-[encodings/cbuf-bank-slack.md](encodings/cbuf-bank-slack.md)). So large matmuls are tiled
+[encodings/cbuf-bank-slack.md](../../encodings/cbuf-bank-slack.md)). So large matmuls are tiled
 three ways:
 
 - **M (rows)** and **N (output channels)** split into independent output blocks. Each is a
@@ -192,7 +192,7 @@ three ways:
 - **K (contraction)** splits only when Kt would overflow the CBUF. The K-partials are
   then summed on the host in fp32 (the byte-exact fallback), or on the NPU via the DPU
   eltwise unit for fp16 (the default, +19%). See
-  [encodings/k-accumulation.md](encodings/k-accumulation.md).
+  [encodings/k-accumulation.md](../../encodings/k-accumulation.md).
 
 The K-tile count `nKt = ceil(K / Kt)` is the readback multiplier. With host K-accumulation
 you read every output tile `nKt` times (`read ∝ M·N·nKt`). With on-chip K-accumulation (or
@@ -234,7 +234,7 @@ and collapses nKt. int4 on Gemma's `K=3840` reaches `nKt=1` (single-pass, zero r
 K-accumulation) at Mt=Nt=64.
 
 This does not change wall time, because the readback is not the binding constraint (see
-[perf/not-mac-bound.md](perf/not-mac-bound.md)). It is still the right mental model.
+[perf/not-mac-bound.md](../../perf/not-mac-bound.md)). It is still the right mental model.
 
 ## Alignment requirements
 
@@ -262,7 +262,7 @@ datatype: fp16, int8, int4, int16, bf16 and tf32 share the `gen_matmul_*` height
 At height >= 4 (`M%4==0`) all datatypes are bit-exact.
 
 This break is distinct from the `surf_stride < 0` clamp, which fixes conv tiles with < 4
-input rows (see [encodings/size-e-quirk.md](encodings/size-e-quirk.md)). The clamp does not
+input rows (see [encodings/size-e-quirk.md](../../encodings/size-e-quirk.md)). The clamp does not
 cure it. The clamp is present and correct, yet the matmul still mis-computes at height 1.
 So the break is a height-< 4 geometry constraint, not only the surface stride. The CACC/CORE
 atomic likely expects a >= 4-row block.
@@ -271,7 +271,7 @@ atomic likely expects a >= 4-row block.
 inputs** (`tests/matmul_correctness_matrix_rocket.c`). Small-integer test inputs give exact
 fp16 products that mask this break. Nothing real drives a height-1 matmul to expose it. LLM
 decode (the only M==1 case) is GEMV-bound and runs on the CPU (~82x slower on the NPU, see
-[perf/not-mac-bound.md](perf/not-mac-bound.md)). The `ggml-rocket` backend gates NPU matmul
+[perf/not-mac-bound.md](../../perf/not-mac-bound.md)). The `ggml-rocket` backend gates NPU matmul
 at `ROCKET_MIN_M` (default 32, never below 4).
 
 #### Software workaround
@@ -344,7 +344,7 @@ Depth Anything's neck and 0.95-1.20x on pix2pix's encoder. That is with the CPU 
 `performance` [HW sweep, RK1, 2026-10-09 UTC]. On Depth Anything they ran 1.27-1.29x while each
 call's workers started on one core, the one its encoder pins the calling thread to. The governor
 note covers that and what the governor and the idle state add:
-[perf/cpu-governor-and-offload.md](perf/cpu-governor-and-offload.md).
+[perf/cpu-governor-and-offload.md](../../perf/cpu-governor-and-offload.md).
 
 ### Accuracy
 
