@@ -62,7 +62,7 @@
 
 当 `node2_os` 在 `Core k`（`k = 0`～`3`）上启动裸 RV32 程序时，启动向量寄存器写入 `GRF[8] = (bin_paddr & 0x3FFFFFFF) + entry_off`。因此在 `Core k` 上取指运行的 RV32 二进制及其 30 位局部张量（`CNA`、`DPU`、`DPU_RDMA` 30 位地址槽）必须从 `bank_id = k` 分配。主机 `PCIE_EP_DMA_XFER_BLOCK` 则直接寻址完整 40 位 `ep_paddr`。
 
-实测补充（2026-12-20，C-1959/C-1960/C-1961）：各 `nX_heap` 的 RAW 堆均在 local `0x28000000`（640 MiB）结束；名义 1 GiB 顶部 `[0x28000000, 0x40000000)` 的 384 MiB 不在任何 RAW 堆内。扩展 banks 4–7 的 CNA 权重读取可用 `RD_KDMA0` path 3 + `ADDR_SEL.KDMA` 选择 `ADDRx=(0x400000000 + bank*0x40000000)>>8` 实现，DPU path 3 读写也已实机证明；这不改变 `NBUF/DTCM` 的未验证状态。 2026-12-20 C-1962 进一步实机验证八 Bank 双层完整驻留：Layer 0 routed 权重驻留 Banks 0–3、Layer 1 routed 权重驻留 Banks 4–7（Layer 1 shared 权重在 Bank 4，描述符带 path 3 前缀/恢复），512 个专家 3 GiB 同时装载并回读校验，联合区间均低于 `0x28000000`；C-1963 量化 4 核同 Bank 读取约 2.37× 于分散 4 Bank。
+实测补充（2026-12-20，C-1959/C-1960/C-1961）：各 `nX_heap` 的 RAW 堆均在 local `0x28000000`（640 MiB）结束；名义 1 GiB 顶部 `[0x28000000, 0x40000000)` 的 384 MiB 不在任何 RAW 堆内。扩展 banks 4–7 的 CNA 权重读取可用 `RD_KDMA0` path 3 + `ADDR_SEL.KDMA` 选择 `ADDRx=(0x400000000 + bank*0x40000000)>>8` 实现，DPU path 3 读写也已实机证明；这不改变 `NBUF/DTCM` 的未验证状态。 2026-12-20 C-1962 进一步实机验证八 Bank 双层完整驻留：Layer 0 routed 权重驻留 Banks 0–3、Layer 1 routed 权重驻留 Banks 4–7（Layer 1 shared 权重在 Bank 4，描述符带 path 3 前缀/恢复），512 个专家 3 GiB 同时装载并回读校验，联合区间均低于 `0x28000000`；C-1963 量化 4 核同 Bank 读取约 2.37× 于分散 4 Bank。2026-12-20 后续 C-1964 在八 Bank 两层驻留上验证设备 Layer0 MoE→CPU 胶水→设备 Layer1 MoE 的混合层间数据依赖（含零输出负向对照）；C-1965 在同一驻留状态追加 Layer2 footprint 占位（774 块、1552.44 MiB，联合区间零重叠、最小余量 Bank4 33.4 MB，释放后零泄漏，未下载 Layer2 权重）；C-1966 的 host 上传/设备计算重叠探针仅取得有限端到端收益（单块 6 MiB 中位节省 0.728 ms、分块 1.562 ms），重叠臂 job `card_elapsed_us` 约 19.3 ms 提示尚不能证明硬件完全并行。
 
 ### 3.2 离线地址映射核查（2026-12-17）
 
