@@ -81,12 +81,13 @@ def verify_all_weights_hashes(root: Path, prep_manifest: dict) -> dict:
     """Verify 256 raw BF16 files (512 files) and 768 packed files against Stage-E manifest."""
     bad = []
     raw_checked = packed_checked = 0
+    layer = int(prep_manifest.get("layer", 0))
     for e in ALL_EXPERTS:
         em = prep_manifest["experts"][str(e)]
         raw_dir = root / "experts" / f"expert{e}/raw"
         packed_dir = root / "experts" / f"expert{e}/weights/packed"
-        gu = raw_dir / f"layer0_expert{e}_gate_up_proj.bf16.bin"
-        dn = raw_dir / f"layer0_expert{e}_down_proj.bf16.bin"
+        gu = raw_dir / f"layer{layer}_expert{e}_gate_up_proj.bf16.bin"
+        dn = raw_dir / f"layer{layer}_expert{e}_down_proj.bf16.bin"
         for path, key, want_sha, want_bytes in (
             (gu, "raw_gate_up", em["raw_gate_up_sha256"], em["gate_up_bytes"]),
             (dn, "raw_down", em["raw_down_sha256"], em["down_bytes"]),
@@ -440,10 +441,11 @@ def setup_resident_session(raw, root: Path, prep_manifest: dict, *,
                            do_weight_readback: bool,
                            shared_weights: dict | None = None,
                            m4_bucket: bool = False,
-                           chain_setup: bool = False) -> tuple[dict, dict, dict]:
+                           chain_setup: bool = False,
+                           allocs_ext: dict | None = None) -> tuple[dict, dict, dict]:
     t0 = time.monotonic()
     ping0 = raw.ping(); used0 = {c: int(ping0["dram_banks"][c]["used_bytes"]) for c in range(4)}
-    allocs: dict[int, list] = {c: [] for c in range(4)}
+    allocs: dict[int, list] = allocs_ext if allocs_ext is not None else {c: [] for c in range(4)}
     intervals: dict[int, list] = {c: [] for c in range(4)}
     core_items: dict[int, dict] = {}
     scratch_sizes = (("x_row", 32768), ("xnative", 32768), ("S", 8192), ("Z", 8192), ("F", 32768))

@@ -305,14 +305,14 @@ def _make_stage_e_routes(a_root: Path, d_root: Path, root: Path) -> dict:
     return out
 
 
-def _load_expert_weight_fp16(root: Path, e: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _load_expert_weight_fp16(root: Path, e: int, layer: int = 0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     d = root / "experts" / f"expert{e}/raw"
-    raw_gu = np.fromfile(d / f"layer0_expert{e}_gate_up_proj.bf16.bin", dtype="<u2").reshape(1024, 2048)
-    raw_dn = np.fromfile(d / f"layer0_expert{e}_down_proj.bf16.bin", dtype="<u2").reshape(2048, 512)
+    raw_gu = np.fromfile(d / f"layer{int(layer)}_expert{e}_gate_up_proj.bf16.bin", dtype="<u2").reshape(1024, 2048)
+    raw_dn = np.fromfile(d / f"layer{int(layer)}_expert{e}_down_proj.bf16.bin", dtype="<u2").reshape(2048, 512)
     return MR.converted_weights_fp16(raw_gu, raw_dn)
 
 
-def _build_all_references(root: Path, routes: dict) -> None:
+def _build_all_references(root: Path, routes: dict, layer: int = 0) -> None:
     route_data = {}
     for name in routes:
         rdir = root / "routes" / name
@@ -332,7 +332,7 @@ def _build_all_references(root: Path, routes: dict) -> None:
                 usages.append((name, pairs))
         if not usages:
             continue
-        wg, wu, wd = _load_expert_weight_fp16(root, e)
+        wg, wu, wd = _load_expert_weight_fp16(root, e, layer=layer)
         wg32, wu32, wd32 = wg.astype(np.float32), wu.astype(np.float32), wd.astype(np.float32)
         for name, pairs in usages:
             rd = route_data[name]
@@ -490,8 +490,11 @@ def run_scenario(args) -> int:
     placement_policy = str(getattr(args, "placement_policy", "contiguous_e64_default"))
     budget = json.loads((root / "budget/frozen_budget.json").read_text())
     atol_F = float(budget["expert_F"]["atol"]); rtol_F = float(budget["expert_F"]["rtol"])
-    fp64_atol = float(budget["fusion"]["fp32_vs_fp64_device_outputs_atol"])
-    fp64_rtol = float(budget["fusion"]["fp32_vs_fp64_device_outputs_rtol"])
+    fusion_budget = budget.get("fusion", budget.get("routed_fusion"))
+    if fusion_budget is None:
+        raise RuntimeError("budget missing fusion/routed_fusion")
+    fp64_atol = float(fusion_budget["fp32_vs_fp64_device_outputs_atol"])
+    fp64_rtol = float(fusion_budget["fp32_vs_fp64_device_outputs_rtol"])
     used_experts = sorted({int(x) for x in ids.flatten().tolist()})
     x_sha = _sha_bytes(np.ascontiguousarray(X, dtype="<f2").tobytes(order="C"))
     result = {

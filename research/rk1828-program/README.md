@@ -7,7 +7,7 @@
 | 任务 | 先读 | 实现 |
 |---|---|---|
 | 四核 MoE 下一轮 | [跨语料与跨层复核](docs/moe-corpus-layer-plan.md) | 先复核 layer 0，再验证 layer 1，最后评估调度研究价值 |
-| 四核 MoE 基线验收 | [六项底层问题](docs/moe-baseline.md) · [原始 A–G 设计](docs/moe-ep-plan.md) | 现有证据见[台账](CLAIMS.md) C-1930–C-1955 |
+| 四核 MoE 基线验收 | [六项底层问题](docs/moe-baseline.md) · [原始 A–G 设计](docs/moe-ep-plan.md) | 现有证据见[台账](CLAIMS.md) C-1930–C-1958 |
 | 免容器提交 RV32 与描述符 | [RAW2 固件协议](specs/raw-direct-firmware-abi.md) | [Python 接口](tools/rk1828_raw_device.py) → [主机 C 库](tools/librk1828_raw.c) → [内存态固件补丁](tools/rk1828_raw_fw_patch.py) |
 | 使用主机运行时 | [使用说明](docs/host-runtime-usage.md) · [主机协议](specs/host-runtime-protocol.md) | [装载器](tools/rk1828_fw_loader.py) · [客户端](tools/rk1828_host_client.py) |
 | 编译与分析容器 | [编译操作手册](docs/ONBOARD.md) · [控制模型](specs/npu-control-model.md) | [程序生成](tools/emit_own_program.py) · [模拟器](tools/rk1828_emulate.py) |

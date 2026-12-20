@@ -1141,13 +1141,18 @@ def _layer0_route_expectation(doc: dict, tname: str, window: dict) -> tuple[np.n
 
 
 def validate_route_binding(route_id: str, X: np.ndarray, route_meta: dict, doc: dict,
-                           hidden_fp16: np.ndarray, window: dict) -> None:
+                           hidden_fp16: np.ndarray, window: dict,
+                           expected_layer: int | None = None) -> None:
     """Reject wrong layer, wrong document, truncated/wrong window or hash mismatch."""
     errors = []
-    if int(doc.get("layer", -1)) != LAYER_INDEX:
-        errors.append(f"doc layer {doc.get('layer')} != {LAYER_INDEX}")
-    if int(route_meta.get("layer", -1)) != LAYER_INDEX:
-        errors.append(f"route layer {route_meta.get('layer')} != {LAYER_INDEX}")
+    doc_layer = int(doc.get("layer", -1))
+    if expected_layer is None:
+        if doc_layer not in (0, 1):
+            errors.append(f"doc layer {doc_layer} invalid")
+    elif doc_layer != int(expected_layer):
+        errors.append(f"doc layer {doc.get('layer')} != {expected_layer}")
+    if int(route_meta.get("layer", -1)) != doc_layer:
+        errors.append(f"route layer {route_meta.get('layer')} != doc layer {doc_layer}")
     if route_meta.get("doc_id") != doc.get("doc_id"):
         errors.append(f"route doc_id {route_meta.get('doc_id')} != doc {doc.get('doc_id')}")
     if route_meta.get("name") != route_id:
@@ -1194,8 +1199,11 @@ def validate_matrix_archive(root: Path, *, verify_hashes: bool = True, verify_re
     sel = json.loads((root / "corpus_selection.json").read_text())
     budget = json.loads((root / "budget/frozen_budget.json").read_text())
     errors = []
-    if int(plan.get("layer", -1)) != LAYER_INDEX:
-        errors.append(f"experiment plan layer {plan.get('layer')} != {LAYER_INDEX}")
+    layer = int(plan.get("layer", -1))
+    if layer not in (0, 1):
+        errors.append(f"experiment plan layer {plan.get('layer')} invalid")
+    if int(prep.get("layer", layer)) != layer:
+        errors.append(f"prepare manifest layer {prep.get('layer')} != {layer}")
     if not prep.get("frozen_before_device_run") or not plan.get("frozen_before_device_run"):
         errors.append("archive not frozen before device")
     if _sha_file(root / "experiment_plan.json") != prep.get("experiment_plan_sha256"):
@@ -1213,7 +1221,7 @@ def validate_matrix_archive(root: Path, *, verify_hashes: bool = True, verify_re
     if set(by_domain) != set(DOMAINS) or any(by_domain[d] != 4 for d in DOMAINS):
         errors.append(f"domain quotas invalid {dict(by_domain)}")
     for d in docs:
-        if int(d.get("layer", -1)) != LAYER_INDEX:
+        if int(d.get("layer", -1)) != layer:
             errors.append(f"doc layer invalid {d.get('doc_id')}")
         if sum(1 for x in docs if x.get("domain") == d.get("domain") and x.get("role") == "dev") != 1:
             errors.append(f"dev quota invalid {d.get('domain')}")
@@ -1243,7 +1251,7 @@ def validate_matrix_archive(root: Path, *, verify_hashes: bool = True, verify_re
                 meta = json.loads((rdir / "route_meta.json").read_text())
                 X = np.load(rdir / "X.npy")
                 validate_route_binding(rid, X, meta, d, fp16,
-                                       {"start": start, "T": T})
+                                       {"start": start, "T": T}, expected_layer=layer)
             except Exception as exc:
                 errors.append(f"route binding fail {rid}: {exc}")
                 continue
@@ -1265,14 +1273,17 @@ def validate_matrix_archive(root: Path, *, verify_hashes: bool = True, verify_re
                             errors.append(f"reference hash mismatch {rid}/{fn}")
     if len(set(all_route_ids)) != len(all_route_ids) or len(all_route_ids) != 60:
         errors.append(f"route set invalid count={len(all_route_ids)} unique={len(set(all_route_ids))}")
+    control_required = bool(layer == 0 or prep.get("control_routes") or plan.get("control_regression"))
     for rn in CONTROL_ROUTE_IDS:
         rdir = root / "routes" / rn
         if not rdir.exists():
-            errors.append(f"missing control route {rn}")
+            if control_required:
+                errors.append(f"missing control route {rn}")
         else:
             cm = prep.get("control_routes", {}).get(rn)
             if cm is None:
-                errors.append(f"control route missing manifest {rn}")
+                if control_required:
+                    errors.append(f"control route missing manifest {rn}")
             elif verify_hashes and _sha_file(rdir / "X.npy") != cm["X_sha256"]:
                 errors.append(f"control route X hash mismatch {rn}")
     if verify_hashes:
@@ -1289,21 +1300,23 @@ def freeze_matrix(root: Path) -> dict:
     prep = json.loads((root / "prepare_manifest.json").read_text())
     plan = json.loads((root / "experiment_plan.json").read_text())
     validate_matrix_archive(root, verify_hashes=True, verify_references=False)
+    layer = int(plan.get("layer", LAYER_INDEX))
     frozen = {
-        "schema": "rk1828-cross-corpus-layer0-eval-plan-v1",
+        "schema": f"rk1828-cross-corpus-layer{layer}-eval-plan-v1",
         "frozen_before_device_run": True,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "prepare_manifest_sha256": _sha_file(root / "prepare_manifest.json"),
         "experiment_plan_sha256": _sha_file(root / "experiment_plan.json"),
         "corpus_selection_sha256": _sha_file(root / "corpus_selection.json"),
         "budget_sha256": _sha_file(root / "budget/frozen_budget.json"),
-        "layer": LAYER_INDEX,
+        "layer": layer,
         "domains": list(DOMAINS), "docs": plan["docs"],
         "window_positions": plan["window_positions"],
         "arms": plan["arms"], "pairing": plan["pairing"],
-        "control_regression": plan["control_regression"],
         "decision_criteria": plan["decision_criteria"],
     }
+    if "control_regression" in plan:
+        frozen["control_regression"] = plan["control_regression"]
     _write_json(root / "eval_plan.json", frozen)
     return frozen
 
@@ -1421,10 +1434,11 @@ def _execute_matrix_arm(raw, core_items, sw, W32, rd, arm_id, plan, budget, ctx,
 
 def _docs_for_subset(plan: dict, subset: str) -> list[dict]:
     if subset == "control":
+        layer = int(plan.get("layer", 0))
         return [{"doc_id": "ctrl_wikitext_homarus", "domain": "control", "role": "control",
                  "routes": {t: rid for t, rid in zip([n for n, _, _ in TOKEN_WINDOWS],
                                                        CONTROL_ROUTE_IDS)},
-                 "layer": 0}]
+                 "layer": layer}]
     docs = plan["docs"]
     if subset == "dev":
         docs = [d for d in docs if d["role"] == "dev"]
@@ -1437,6 +1451,7 @@ def run_matrix(args) -> int:
     out.mkdir(parents=True, exist_ok=True)
     prep = json.loads((root / "prepare_manifest.json").read_text())
     plan = json.loads((root / "experiment_plan.json").read_text())
+    layer = int(plan.get("layer", LAYER_INDEX))
     budget = json.loads((root / "budget/frozen_budget.json").read_text())
     if _sha_file(root / "budget/frozen_budget.json") != plan["budget_sha256"] or \
             _sha_file(root / "budget/frozen_budget.json") != prep["budget_sha256"]:
@@ -1467,10 +1482,10 @@ def run_matrix(args) -> int:
             all_rids.append(d["routes"][tname])
     stage_manifest = json.loads((root / "stage_e_prepare_manifest.json").read_text())
     result = {
-        "schema": "rk1828-cross-corpus-layer0-run-v1",
+        "schema": f"rk1828-cross-corpus-layer{layer}-run-v1",
         "session_id": str(args.session_id), "session_index": session_index, "subset": subset,
         "out_dir": str(out), "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "layer": LAYER_INDEX, "budget_sha256": _sha_file(root / "budget/frozen_budget.json"),
+        "layer": layer, "budget_sha256": _sha_file(root / "budget/frozen_budget.json"),
         "plan_sha256": _sha_file(root / "experiment_plan.json"),
         "prepare_manifest_sha256": _sha_file(root / "prepare_manifest.json"),
         "warmup": int(args.warmup), "pairs": int(args.pairs),
@@ -1559,7 +1574,7 @@ def run_matrix(args) -> int:
                             for rr in recs:
                                 row = dict(rr)
                                 row["session_id"] = str(args.session_id)
-                                row["suite"] = "cross_corpus_layer0"
+                                row["suite"] = f"cross_corpus_layer{layer}"
                                 row["doc_id"] = doc_id; row["domain"] = d["domain"]
                                 row["role"] = d["role"]; row["T"] = tname
                                 row["route_id"] = rid; row["arm_id"] = arm_id
@@ -1607,7 +1622,7 @@ def run_matrix(args) -> int:
             doc_id = meta.get("doc_id") or route_doc.get("doc_id") or "unknown"
             domain = meta.get("domain") or route_doc.get("domain") or "unknown"
             role = meta.get("role") or route_doc.get("role") or "unknown"
-            layer = int(meta.get("layer", route_doc.get("layer", LAYER_INDEX)))
+            layer = int(meta.get("layer", route_doc.get("layer", layer)))
             feature = prep.get("routes", {}).get(rid, {}).get("features")
             arm_summ = {}
             for aid in ("A", "B", "C"):

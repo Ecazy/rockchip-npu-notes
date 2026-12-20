@@ -201,9 +201,10 @@ def fetch_shared_weights(root: Path) -> dict:
 def load_shared_weights(root: Path) -> dict:
     meta = json.loads((root / "shared/shared_weight_metadata.json").read_text())
     sdir = root / "shared"
-    gu = np.frombuffer((sdir / "raw/layer0_shared_gate_up_proj.bf16.bin").read_bytes(),
+    layer = int(meta.get("layer", 0))
+    gu = np.frombuffer((sdir / f"raw/layer{layer}_shared_gate_up_proj.bf16.bin").read_bytes(),
                        dtype="<u2").reshape(1024, 2048)
-    dn = np.frombuffer((sdir / "raw/layer0_shared_down_proj.bf16.bin").read_bytes(),
+    dn = np.frombuffer((sdir / f"raw/layer{layer}_shared_down_proj.bf16.bin").read_bytes(),
                        dtype="<u2").reshape(2048, 512)
     wg_h, wu_h, wd_h = MR.converted_weights_fp16(gu, dn)
     wg_b, wu_b, wd_b = MR.reference_weights_bf16(gu, dn)
