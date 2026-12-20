@@ -52,6 +52,7 @@ wr = 0 : pcie_dw_wired_dma_frombus_block(obj, chn, local_paddr, bus_paddr, size)
 - `bus_paddr` = **卡侧**地址，厂商 proxy 自己打印为 `ep_phy`（本配置 `0x5409daac0` / `0x540a1ab40` / `0x540a5ab80`，相邻间隔 `0x400080`）；早先 dump 到的 `0x4_007d1000` 属于**我们自己**缓冲的地址段，不是厂商用的段（C-1812）；
 - 通道最多 **2** 个，每通道有独立的读/写互斥与完成量，传输是**阻塞等待完成**的；
 - 支持链表模式，`PCIE_DMA_LL_MAX_NUM = 1024`。
+- 2026-12-20 实测补充（C-1967）：`PCIE_EP_DMA_XFER_BLOCK` 6 MiB 单次阻塞传输约 `15.77 ms`（`399 MB/s`），读取约 `13.68 ms`（`460 MB/s`）；链路为 Gen2 x1（`5.0 GT/s × 1`，原始 500 MB/s），DMA 传输本身是上传主导瓶颈。`pcie-rkep.c` 默认 `dmatest_irq=false`，等待采用 `usleep_range` + 轮询；host coherent copy/flush 只占约 1.2 ms/0.01 ms。
 
 ### 3.2 mmap 目标（由 SET_MMAP_RESOURCE 选择）
 
