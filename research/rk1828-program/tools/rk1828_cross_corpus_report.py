@@ -257,12 +257,14 @@ def main():
                                    for did in doc_ids}
                     pos_both = int(sum(1 for did in doc_ids
                                        if all(per_s[s]["doc_medians_ms"][did] > 0 for s in sessions)))
+                    pos_mean = int(sum(1 for v in per_doc_avg.values() if v > 0))
                     out[dom][T]["paired_diffs"][comp] = {
                         "sessions": per_s,
                         "two_session_doc_mean_ms": float(np.mean(list(per_doc_avg.values()))),
                         "two_session_doc_median_ms": float(np.median(list(per_doc_avg.values()))),
                         "doc_p50_two_session_mean_ms": per_doc_avg,
                         "docs_positive_both_sessions": pos_both,
+                        "docs_mean_positive": pos_mean,
                         "docs_total": len(doc_ids),
                     }
         return out
@@ -303,9 +305,52 @@ def main():
                 "doc_p50_two_session_mean_ms": avg_doc,
                 "docs_positive_both_sessions": int(sum(1 for did in rids_by_doc
                                                        if all(per_s[s]["doc_medians_ms"][did] > 0 for s in SESSIONS))),
+                "docs_mean_positive": int(sum(1 for v in avg_doc.values() if v > 0)),
                 "docs_total": len(rids_by_doc),
             }
-    _write_json(analysis / "domain_summary.json", {"by_domain": by_domain, "overall": overall})
+    # held-out validation-only summary (9 docs = 3 per domain), the primary out-of-sample statistic
+    heldout_overall = {}
+    heldout_docs = [d for d in prep["docs"] if d["role"] == "validation"]
+    for T in T_NAMES:
+        heldout_overall[T] = {"arms": {}, "paired_diffs": {}}
+        tname = {1: "T1", 8: "T8", 16: "T16", 32: "T32", 128: "T128"}[T]
+        rids_by_doc = {d["doc_id"]: d["routes"][tname] for d in heldout_docs}
+        for arm in ARMS:
+            per_s = {}
+            for s in SESSIONS:
+                dmed = {did: res[s]["windows"][rid]["arms"][arm]["total_ms"]["p50"]
+                        for did, rid in rids_by_doc.items()}
+                per_s[s] = {"doc_p50_ms": dmed,
+                            "doc_equal_weight_mean_ms": float(np.mean(list(dmed.values())))}
+            heldout_overall[T]["arms"][arm] = {"sessions": per_s}
+        for comp in COMP:
+            per_s = {}
+            for s in SESSIONS:
+                dmed = {did: res[s]["windows"][rid]["paired_diffs_ms"][comp]["p50"]
+                        for did, rid in rids_by_doc.items()}
+                per_s[s] = {"doc_medians_ms": dmed,
+                            "doc_equal_weight_mean_ms": float(np.mean(list(dmed.values()))),
+                            "docs_positive": int(sum(1 for v in dmed.values() if v > 0)),
+                            "docs_total": len(dmed)}
+            avg_doc = {did: float(np.mean([per_s[s]["doc_medians_ms"][did] for s in SESSIONS]))
+                       for did in rids_by_doc}
+            heldout_overall[T]["paired_diffs"][comp] = {
+                "sessions": per_s,
+                "two_session_doc_mean_ms": float(np.mean(list(avg_doc.values()))),
+                "two_session_doc_median_ms": float(np.median(list(avg_doc.values()))),
+                "doc_p50_two_session_mean_ms": avg_doc,
+                "docs_positive_both_sessions": int(sum(1 for did in rids_by_doc
+                                                       if all(per_s[s]["doc_medians_ms"][did] > 0 for s in SESSIONS))),
+                "docs_mean_positive": int(sum(1 for v in avg_doc.values() if v > 0)),
+                "docs_total": len(rids_by_doc),
+            }
+    _write_json(analysis / "domain_summary.json", {"by_domain": by_domain, "overall": overall,
+                                                   "heldout_overall": heldout_overall,
+                                                   "metric_definitions": {
+                                                       "two_session_doc_mean_ms": "mean over documents of mean(session0 p50 paired diff, session1 p50 paired diff); positive means left arm faster",
+                                                       "docs_positive_both_sessions": "documents where session0 p50 > 0 AND session1 p50 > 0",
+                                                       "docs_mean_positive": "documents where mean(session0 p50, session1 p50) > 0",
+                                                   }})
     # ---------------- control regression ----------------
     control_out = {}
     for s in CONTROL_SESSIONS:
@@ -528,6 +573,7 @@ def main():
                 comp: {"two_session_doc_mean_ms": overall[T]["paired_diffs"][comp]["two_session_doc_mean_ms"],
                        "two_session_doc_median_ms": overall[T]["paired_diffs"][comp]["two_session_doc_median_ms"],
                        "docs_positive_both_sessions": overall[T]["paired_diffs"][comp]["docs_positive_both_sessions"],
+                       "docs_mean_positive": overall[T]["paired_diffs"][comp]["docs_mean_positive"],
                        "docs_total": overall[T]["paired_diffs"][comp]["docs_total"]}
                 for comp in COMP} | {
                 f"arm_{arm}_doc_equal_weight_mean_ms": overall[T]["arms"][arm]["sessions"][SESSIONS[0]]["doc_equal_weight_mean_ms"]
@@ -535,10 +581,30 @@ def main():
             }
             for T in T_NAMES
         },
+        "heldout_9_by_T": {
+            str(T): {
+                comp: {"two_session_doc_mean_ms": heldout_overall[T]["paired_diffs"][comp]["two_session_doc_mean_ms"],
+                       "two_session_doc_median_ms": heldout_overall[T]["paired_diffs"][comp]["two_session_doc_median_ms"],
+                       "docs_positive_both_sessions": heldout_overall[T]["paired_diffs"][comp]["docs_positive_both_sessions"],
+                       "docs_mean_positive": heldout_overall[T]["paired_diffs"][comp]["docs_mean_positive"],
+                       "docs_total": heldout_overall[T]["paired_diffs"][comp]["docs_total"]}
+                for comp in COMP} | {
+                f"arm_{arm}_doc_equal_weight_mean_ms": heldout_overall[T]["arms"][arm]["sessions"][SESSIONS[0]]["doc_equal_weight_mean_ms"]
+                for arm in ARMS
+            }
+            for T in T_NAMES
+        },
+        "metric_definitions": {
+            "two_session_doc_mean_ms": "mean over documents of mean(session0 p50 paired diff, session1 p50 paired diff); positive means left arm faster",
+            "docs_positive_both_sessions": "documents with session0 p50 > 0 and session1 p50 > 0 (both sessions positive)",
+            "docs_mean_positive": "documents with mean(session0 p50, session1 p50) > 0 (two-session mean positive)",
+            "heldout_9": "validation-role documents only: 3 per domain, 9 total; dev-role documents excluded",
+        },
         "by_domain": {
             dom: {str(T): {comp: {
                 "two_session_doc_mean_ms": by_domain[dom][T]["paired_diffs"][comp]["two_session_doc_mean_ms"],
                 "docs_positive_both_sessions": by_domain[dom][T]["paired_diffs"][comp]["docs_positive_both_sessions"],
+                "docs_mean_positive": by_domain[dom][T]["paired_diffs"][comp]["docs_mean_positive"],
                 "docs_total": by_domain[dom][T]["paired_diffs"][comp]["docs_total"],
             } for comp in COMP} for T in T_NAMES}
             for dom in by_domain
@@ -552,7 +618,7 @@ def main():
         "decision": {
             "default_path": "B: m4_bucket (A=baseline retained as control); C=m4_bucket_chain2 optional for T>=32 and high-job-count workloads; avoid chain at T8 where B-C is negative/zero",
             "bucket_A_to_B": "positive in all domains and T groups; T8-T32 large and consistent; T128 smaller but positive both sessions/all docs",
-            "chain_B_to_C": "incremental after bucket positive at T1 (job reduction), T32, T128; T16 marginal/small; T8 negative on average (dialogue strongly negative, code slightly negative, encyclopedia near zero)",
+            "chain_B_to_C": "incremental after bucket positive in both sessions at T1 (job reduction), T32, T128 (12/12 all docs; 9/9 held-out); T16 small and mixed (all 12: 11/12 two-session mean positive but 9/12 both sessions positive; held-out 9: 8/9 mean positive, 6/9 both sessions positive); T8 negative on average (all 12: 4/12 both sessions positive; held-out 9: 2/9 both sessions positive)",
             "layer1_next": True,
             "scheduling_now": False,
             "scheduling_reason": "Layer-0 optimistic round-tail upper bound is nontrivial but not uniform and only one layer tested; no per-core timestamps; migration costs and static-placement feasibility unmeasured. Per plan, do not launch scheduling development; proceed to Layer-1 input validation first, then re-evaluate with same matrix and decision threshold.",
@@ -611,8 +677,18 @@ def main():
                  ", ".join(f"{overall[T]['paired_diffs']['B_minus_C']['two_session_doc_mean_ms']:+.3f}" for T in T_NAMES) +
                  " ms；A−C（总）= " +
                  ", ".join(f"{overall[T]['paired_diffs']['A_minus_C']['two_session_doc_mean_ms']:+.3f}" for T in T_NAMES) + " ms。\n")
+    lines.append("\n留出 9 篇（排除 3 篇开发文档；主样本外口径）B−C 链式增量：\n")
+    lines.append("| T | 两场均取得收益的文档 | 两场平均为正的文档 | 平均节省（ms） |\n|---:|---:|---:|---:|\n")
+    for T in T_NAMES:
+        h = heldout_overall[T]["paired_diffs"]["B_minus_C"]
+        lines.append(f"| {T} | {h['docs_positive_both_sessions']}/9 | {h['docs_mean_positive']}/9 | {h['two_session_doc_mean_ms']:+.3f} |\n")
+    lines.append("\n观察口径固定为两种：**两场均取得收益** = 同一文档两场 p50 均 > 0；**两场平均为正** = 该文档两场 p50 的平均 > 0。下表全 12 篇列的是前者；两者不可混用。\n")
     lines.append("\n## 3. 归因与边界\n")
-    lines.append("- A→B 分桶在三个域、五档 T 均为正方向；T8–T32 收益最大且 12/12 文档两场一致，T128 收益较小但仍 12/12 两场一致。说明默认 M4/M8 分桶对未见真实语料泛化成立。\n- B→C 链式增量：T1 全部文档两场为正（主要来自物理 job 减少），T8 在对话域 0/4、代码域 2/4、百科域 2/4 两场同正、总体均值略负；T16 总体约 +0.81 ms、11/12 文档两场同正；T32 +2.15 ms、T128 +5.82 ms，均 12/12 文档两场一致为正。链式不是万能默认，建议高 T / 大任务数时启用；T8 不建议启用。\n- 控制回归（C-1953 原 Homarus 窗口、独立两场 `control_s0_fixed|s1_fixed`）全部通过且方向与主矩阵一致：A−B 为正，B−C 在 T32/T128 明显为正、T8 接近零/略负。\n- 全部结果来自真实语料 layer-0 隐藏态的 FP16 设备输入契约与离线 BF16 忠实实现；未做 Layer 1、未验证完整 40 层、文本生成、KV cache 或线上吞吐。\n")
+    lines.append("- A→B 分桶在三个域、五档 T 均为正方向；T8–T32 收益最大且 12/12 文档两场均为正，T128 收益较小但仍 12/12 两场均为正。说明默认 M4/M8 分桶对未见真实语料泛化成立。\n"
+                 "- B→C 链式增量：T1 全部 12 篇两场均为正（主要来自物理 job 减少）；T8 两场均为正仅 4/12（留出 2/9）、总体均值 -0.14 ms，不建议启用；T16 总体 +0.81 ms，两场平均为正 11/12（留出 8/9），但两场均为正 9/12（留出 6/9），属边际/混合；T32 +2.15 ms、T128 +5.82 ms，均 12/12（留出 9/9）两场均为正。链式不是万能默认，建议仅在高 T / 大任务数启用；T8 不启用。\n"
+                 "- 以上全 12 篇口径含 3 篇开发文档；留出 9 篇表为样本外主口径，后续跨层复核继续分别报告两者。\n"
+                 "- 控制回归（C-1953 原 Homarus 窗口、独立两场 `control_s0_fixed|s1_fixed`）全部通过且方向与主矩阵一致：A−B 为正，B−C 在 T32/T128 明显为正、T8 接近零/略负。\n"
+                 "- 全部结果来自真实语料 layer-0 隐藏态的 FP16 设备输入契约与离线 BF16 忠实实现；未做 Layer 1、未验证完整 40 层、文本生成、KV cache 或线上吞吐。\n")
     lines.append("\n## 4. 调度立项判据与建议\n")
     sb = sched_summary
     mapes = [recal["arms"][a]["validation_metrics"]["mape_pct"] for a in ARMS]

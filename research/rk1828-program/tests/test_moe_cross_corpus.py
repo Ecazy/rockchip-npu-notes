@@ -149,6 +149,17 @@ class CrossCorpusArtifactTests(unittest.TestCase):
         self.assertEqual(summary["warmup_requests"], 1080)
         self.assertEqual(summary["hash_mismatches"], 0)
         self.assertTrue(summary["all_checks_ok"])
+        heldout_expect = {1: (9, 9, 0.434), 8: (2, 2, -0.313), 16: (6, 8, 0.768),
+                          32: (9, 9, 2.124), 128: (9, 9, 5.766)}
+        for T, (both, mean_pos, mean_ms) in heldout_expect.items():
+            h = summary["heldout_9_by_T"][str(T)]["B_minus_C"]
+            self.assertEqual(h["docs_positive_both_sessions"], both)
+            self.assertEqual(h["docs_mean_positive"], mean_pos)
+            self.assertAlmostEqual(h["two_session_doc_mean_ms"], mean_ms, places=3)
+            self.assertEqual(h["docs_total"], 9)
+        self.assertEqual(summary["overall_by_T"]["16"]["B_minus_C"]["docs_positive_both_sessions"], 9)
+        self.assertEqual(summary["overall_by_T"]["16"]["B_minus_C"]["docs_mean_positive"], 11)
+        self.assertIn("docs_mean_positive", summary["metric_definitions"])
         self.assertFalse(summary["decision"]["scheduling_now"])
         self.assertTrue(summary["decision"]["layer1_next"])
         self.assertLess(summary["cost_model_recalibration"]["validation_metrics"]["B"]["mape_pct"], 5.0)
