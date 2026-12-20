@@ -117,6 +117,166 @@ def _intervals_from_allocs(allocs: dict) -> dict:
     return out
 
 
+def probe(out_dir: Path, device: str = DEVICE, purpose: str = "MOE-LAYER1 p3_capacity_probe") -> int:
+    """Safe RAW DRAM allocation capacity probe with external tracking and guaranteed cleanup."""
+    out = out_dir.resolve(); out.mkdir(parents=True, exist_ok=True)
+    result = {
+        "schema": "rk1828-dram-allocation-capacity-probe-v1",
+        "out_dir": str(out), "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "ok": False, "purpose": purpose, "device": device,
+        "block_bytes": WEIGHT_BLOCK, "nominal_local_limit": LOCAL_LIMIT,
+    }
+    raw = None; allocs = {c: [] for c in range(4)}; used0 = None
+    try:
+        hb = _health(out, "before", device); result["health_before"] = hb
+        if not hb.get("exact_match") or hb.get("fnv1a64_hex") != ORACLE:
+            result["failure_class"] = "health_before"; return 4
+        raw = RD.RawNpuDevice(dev_path=device, diagnostic_dir=out, phase_prefix="p3_capacity_probe")
+        raw.open(); ping0 = raw.ping(); result["raw_ping_before"] = ping0
+        if ping0.get("service_magic_hex") != "0x52415732":
+            raise RuntimeError("unexpected RAW magic")
+        if raw.read_err_event() != b"\x00" * 32:
+            raise RuntimeError("non-zero err_event before probe")
+        used0 = {c: int(ping0["dram_banks"][c]["used_bytes"]) for c in range(4)}
+        # Per-bank incremental 6 MiB block allocation until failure or 128 blocks (768 MiB).
+        per_bank = {}
+        for core in range(4):
+            blocks = []
+            err = None
+            for i in range(128):
+                try:
+                    buf = raw.alloc_dram(WEIGHT_BLOCK, bank_id=core, align=256, zero=False, track=False)
+                    if int(buf.bank_id) != core:
+                        raise RuntimeError(f"allocation bank mismatch {buf.bank_id} != {core}")
+                    if int(buf.local_addr) + int(buf.size) > LOCAL_LIMIT:
+                        raise RuntimeError(f"allocation exceeds nominal local limit: {buf.local_addr}+{buf.size}")
+                    blocks.append(buf); allocs[core].append(buf)
+                except BaseException as exc:
+                    err = f"{type(exc).__name__}: {exc}"
+                    break
+            max_end = max((int(b.local_addr) + int(b.size) for b in blocks), default=0)
+            min_addr = min((int(b.local_addr) for b in blocks), default=None)
+            # free this bank's blocks immediately
+            for b in reversed(blocks):
+                raw.free(int(b.ep_paddr))
+                allocs[core].remove(b)
+            ping_after = raw.ping()
+            per_bank[str(core)] = {
+                "blocks_allocated": len(blocks), "bytes_allocated": len(blocks) * WEIGHT_BLOCK,
+                "failed_at_block_index": len(blocks) if err else None,
+                "failure_error": err,
+                "min_local_addr": min_addr, "max_local_end": max_end,
+                "used_bytes_after_free": int(ping_after["dram_banks"][core]["used_bytes"]),
+                "used_delta_after_free": int(ping_after["dram_banks"][core]["used_bytes"]) - used0[core],
+            }
+            print(f"[p3-probe] core {core}: {len(blocks)} blocks failed={err}", flush=True)
+        result["per_bank_6mib_blocks"] = per_bank
+        result["capacity_128x6mib_blocks_per_core_all_banks"] = all(
+            v["blocks_allocated"] == 128 for v in per_bank.values())
+        # Combined all-bank test: allocate 128 blocks per core simultaneously, then free.
+        combined = {c: [] for c in range(4)}
+        combined_err = None
+        try:
+            for i in range(128):
+                for core in range(4):
+                    buf = raw.alloc_dram(WEIGHT_BLOCK, bank_id=core, align=256, zero=False, track=False)
+                    if int(buf.bank_id) != core:
+                        raise RuntimeError(f"allocation bank mismatch {buf.bank_id} != {core}")
+                    if int(buf.local_addr) + int(buf.size) > LOCAL_LIMIT:
+                        raise RuntimeError(f"allocation exceeds nominal local limit: {buf.local_addr}+{buf.size}")
+                    combined[core].append(buf); allocs[core].append(buf)
+        except BaseException as exc:
+            combined_err = f"{type(exc).__name__}: {exc}"
+        result["combined_all_banks_128x6mib_each"] = {
+            "ok": bool(combined_err is None),
+            "blocks_per_bank": {str(c): len(combined[c]) for c in range(4)},
+            "bytes_per_bank": {str(c): len(combined[c]) * WEIGHT_BLOCK for c in range(4)},
+            "failure_error": combined_err,
+        }
+        for core in range(4):
+            for b in reversed(combined[core]):
+                raw.free(int(b.ep_paddr))
+                allocs[core].remove(b)
+        # Test one extra shared-scratch/descriptor-like tail after 128 blocks per bank.
+        tail_sizes = {"scratch_tail": 147456, "descriptor_tail": 2 * 2580480}
+        tail_ok = {}
+        tail_allocs = []
+        try:
+            for core in range(4):
+                for name, size in tail_sizes.items():
+                    buf = raw.alloc_dram(size, bank_id=core, align=256, zero=True, track=False)
+                    allocs[core].append(buf); tail_allocs.append((core, buf))
+            tail_ok = {"ok": True, "error": None}
+        except BaseException as exc:
+            tail_ok = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        for core, buf in reversed(tail_allocs):
+            try:
+                raw.free(int(buf.ep_paddr)); allocs[core].remove(buf)
+            except BaseException:
+                pass
+        result["tail_scratch_descriptor_alloc_after_no_weight_blocks"] = tail_ok
+        # final cleanup/leak check
+        for core in range(4):
+            for b in reversed(allocs[core]):
+                raw.free(int(b.ep_paddr))
+            allocs[core].clear()
+        ping_end = raw.ping()
+        used_end = {c: int(ping_end["dram_banks"][c]["used_bytes"]) for c in range(4)}
+        result["used_bytes_bank_before"] = used0
+        result["used_bytes_bank_after_free"] = used_end
+        result["leak_bytes_banks"] = {str(c): used_end[c] - used0[c] for c in range(4)}
+        result["leak_ok"] = bool(all(v == 0 for v in result["leak_bytes_banks"].values()))
+        result["err_event_hex_after"] = raw.read_err_event().hex()
+        result["err_event_zero"] = result["err_event_hex_after"] == "00" * 32
+        result["probe_complete"] = True
+        result["ok"] = bool(result["leak_ok"] and result["err_event_zero"])
+        if not result["ok"]:
+            result["failure_class"] = "probe_cleanup"
+    except BaseException as exc:
+        result["exception"] = {"type": type(exc).__name__, "message": str(exc),
+                               "traceback": traceback.format_exc()}
+        result["failure_class"] = result.get("failure_class") or "exception"
+        result["ok"] = False
+    finally:
+        if raw is not None:
+            try:
+                for core in range(4):
+                    for b in reversed(allocs.get(core, [])):
+                        try: raw.free(int(b.ep_paddr))
+                        except BaseException: pass
+                    allocs[core] = []
+            except BaseException as exc:
+                result["cleanup_exception"] = str(exc)
+            try:
+                raw.close()
+            except BaseException as exc:
+                result["close_exception"] = str(exc)
+        try:
+            ha = _health(out, "after", device); result["health_after"] = ha
+            if not ha.get("exact_match") or ha.get("fnv1a64_hex") != ORACLE:
+                result["ok"] = False; result["failure_class"] = result.get("failure_class") or "health_after"
+        except BaseException as exc:
+            result["health_after_error"] = str(exc)
+            result["ok"] = False; result["failure_class"] = result.get("failure_class") or "health_after_error"
+        if isinstance(result.get("health_before"), dict) and isinstance(result.get("health_after"), dict):
+            pre = result["health_before"].get("wall_monotonic_ms") or 0.0
+            post = result["health_after"].get("wall_monotonic_ms") or 0.0
+            result["health_timing"] = {"pre_ms": pre, "post_ms": post,
+                                       "ratio_post_over_pre": post / pre if pre else None}
+            if pre and post >= 2.0 * pre:
+                result["ok"] = False
+                result["failure_class"] = result.get("failure_class") or "health_degradation"
+    result["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    _write_json(out / "result.json", result)
+    print(json.dumps({"schema": result["schema"], "ok": result.get("ok"),
+                      "failure_class": result.get("failure_class"),
+                      "capacity128_all": result.get("capacity_128x6mib_blocks_per_core_all_banks"),
+                      "combined": result.get("combined_all_banks_128x6mib_each"),
+                      "per_bank": {c: (v.get("blocks_allocated"), v.get("failure_error")) for c, v in result.get("per_bank_6mib_blocks", {}).items()},
+                      "leak_ok": result.get("leak_ok"), "health": result.get("health_timing")}, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def run(out_dir: Path, device: str = DEVICE, purpose: str = "MOE-LAYER1 p3_two_layer_residency") -> int:
     out = out_dir.resolve(); out.mkdir(parents=True, exist_ok=True)
     result = {
@@ -277,6 +437,7 @@ def main():
     ap.add_argument("--device", default=DEVICE)
     ap.add_argument("--purpose", default="MOE-LAYER1 p3_two_layer_residency")
     ap.add_argument("--analyze-only", action="store_true")
+    ap.add_argument("--probe-only", action="store_true")
     a = ap.parse_args()
     if a.analyze_only:
         analyze(); return 0
@@ -284,6 +445,8 @@ def main():
     if f"purpose={a.purpose}" not in lock:
         print(json.dumps({"ok": False, "failure": "device_lock", "lock": lock}))
         return 75
+    if a.probe_only:
+        return probe(a.out_dir, a.device, a.purpose)
     return run(a.out_dir, a.device, a.purpose)
 
 

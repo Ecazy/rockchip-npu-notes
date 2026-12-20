@@ -349,16 +349,34 @@ class Layer1ArtifactTests(unittest.TestCase):
         self.assertEqual(cap["m8_descriptor_bytes_one_expert"], 20160)
         self.assertEqual(cap["m4_descriptor_bytes_one_expert"], 20160)
         out = json.loads((ARCH / "analysis/residency_outcome.json").read_text())
-        self.assertFalse(out["device_experiment"]["ok"])
-        self.assertIn("RAW_MEM_ALLOC failed with status=-12", out["device_experiment"]["exception_message"])
+        self.assertTrue(out["reset_recovery"]["ok"])
+        self.assertFalse(out["failed_full_two_layer_run"]["ok"])
+        self.assertIn("RAW_MEM_ALLOC failed with status=-12",
+                      out["failed_full_two_layer_run"]["exception_message"])
         self.assertIn("MSG_SETUP_MODEL_MEMORY failed with status=1",
-                      out["device_experiment"]["health_after_error"])
-        self.assertEqual(out["device_experiment"]["alternating_requests_completed"], 0)
+                      out["failed_full_two_layer_run"]["health_after_error"])
+        self.assertEqual(out["failed_full_two_layer_run"]["alternating_requests_completed"], 0)
         run = json.loads((ARCH / "runs/p3_two_layer_residency/result.json").read_text())
         self.assertFalse(run["ok"])
         self.assertIn("RAW_MEM_ALLOC failed with status=-12", run["exception"]["message"])
         self.assertNotIn("health_after", run)
         self.assertTrue(run["health_before"]["exact_match"])
+        probe = json.loads((ARCH / "runs/p3_capacity_probe/result.json").read_text())
+        self.assertTrue(probe["ok"])
+        self.assertTrue(probe["leak_ok"])
+        self.assertTrue(probe["err_event_zero"])
+        self.assertLess(probe["health_timing"]["ratio_post_over_pre"], 2.0)
+        self.assertEqual({c: v["blocks_allocated"] for c, v in probe["per_bank_6mib_blocks"].items()},
+                         {"0": 106, "1": 106, "2": 103, "3": 106})
+        self.assertEqual(probe["combined_all_banks_128x6mib_each"]["blocks_per_bank"],
+                         {"0": 104, "1": 104, "2": 103, "3": 103})
+        self.assertFalse(probe["capacity_128x6mib_blocks_per_core_all_banks"])
+        probe_sum = out["post_reset_capacity_probe"]
+        self.assertEqual(probe_sum["partial_second_layer_upper_bound_experts_total"], 158)
+        self.assertEqual(probe_sum["missing_second_layer_experts_for_full_two_layers"], 98)
+        self.assertTrue((ARCH / "boot_prepare_after_p3_reset/boot_prepare_result.json").exists())
+        boot = json.loads((ARCH / "boot_prepare_after_p3_reset/boot_prepare_result.json").read_text())
+        self.assertTrue(boot["ok"] and boot["ping_ok"] and boot["health_ok"])
         import inspect
         self.assertIn("allocs_ext", inspect.signature(MB.setup_resident_session).parameters)
 
