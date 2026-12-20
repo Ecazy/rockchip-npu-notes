@@ -57,10 +57,12 @@
 | Core 1 DRAM（`n1_heap`） | `0` | `1` | `0x440000000` | `1 GiB` | `ep_paddr & 0x3FFFFFFF`（仅 Core 1 本地窗口） |
 | Core 2 DRAM（`n2_heap`） | `0` | `2` | `0x480000000` | `1 GiB` | `ep_paddr & 0x3FFFFFFF`（仅 Core 2 本地窗口） |
 | Core 3 DRAM（`n3_heap`） | `0` | `3` | `0x4c0000000` | `1 GiB` | `ep_paddr & 0x3FFFFFFF`（仅 Core 3 本地窗口） |
-| 扩展 DRAM（`n4`～`n7`） | `0` | `4`～`7` | `0x500000000` 起 | 每池最大 `1 GiB` | 供跨节点 40 位主机 eDMA 与缓冲暂存使用 |
+| 扩展 DRAM（`n4`～`n7`） | `0` | `4`～`7` | `0x500000000` 起 | 名义每池 `1 GiB`；RAW heap 实测 `614.5`～`639.5 MiB` | 主机 eDMA、DPU 与 CNA 权重端口可经 path 3 访问（C-1959/C-1961）；本地 30 位槽需配 `ADDRx` |
 | `node2_sram`（原 `cbuf_heap`，`pool_kind=1`） | `1` | `0` | `0x1040000000` | `128 KiB` | 主机 eDMA 与 `node2_os` CPU 可见；计算引擎寻址未证明 |
 
 当 `node2_os` 在 `Core k`（`k = 0`～`3`）上启动裸 RV32 程序时，启动向量寄存器写入 `GRF[8] = (bin_paddr & 0x3FFFFFFF) + entry_off`。因此在 `Core k` 上取指运行的 RV32 二进制及其 30 位局部张量（`CNA`、`DPU`、`DPU_RDMA` 30 位地址槽）必须从 `bank_id = k` 分配。主机 `PCIE_EP_DMA_XFER_BLOCK` 则直接寻址完整 40 位 `ep_paddr`。
+
+实测补充（2026-12-20，C-1959/C-1960/C-1961）：各 `nX_heap` 的 RAW 堆均在 local `0x28000000`（640 MiB）结束；名义 1 GiB 顶部 `[0x28000000, 0x40000000)` 的 384 MiB 不在任何 RAW 堆内。扩展 banks 4–7 的 CNA 权重读取可用 `RD_KDMA0` path 3 + `ADDR_SEL.KDMA` 选择 `ADDRx=(0x400000000 + bank*0x40000000)>>8` 实现，DPU path 3 读写也已实机证明；这不改变 `NBUF/DTCM` 的未验证状态。
 
 ### 3.2 离线地址映射核查（2026-12-17）
 
@@ -115,6 +117,8 @@ DDMA 基址为 `0xFFF02400`（`RKNPU_BASE=0xFFF00000` 加 `0x2400`）。`AXI_SEL
 - `RD_INST` 没有独立 `ADDR_SEL` 字段；`ADDR_SEL` 中未分配位在观测配置中保持 `0`。
 - `ADDR_SEL` 字段为 `0` 时与默认 `AXI_SEL=2` 组合，等价于不使用基址扩展；**path 3 + 字段 `0`** 的组合未在原厂代码中出现，行为未验证。
 - 某端口有 `AXI_SEL` 字段不等于该端口被证明可用 path 3 访问 NBUF；特别是 CNA 相关通道没有直接 NBUF 证据。
+
+- **扩展 DRAM 实测补充（2026-12-20，C-1959）**：对 banks 4–7，CNA 权重读取在 `RD_KDMA0` path 3、`ADDR_SEL.KDMA=7`、`ADDR7=bank_base>>8` 时与本地 G/full 计划逐位一致；`RD_KDMA1`/`RD_FDMA`/`RD_PDMA` 未通过该单变量扫描；四核可并发读取同一或不同扩展 bank。该证据只针对扩展 DRAM。
 
 **已观察的完整配置矩阵**
 
@@ -644,7 +648,7 @@ P2-C 仅提供正确描述存储域、拒绝非法组合和离线验证数据流
 - 回复载荷（`+0x80` 起共 `208` B，`total_len = 0x150`）：
   - `+0x80`：`i32 status`（`0`）、`u32 abi_version`（`0x00010000`）、`u32 magic`（`0x52415732` `"RAW2"`）、`u32 core_count`（`4`）。
   - `+0x90`：`u64 node2_rdtime`、`u64 cbuf_base`、`u64 cbuf_total`、`u64 cbuf_used`。字段名保留历史 `cbuf_*` 以兼容现有 RPC；其语义对象为暂称 `node2_sram` 的 `0x1040000000` 128 KiB 堆，不是 `NBUF/DTCM`，也不是 NoC `CBUF` 探针目标。
-  - `+0xb0`：`8` 组 `16` B 节点 DRAM 统计 `{ u64 total_bytes, u64 used_bytes }`（依次对应 `bank_id = 0`～`7`）。
+  - `+0xb0`：`8` 组 `16` B 节点 DRAM 统计 `{ u64 total_bytes, u64 used_bytes }`（依次对应 `bank_id = 0`～`7`）。**实测打包偏移（C-1961）**：返回值为 `total_raw = (real_total_bytes << 32) | bank_id`、`used_raw = (real_used_bytes << 32)`；调用方取 `>> 32` 才是真实字节数，不能直接把低 32 位残留当作容量。
   - `+0x130`：`u32 active_jobs`、`u32 total_submits`、`u32 total_resets`、`u32 reserved`。
 
 ### 4.2 0x7101 RAW_MEM_ALLOC 与 0x7102 RAW_MEM_FREE
