@@ -1137,6 +1137,7 @@ def compile_events_to_l1(
     poll_loop_nops: dict[int, int] | None = None,
     avoid_branch_512b_end: bool = False,
     avoid_branch_tail_bytes: int = 4,
+    avoid_branch_residues_mod256: Sequence[int] = (),
     post_asm: str | None = None,
     enable_zvfh: bool = False,
     tail_core_reg: str = "a2",
@@ -1536,6 +1537,10 @@ def compile_events_to_l1(
         if tail_bytes < 4 or tail_bytes > 256 or tail_bytes % 4:
             raise ValueError(f"avoid_branch_tail_bytes must be 4..256 multiple of 4, got {tail_bytes}")
         unsafe_residues = set(range(256 - tail_bytes, 256, 4))
+        for r in avoid_branch_residues_mod256:
+            if int(r) < 0 or int(r) >= 256 or int(r) % 4:
+                raise ValueError(f"avoid_branch_residues_mod256 values must be 4-aligned in 0..252, got {r}")
+            unsafe_residues.add(int(r))
         ctrl_offsets: list[int] = []
         for code_off in range(0, len(code_probe), 4):
             word = struct.unpack_from("<I", code_probe, code_off)[0]

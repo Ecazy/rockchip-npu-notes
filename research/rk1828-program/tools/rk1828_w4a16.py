@@ -262,13 +262,14 @@ def compile_w4a16_l1(events: list[dict], *, poll_limit: int = 25_000_000,
         tail_core_reg=str(tail_core_reg))
 
 
-def branch_tail_audit(img: bytes, base_local: int, *, tail_bytes: int = W4_BRANCH_TAIL_BYTES) -> dict:
+def branch_tail_audit(img: bytes, base_local: int, *, tail_bytes: int = W4_BRANCH_TAIL_BYTES,
+                      extra_residues_mod256: tuple[int, ...] = ()) -> dict:
     """Check no control-transfer instruction lies in the forbidden absolute tail residues."""
     import struct
     if len(img) < 0x100 or img[:4] != b"RV32":
         raise ValueError("not an RV32 L1DS image")
     code_len = struct.unpack_from("<4I", img, 0x60)[1]
-    unsafe = set(range(256 - int(tail_bytes), 256, 4))
+    unsafe = set(range(256 - int(tail_bytes), 256, 4)) | {int(r) % 256 for r in extra_residues_mod256}
     bad = []
     for off in range(0x100, 0x100 + code_len, 4):
         w = struct.unpack_from("<I", img, off)[0]

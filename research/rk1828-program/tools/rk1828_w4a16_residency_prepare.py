@@ -44,7 +44,8 @@ def _write_json(path: Path, obj) -> None:
     tmp.replace(path)
 
 
-def prepare(cache_dir: Path, out: Path, *, layer: int | None = None, experts: int = 256) -> dict:
+def prepare(cache_dir: Path, out: Path, *, layer: int | None = None, experts: int = 256,
+            group: int = GROUP) -> dict:
     cache_dir.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     weights_path = cache_dir / "weights.bin"
@@ -63,7 +64,7 @@ def prepare(cache_dir: Path, out: Path, *, layer: int | None = None, experts: in
                 matrix_hashes = {}
                 for name, arr in zip(MATRIX_ORDER, (wg, wu, wd)):
                     payload, info = W4.pack_w4a16(
-                        np.ascontiguousarray(arr, dtype=np.float32), GROUP, include_zero_points=True)
+                        np.ascontiguousarray(arr, dtype=np.float32), int(group), include_zero_points=True)
                     blobs[name] = payload
                     shas[name] = _sha(payload)
                     sizes[name] = len(payload)
@@ -95,7 +96,7 @@ def prepare(cache_dir: Path, out: Path, *, layer: int | None = None, experts: in
     manifest = {
         "schema": "rk1828-w4a16-residency-cache-v1",
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "group": GROUP,
+        "group": int(group),
         "layers": layers,
         "experts_per_layer": int(experts),
         "matrix_order": list(MATRIX_ORDER),
@@ -122,8 +123,10 @@ def main():
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--layer", type=int, default=None, choices=[0, 1, 2])
     ap.add_argument("--experts", type=int, default=256)
+    ap.add_argument("--group", type=int, default=GROUP, choices=[32, 64, 128])
     a = ap.parse_args()
-    prepare(a.cache_dir.resolve(), a.out_dir.resolve(), layer=a.layer, experts=a.experts)
+    prepare(a.cache_dir.resolve(), a.out_dir.resolve(), layer=a.layer, experts=a.experts,
+            group=a.group)
 
 
 if __name__ == "__main__":
