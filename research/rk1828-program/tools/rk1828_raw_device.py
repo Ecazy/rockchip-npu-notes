@@ -1136,6 +1136,7 @@ def compile_events_to_l1(
     poll_nops: dict[int, int] | None = None,
     poll_loop_nops: dict[int, int] | None = None,
     avoid_branch_512b_end: bool = False,
+    avoid_branch_tail_bytes: int = 4,
     post_asm: str | None = None,
     enable_zvfh: bool = False,
     tail_core_reg: str = "a2",
@@ -1156,10 +1157,12 @@ def compile_events_to_l1(
         the poll loop label (inside the loop) to shift the branch target and extend the loop
         body without moving the loop entry label (diagnostic control).
       * ``avoid_branch_512b_end``: when true, add prologue NOPs until no branch/JAL/JALR
-        instruction sits at descriptor offset mod 512 in {0xfc, 0x1fc}.  Descriptor bases are
-        256-byte aligned (mod 512 either 0 or 0x100), so this keeps control-transfer
-        instructions off absolute local offset 0x1fc of a 512-byte fetch line, where Stage-B
-        hardware probes observed intermittent fall-through.
+        instruction sits in the last ``avoid_branch_tail_bytes`` bytes of a 256-byte block
+        (default 4 -> offset mod 256 == 0xfc, matching the historical {0xfc, 0x1fc} mod 512
+        rule).  Descriptor bases are 256-byte aligned, so this keeps control-transfer
+        instructions off the observed intermittent fall-through slots; W4A16 fused plans use
+        a wider 32-byte tail because poll5 `bltu` at absolute low 8 bits 0xf0 also fell
+        through on hardware.
       * ``post_asm``: optional extra assembly inserted after all events and before the
         normal/timeout tails (diagnostic/local-reduction experiments).  It must preserve
         a0/a2/a3/t3 used by the normal tail; ``enable_zvfh`` enables +zfh/+zhinx/+experimental-zvfh
@@ -1529,27 +1532,31 @@ def compile_events_to_l1(
     code_probe = _assemble_raw_rv32_code(_build_asm(0, base_prologue_nops), mattr_extra=extra_mattr)
     extra_prologue_nops = 0
     if avoid_branch_512b_end:
+        tail_bytes = int(avoid_branch_tail_bytes)
+        if tail_bytes < 4 or tail_bytes > 256 or tail_bytes % 4:
+            raise ValueError(f"avoid_branch_tail_bytes must be 4..256 multiple of 4, got {tail_bytes}")
+        unsafe_residues = set(range(256 - tail_bytes, 256, 4))
         ctrl_offsets: list[int] = []
         for code_off in range(0, len(code_probe), 4):
             word = struct.unpack_from("<I", code_probe, code_off)[0]
             if (word & 0x7F) in (0x63, 0x67, 0x6F):  # BRANCH / JALR / JAL
                 ctrl_offsets.append(RV32_ENTRY_OFF + code_off)
 
-        def _hits_512b_end(extra_nops: int) -> bool:
+        def _hits_branch_tail(extra_nops: int) -> bool:
             for base_off in ctrl_offsets:
-                residue = (base_off + 4 * extra_nops) % 512
-                if residue in (0xFC, 0x1FC):
+                residue = (base_off + 4 * extra_nops) % 256
+                if residue in unsafe_residues:
                     return True
             return False
 
         for candidate in range(128):
-            if not _hits_512b_end(candidate):
+            if not _hits_branch_tail(candidate):
                 extra_prologue_nops = candidate
                 break
         else:
             raise RuntimeError(
-                "unable to find a prologue NOP shift that avoids branch-at-512B-line-end "
-                f"for {len(ctrl_offsets)} control-transfer instructions"
+                "unable to find a prologue NOP shift that avoids control-transfer tail "
+                f"(tail_bytes={tail_bytes}) for {len(ctrl_offsets)} control-transfer instructions"
             )
     effective_prologue_nops = base_prologue_nops + extra_prologue_nops
     code_len = len(code_probe) + 4 * extra_prologue_nops
