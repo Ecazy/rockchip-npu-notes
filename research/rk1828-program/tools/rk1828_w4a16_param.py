@@ -257,3 +257,46 @@ def write_param_table(raw, param_buf, blob: bytes) -> dict:
     ep = param_buf.ep_paddr if hasattr(param_buf, "ep_paddr") else int(param_buf)
     raw.dma_write(ep, blob)
     return {"offset": 0, "bytes": len(blob), "sha256": _sha(blob), "write_mode": "dma_write_only"}
+
+
+def compile_fp16_chain_descriptor(scratch: dict, *, f0_local: int, f1_local: int,
+                                  marker_local: int, param_table_local: int,
+                                  M0: int, M1: int) -> tuple[bytes, dict]:
+    """Parameterized FP16 chain2 descriptor (4-word/16B table per stage)."""
+    ev0 = _fp16_stage_events(scratch, f0_local, M0)
+    ev0 = _parameterize_fp16_stage(ev0, stage_idx=0, param_table_local=param_table_local)
+    ev1 = _fp16_stage_events(scratch, f1_local, M1)
+    ev1 = _parameterize_fp16_stage(ev1, stage_idx=1, param_table_local=param_table_local)
+    events = (ev0 + [{"kind": "marker", "addr": int(marker_local), "offset": 0}] +
+              ev1 + [{"kind": "marker", "addr": int(marker_local), "offset": MARKER_STRIDE}])
+    meta_out: dict = {}
+    img = RD.compile_events_to_l1(
+        events, prepend_init_prefix=True, append_final_poll=False,
+        poll_limit=25_000_000, avoid_branch_512b_end=True,
+        avoid_branch_tail_bytes=4, avoid_branch_residues_mod256=(0xF0,),
+        tail_core_reg="a4", metadata_out=meta_out)
+    meta = MC.descriptor_meta_from_image(img)
+    # Observed FP16 chain metadata: 1094*2 - 13 ops, 16 polls.
+    if int(meta["op_count"]) != 2175 or int(meta["expected_polls"]) != 16:
+        raise RuntimeError(f"FP16 chain descriptor unexpected meta M0={M0} M1={M1}: {meta}")
+    exp = meta_out.get("marker_expected") or []
+    if len(exp) != 2 or [int(x["completed_ops"]) for x in exp] != [1094, 2175] or \
+            [int(x["polls_done"]) for x in exp] != [8, 16]:
+        raise RuntimeError(f"FP16 chain marker expectations unexpected: {exp}")
+    meta = dict(meta)
+    meta.update({"descriptor_kind": "fp16_chain2_param", "M_pair": [int(M0), int(M1)],
+                 "marker_expected": exp, "param_table_words": FP16_CHAIN_WORDS,
+                 "param_table_bytes": FP16_CHAIN_WORDS * 4,
+                 "param_table_local": int(param_table_local), "events_len": len(events)})
+    return img, meta
+
+
+def pack_fp16_chain_params(weight_addrs_a: dict[str, int], weight_addrs_b: dict[str, int],
+                           x0_local: int, x1_local: int) -> tuple[list[int], bytes]:
+    va, _ = pack_fp16_single_params(weight_addrs_a, x0_local)
+    vb, _ = pack_fp16_single_params(weight_addrs_b, x1_local)
+    vals = va + vb
+    if len(vals) != FP16_CHAIN_WORDS:
+        raise AssertionError(len(vals))
+    return vals, struct.pack(f"<{FP16_CHAIN_WORDS}I", *vals)
+
