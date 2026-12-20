@@ -350,8 +350,12 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     fp = sub.add_parser("freeze")
     fp.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    fp.add_argument("--suite", default="single", choices=["single", "cross-corpus-layer0"])
     rp = sub.add_parser("run")
     rp.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    rp.add_argument("--suite", default="single", choices=["single", "cross-corpus-layer0"])
+    rp.add_argument("--session-index", type=int, default=0)
+    rp.add_argument("--subset", default="all", choices=["all", "dev", "control"])
     rp.add_argument("--out-dir", type=Path, required=True)
     rp.add_argument("--session-id", required=True)
     rp.add_argument("--routes", default=",".join(ROUTE_NAMES))
@@ -362,6 +366,13 @@ def main(argv=None):
     rp.add_argument("--purpose", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "freeze":
+        if a.suite == "cross-corpus-layer0":
+            import rk1828_cross_corpus as CC
+            plan = CC.freeze_matrix(a.root)
+            print(json.dumps({"ok": True, "schema": plan["schema"],
+                              "budget_sha256": plan["budget_sha256"],
+                              "docs": len(plan["docs"])}, indent=2))
+            return 0
         plan = freeze(a.root)
         print(json.dumps({"ok": True, "schema": plan["schema"],
                           "budget_sha256": plan["budget_sha256"],
@@ -371,6 +382,9 @@ def main(argv=None):
     if f"purpose={a.purpose}" not in lock:
         print(json.dumps({"ok": False, "failure": "device_lock", "lock": lock}))
         return 75
+    if a.suite == "cross-corpus-layer0":
+        import rk1828_cross_corpus as CC
+        return CC.run_matrix(a)
     return run(a)
 
 

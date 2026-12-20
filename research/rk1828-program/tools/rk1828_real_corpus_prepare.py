@@ -31,7 +31,10 @@ import pyarrow.parquet as pq
 import torch
 import torch.nn.functional as F
 torch.set_num_threads(1)
-torch.set_num_interop_threads(1)
+try:
+    torch.set_num_interop_threads(1)
+except RuntimeError:
+    pass
 
 HERE = Path(__file__).resolve().parent
 WORKSPACE = HERE.parent
@@ -906,7 +909,21 @@ def prepare(root: Path) -> dict:
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, default=ARCH_ROOT)
+    ap.add_argument("--suite", default="single", choices=["single", "cross-corpus-layer0"],
+                    help="single preserves the C-1953 workflow; cross-corpus-layer0 prepares the 12-document layer-0 matrix")
     a = ap.parse_args()
+    if a.suite == "cross-corpus-layer0":
+        import rk1828_cross_corpus as CC
+        m = CC.prepare_matrix(a.root)
+        print(json.dumps({
+            "ok": True, "schema": m["schema"], "layer": m["layer"],
+            "docs": [(d["doc_id"], d["domain"], d["role"]) for d in m["docs"]],
+            "route_count": len(m["routes"]),
+            "control_routes": list(m["control_routes"]),
+            "budget_sha256": m["budget_sha256"],
+            "timings_ms": m["timings_ms"],
+        }, indent=2))
+        return 0
     m = prepare(a.root)
     print(json.dumps({
         "ok": True, "schema": m["schema"],
