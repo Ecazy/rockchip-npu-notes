@@ -462,7 +462,7 @@ def verify_rv32_allowed_registers(code_bytes: bytes) -> None:
                 )
 
 
-def _assemble_raw_rv32_code(asm_body: str) -> bytes:
+def _assemble_raw_rv32_code(asm_body: str, *, mattr_extra: str = "") -> bytes:
     """Assemble an `.option norvc` RV32+V instruction stream and enforce Rule U-10."""
     mc = _find_llvm_tool("llvm-mc")
     objcopy = _find_llvm_tool("llvm-objcopy")
@@ -480,7 +480,7 @@ def _assemble_raw_rv32_code(asm_body: str) -> bytes:
         b_path = Path(td) / "k.bin"
         s_path.write_text(full_asm, encoding="utf-8")
         proc = subprocess.run(
-            [mc, "-triple=riscv32", "-mattr=+m,+a,+f,+v", "-filetype=obj", str(s_path), "-o", str(o_path)],
+            [mc, "-triple=riscv32", "-mattr=+m,+a,+f,+v" + mattr_extra, "-filetype=obj", str(s_path), "-o", str(o_path)],
             capture_output=True,
             text=True,
         )
@@ -1050,6 +1050,9 @@ def _emit_poll(
     inflight: bool,
     emit_ack_pc: bool,
     emit_ack_804: bool,
+    probe_record_addr: int | None = None,
+    extra_nops: int = 0,
+    loop_nops: int = 0,
 ) -> None:
     def _ack() -> None:
         if emit_ack_pc:
@@ -1059,8 +1062,28 @@ def _emit_poll(
             _emit_li(lines, "t0", 1)
             lines.append("    sw      t0, -2044(t4)")    # PC+0x804 = 1
 
+    def _probe_exit() -> None:
+        # Diagnostic-only record (never emitted for production descriptors):
+        # +0x20 + pid*16: {last_csr, iterations(a1), completed_ops_before(a2), 0}
+        if probe_record_addr is None:
+            return
+        slot = int(probe_record_addr) + 0x20 + pid * 16
+        _emit_li(lines, "t0", slot + 4)
+        lines.append("    sw      t1, 0(t0)")
+        lines.append("    sw      a1, 4(t0)")
+        lines.append("    sw      a2, 8(t0)")
+
+    for _ in range(int(extra_nops)):
+        lines.append("    addi    zero, zero, 0")
     lines.append("    addi    a1, zero, 0")
+    if probe_record_addr is not None:
+        # Diagnostic-only first CSR sample of this poll (+0x20 + pid*16 + 0).
+        lines.append("    csrr    t1, 0x7d0")
+        _emit_li(lines, "t0", int(probe_record_addr) + 0x20 + pid * 16)
+        lines.append("    sw      t1, 0(t0)")
     lines.append(f"poll_{pid}_loop:")
+    for _ in range(int(loop_nops)):
+        lines.append("    addi    zero, zero, 0")
     lines.append("    csrr    t1, 0x7d0")
     # Keep the poll loop free of per-iteration DRAM stores: only record the last
     # sample on exit (normal completion or timeout), matching the accepted
@@ -1089,9 +1112,11 @@ def _emit_poll(
     lines.append("    addi    a1, a1, 1")
     lines.append(f"    bltu    a1, a4, poll_{pid}_loop")
     lines.append("    sw      t1, 80(a0)")              # +0x50 last_csr7d0 (timeout sample)
+    _probe_exit()
     lines.append("    jal     zero, timeout_tail")
     lines.append(f"poll_{pid}_done:")
     lines.append("    sw      t1, 80(a0)")              # +0x50 last_csr7d0 (exit sample)
+    _probe_exit()
     lines.append("    addi    a3, a3, 1")              # polls_done++
     lines.append("    addi    a2, a2, 1")              # completed_ops++
 
@@ -1105,9 +1130,45 @@ def compile_events_to_l1(
     ack_fault: bool = True,
     poll_limit: int = 25_000_000,
     scalar_vector: bool = False,
+    poll_limit_immediate: int | None = None,
+    probe_record_addr: int | None = None,
+    prologue_nops: int = 0,
+    poll_nops: dict[int, int] | None = None,
+    poll_loop_nops: dict[int, int] | None = None,
+    avoid_branch_512b_end: bool = False,
+    post_asm: str | None = None,
+    enable_zvfh: bool = False,
+    tail_core_reg: str = "a2",
+    metadata_out: dict | None = None,
 ) -> bytes:
     """Compile repo trace/profile event list (`w`, `w16`, `r`, `v`, `v16`, `poll`) to a
     self-contained, unrolled RV32+V L1 image.
+
+    Diagnostic-only options (defaults leave production bytes unchanged):
+      * ``poll_limit_immediate``: emit ``li a4, <value>`` instead of ``lw a4, 84(a0)``.
+      * ``probe_record_addr``: record a0/a4 and per-poll first/last CSR, iteration count and
+        completed-op count into a caller-owned DRAM diagnostic buffer.
+      * ``prologue_nops``: insert N no-op instructions after the poll-limit load to shift
+        subsequent code alignment without changing poll semantics (diagnostic control).
+      * ``poll_nops``: map poll pid -> number of no-op instructions emitted at that poll's
+        start to shift only that poll loop and subsequent code (diagnostic control).
+      * ``poll_loop_nops``: map poll pid -> number of no-op instructions emitted just after
+        the poll loop label (inside the loop) to shift the branch target and extend the loop
+        body without moving the loop entry label (diagnostic control).
+      * ``avoid_branch_512b_end``: when true, add prologue NOPs until no branch/JAL/JALR
+        instruction sits at descriptor offset mod 512 in {0xfc, 0x1fc}.  Descriptor bases are
+        256-byte aligned (mod 512 either 0 or 0x100), so this keeps control-transfer
+        instructions off absolute local offset 0x1fc of a 512-byte fetch line, where Stage-B
+        hardware probes observed intermittent fall-through.
+      * ``post_asm``: optional extra assembly inserted after all events and before the
+        normal/timeout tails (diagnostic/local-reduction experiments).  It must preserve
+        a0/a2/a3/t3 used by the normal tail; ``enable_zvfh`` enables +zfh/+zhinx/+experimental-zvfh
+        for FP16 vector instructions in post_asm.
+      * ``tail_core_reg``: scalar register used by the normal/timeout tails to load the
+        runtime core id from 12(a0) and store it to 88(a0).  Default ``a2`` keeps all
+        existing descriptor bytes unchanged.  Post-asm experiments that precede the tail
+        with branches may use a different temp register to avoid an observed store/load
+        hazard on the same register before the completion store becomes visible.
 
     Image layout (Rule C-31/U-12: no table-driven interpreter loop; Rule U-10 GPR whitelist):
       +0x00..+0x3f: 64 B `"RV32"` boot header (`version=1`, `entry_off=0x100`)
@@ -1217,6 +1278,33 @@ def compile_events_to_l1(
             i += 1
             continue
 
+        if k == "w_table":
+            addr = int(ev["addr"])
+            if addr < 0xFFF00000:
+                raise ValueError(f"w_table target must be MMIO, got 0x{addr:x}")
+            ops.append(("wtable", addr, int(ev["table_local"]), int(ev.get("offset", 0))))
+            i += 1
+            continue
+
+        if k == "w_header":
+            addr = int(ev["addr"])
+            off = int(ev.get("offset", 0))
+            if addr < 0xFFF00000:
+                raise ValueError(f"w_header target must be MMIO, got 0x{addr:x}")
+            if off < 0x1C or off > 0x3C or off % 4:
+                raise ValueError(f"w_header offset must be 4-byte aligned within unused boot header +0x1c..+0x3c, got 0x{off:x}")
+            ops.append(("wheader", addr, off))
+            i += 1
+            continue
+
+        if k == "marker":
+            ev_addr = int(ev["addr"])
+            if ev_addr <= 0:
+                raise ValueError("marker address must be positive local address")
+            ops.append(("marker", ev_addr + int(ev.get("offset", 0))))
+            i += 1
+            continue
+
         if k == "v":
             addr = int(ev["addr"])
             words = [int(x) & 0xFFFFFFFF for x in ev["words"]]
@@ -1264,7 +1352,25 @@ def compile_events_to_l1(
     emit_ack_pc = bool(ack_fault) and not has_explicit_ack_pc
     emit_ack_804 = bool(ack_fault) and not has_explicit_ack_804
 
-    def _build_asm(rel_imm: int) -> str:
+    counted_op_count = 0
+    poll_count_so_far = 0
+    marker_expected: list[dict] = []
+    for op in ops:
+        if op[0] == "marker":
+            marker_expected.append({"addr": int(op[1]), "completed_ops": counted_op_count,
+                                    "polls_done": poll_count_so_far})
+        else:
+            counted_op_count += 1
+            if op[0] == "poll":
+                poll_count_so_far += 1
+    if metadata_out is not None:
+        metadata_out.clear()
+        metadata_out["marker_expected"] = marker_expected
+        metadata_out["op_count"] = counted_op_count
+        metadata_out["poll_count"] = poll_count_so_far
+        metadata_out["marker_count"] = len(marker_expected)
+
+    def _build_asm(rel_imm: int, nops: int) -> str:
         lines: list[str] = [
             "    auipc   a0, 0",
             f"    addi    a0, a0, -{RV32_ENTRY_OFF}",
@@ -1286,9 +1392,19 @@ def compile_events_to_l1(
                 "    lui     t6, 0xfff05",
                 "    addi    a2, zero, 0",
                 "    addi    a3, zero, 0",
-                "    lw      a4, 84(a0)",
             ]
         )
+        if poll_limit_immediate is None:
+            lines.append("    lw      a4, 84(a0)")
+        else:
+            _emit_li(lines, "a4", int(poll_limit_immediate))
+        if probe_record_addr is not None:
+            # Diagnostic-only global record: +0x00 = a0, +0x04 = a4.
+            _emit_li(lines, "t0", int(probe_record_addr))
+            lines.append("    sw      a0, 0(t0)")
+            lines.append("    sw      a4, 4(t0)")
+        for _ in range(int(nops)):
+            lines.append("    addi    zero, zero, 0")
         for op in ops:
             tag = op[0]
             if tag == "ddma":
@@ -1329,6 +1445,39 @@ def compile_events_to_l1(
                     scalar=scalar_vector,
                 )
                 lines.append("    addi    a2, a2, 1")
+            elif tag == "wtable":
+                addr = int(op[1]); table_local = int(op[2]); offset = int(op[3])
+                _emit_li(lines, "t1", int(table_local) + int(offset))
+                lines.append("    lw      t0, 0(t1)")
+                hit = _mmio_base_for(addr)
+                if hit is not None:
+                    reg, off = hit
+                    lines.append(f"    sw      t0, {off}({reg})")
+                else:
+                    _emit_li(lines, "t2", addr)
+                    lines.append("    sw      t0, 0(t2)")
+                lines.append("    addi    a2, a2, 1")
+            elif tag == "wheader":
+                addr = int(op[1]); off = int(op[2])
+                lines.append(f"    lw      t0, {off}(a0)")
+                hit = _mmio_base_for(addr)
+                if hit is not None:
+                    reg, mmio_off = hit
+                    lines.append(f"    sw      t0, {mmio_off}({reg})")
+                else:
+                    _emit_li(lines, "t2", addr)
+                    lines.append("    sw      t0, 0(t2)")
+                lines.append("    addi    a2, a2, 1")
+            elif tag == "marker":
+                ev_addr = int(op[1])
+                _emit_li(lines, "t1", ev_addr)
+                lines.append("    sw      a2, 0(t1)")
+                lines.append("    sw      a3, 4(t1)")
+                lines.append("    sw      a4, 8(t1)")
+                _emit_li(lines, "t0", 0x57415443)  # "WATC" stage evidence magic
+                lines.append("    sw      t0, 12(t1)")
+                lines.append("    lw      t0, 12(a0)")
+                lines.append("    sw      t0, 16(t1)")
             elif tag == "poll":
                 _emit_poll(
                     lines,
@@ -1336,15 +1485,20 @@ def compile_events_to_l1(
                     inflight=bool(op[2]),
                     emit_ack_pc=emit_ack_pc,
                     emit_ack_804=emit_ack_804,
+                    probe_record_addr=probe_record_addr,
+                    extra_nops=int((poll_nops or {}).get(int(op[1]), 0)),
+                    loop_nops=int((poll_loop_nops or {}).get(int(op[1]), 0)),
                 )
             else:
                 raise AssertionError(f"unknown compiled op {tag!r}")
+        if post_asm is not None:
+            lines.extend(str(post_asm).strip("\n").splitlines())
         lines.extend(
             [
                 "normal_tail:",
                 "    sw      a2, 76(a0)",          # +0x4c completed_ops
-                "    lw      a2, 12(a0)",          # core_id
-                "    sw      a2, 88(a0)",          # +0x58 core_id_seen
+                f"    lw      {tail_core_reg}, 12(a0)",          # core_id
+                f"    sw      {tail_core_reg}, 88(a0)",          # +0x58 core_id_seen
                 "    addi    t0, zero, 4",
                 "    sw      t0, 72(a0)",          # +0x48 status = 4
                 "    sw      a3, 92(a0)",          # +0x5c polls_done
@@ -1355,8 +1509,8 @@ def compile_events_to_l1(
                 "    jal     zero, normal_spin",
                 "timeout_tail:",
                 "    sw      a2, 76(a0)",          # +0x4c completed_ops
-                "    lw      a2, 12(a0)",
-                "    sw      a2, 88(a0)",          # +0x58 core_id_seen
+                f"    lw      {tail_core_reg}, 12(a0)",
+                f"    sw      {tail_core_reg}, 88(a0)",          # +0x58 core_id_seen
                 "    addi    t0, zero, 2",
                 "    sw      t0, 72(a0)",          # +0x48 status = 2 (poll timeout)
                 "    sw      a3, 92(a0)",          # +0x5c polls_done
@@ -1370,12 +1524,39 @@ def compile_events_to_l1(
         return "\n".join(lines) + "\n"
 
     # Pass 1: determine exact `.text` length (all instructions fixed width regardless of immediates).
-    code_probe = _assemble_raw_rv32_code(_build_asm(0))
-    code_len = len(code_probe)
+    base_prologue_nops = int(prologue_nops)
+    extra_mattr = "+zfh,+zhinx,+experimental-zvfh" if enable_zvfh else ""
+    code_probe = _assemble_raw_rv32_code(_build_asm(0, base_prologue_nops), mattr_extra=extra_mattr)
+    extra_prologue_nops = 0
+    if avoid_branch_512b_end:
+        ctrl_offsets: list[int] = []
+        for code_off in range(0, len(code_probe), 4):
+            word = struct.unpack_from("<I", code_probe, code_off)[0]
+            if (word & 0x7F) in (0x63, 0x67, 0x6F):  # BRANCH / JALR / JAL
+                ctrl_offsets.append(RV32_ENTRY_OFF + code_off)
+
+        def _hits_512b_end(extra_nops: int) -> bool:
+            for base_off in ctrl_offsets:
+                residue = (base_off + 4 * extra_nops) % 512
+                if residue in (0xFC, 0x1FC):
+                    return True
+            return False
+
+        for candidate in range(128):
+            if not _hits_512b_end(candidate):
+                extra_prologue_nops = candidate
+                break
+        else:
+            raise RuntimeError(
+                "unable to find a prologue NOP shift that avoids branch-at-512B-line-end "
+                f"for {len(ctrl_offsets)} control-transfer instructions"
+            )
+    effective_prologue_nops = base_prologue_nops + extra_prologue_nops
+    code_len = len(code_probe) + 4 * extra_prologue_nops
     padded_code_len = ((code_len + 63) // 64) * 64
     # `auipc a7, 0` is the 3rd instruction (offset +8 from entry PC at image+0x100).
     a7_rel_imm = padded_code_len - 8
-    code = _assemble_raw_rv32_code(_build_asm(a7_rel_imm))
+    code = _assemble_raw_rv32_code(_build_asm(a7_rel_imm, effective_prologue_nops), mattr_extra=extra_mattr)
     if len(code) != code_len:
         raise AssertionError(
             f"RV32 code length changed between assembly passes: {code_len} -> {len(code)}"
@@ -1393,7 +1574,7 @@ def compile_events_to_l1(
         img,
         0x40,
         L1_MAGIC,
-        len(ops),
+        counted_op_count,
         0,
         0,
         0,
