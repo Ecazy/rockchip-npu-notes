@@ -61,17 +61,18 @@ def _meta_for_layer(layer: int) -> dict:
 
 class SparseNgramEmbedding(torch.nn.Module):
     """Drop-in replacement for nn.Embedding used by official PLE NGram module."""
-    def __init__(self, rows: dict[int, bytes]):
+    def __init__(self, rows: dict[int, bytes], dtype=torch.bfloat16):
         super().__init__()
         self.dim = 128
+        self.dtype = dtype
         self.rows = {}
         for gid, blob in rows.items():
             if len(blob) != self.dim * 2:
                 raise RuntimeError("bad ple row length")
             bits = np.frombuffer(blob, dtype="<u2").copy()
-            self.rows[int(gid)] = torch.from_numpy(bits).view(torch.bfloat16)
+            self.rows[int(gid)] = torch.from_numpy(bits).view(torch.bfloat16).to(dtype)
         # Official code inspects ngram_embedding.weight.device.
-        self.weight = torch.empty(0, dtype=torch.bfloat16)
+        self.weight = torch.empty(0, dtype=dtype)
 
     def forward(self, ids):
         shape = tuple(ids.shape)
@@ -87,9 +88,10 @@ class SparseNgramEmbedding(torch.nn.Module):
 
 class LazyExperts(torch.nn.Module):
     """Official-semantics Qwen4MoeTextExperts.forward with lazy raw BF16 weights."""
-    def __init__(self, layer: int, config, act_fn):
+    def __init__(self, layer: int, config, act_fn, dtype=torch.bfloat16):
         super().__init__()
         self.layer = int(layer)
+        self.dtype = dtype
         self.num_experts = int(config.num_experts)
         self.hidden_dim = int(config.hidden_size)
         self.intermediate_dim = int(config.moe_intermediate_size)
@@ -108,8 +110,8 @@ class LazyExperts(torch.nn.Module):
         dn_bits = np.fromfile(
             d / f"layer{self.layer}_expert{e}_down_proj.bf16.bin",
             dtype="<u2").reshape(2048, 512).copy()
-        gu = torch.from_numpy(gu_bits).view(torch.bfloat16)
-        dn = torch.from_numpy(dn_bits).view(torch.bfloat16)
+        gu = torch.from_numpy(gu_bits).view(torch.bfloat16).to(self.dtype)
+        dn = torch.from_numpy(dn_bits).view(torch.bfloat16).to(self.dtype)
         self.cache[e] = (gu, dn)
         self.loads += 1
         return gu, dn
@@ -146,8 +148,8 @@ def _ensure_runtime():
         sys.path.insert(0, "/tmp/opencode/tf_runtime_pinned")
 
 
-def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = None,
-                            verbose: bool = True) -> dict:
+def run_official_chain(token_ids: list[int], *, dtype: str = "bfloat16",
+                       num_tokens: int | None = None, verbose: bool = True) -> dict:
     import torch
     import torch.nn.functional as F
     _ensure_runtime()
@@ -155,6 +157,9 @@ def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = No
     from transformers.models.qwen4_moe import modeling_qwen4_moe as OM
     import rk1828_layer1_prepare as L1
 
+    if dtype not in ("bfloat16", "float16"):
+        raise ValueError(f"unsupported official dtype {dtype!r}")
+    torch_dtype = torch.bfloat16 if dtype == "bfloat16" else torch.float16
     torch.set_num_threads(1)
     token_ids = [int(x) for x in token_ids]
     if num_tokens is not None:
@@ -163,8 +168,9 @@ def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = No
     cfg_json = json.loads((ROOT2 / "source/config.json").read_text())["text_config"]
     cfg_json["num_hidden_layers"] = 3
     cfg_json["layer_types"] = cfg_json["layer_types"][:3]
-    cfg_json["dtype"] = "bfloat16"
-    torch.set_default_dtype(torch.bfloat16)
+    cfg_json["dtype"] = dtype
+    old_default_dtype = torch.get_default_dtype()
+    torch.set_default_dtype(torch_dtype)
     config = Qwen4MoeTextConfig(**cfg_json)
 
     # Preload PLE rows using independent ngram-id implementation for same tokens.
@@ -180,8 +186,8 @@ def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = No
             layer = OM.Qwen4MoeTextDecoderLayer(config, li)
         # Replace huge modules before materializing.
         if getattr(layer, "ple", None) is not None:
-            layer.ple.ple_embedding.ngram_embedding = SparseNgramEmbedding(ple_rows)
-        lazy = LazyExperts(li, config, OM.ACT2FN[config.hidden_act])
+            layer.ple.ple_embedding.ngram_embedding = SparseNgramEmbedding(ple_rows, dtype=torch_dtype)
+        lazy = LazyExperts(li, config, OM.ACT2FN[config.hidden_act], dtype=torch_dtype)
         layer.mlp.experts = lazy
         layer.to_empty(device="cpu")
         # Load non-expert weights into parameters.
@@ -199,11 +205,13 @@ def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = No
                 tensor = _read_bf16_tensor(ROOTS[li] / ent["path"], ent["shape"], ent.get("sha256"))
                 if tuple(tensor.shape) != tuple(param.shape):
                     raise RuntimeError(f"shape mismatch L{li} {name} {tensor.shape} vs {param.shape}")
+                if tensor.dtype != param.dtype:
+                    tensor = tensor.to(param.dtype)
                 param.data = tensor
                 filled.add(name)
             elif li == 0 and name == "mlp.gate.weight":
                 p = ROOT0 / "router/layer0_router_gate_weight.bf16.bin"
-                param.data = _read_bf16_tensor(p, [256, 2048])
+                param.data = _read_bf16_tensor(p, [256, 2048]).to(param.dtype)
                 filled.add(name)
             elif li == 0 and (name.startswith("mlp.shared_expert.") or name == "mlp.shared_expert_gate.weight"):
                 mapping = {
@@ -218,7 +226,8 @@ def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = No
                           "mlp.shared_expert.up_proj.weight": [512, 2048],
                           "mlp.shared_expert.down_proj.weight": [2048, 512],
                           "mlp.shared_expert_gate.weight": [1, 2048]}
-                param.data = _read_bf16_tensor(ROOT0 / "shared/raw" / mapping[name], shapes[name])
+                param.data = _read_bf16_tensor(ROOT0 / "shared/raw" / mapping[name],
+                                               shapes[name]).to(param.dtype)
                 filled.add(name)
             else:
                 raise RuntimeError(f"no archive weight for L{li} parameter {name}")
@@ -241,21 +250,25 @@ def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = No
         layers.append(layer)
         load_ms[str(li)] = round((time.monotonic() - t0) * 1000.0, 3)
         if verbose:
-            print(f"[official-A] loaded layer {li} in {load_ms[str(li)]}ms", flush=True)
+            print(f"[official-{dtype}] loaded layer {li} in {load_ms[str(li)]}ms", flush=True)
 
     # Initial hidden streams from pinned archived embedding rows, repeated hc_count.
     wm0 = json.loads((ROOT0 / "source/layer0_weights_meta.json").read_text())
     emb_bf = L1._read_embed_sequence(token_ids, wm0).to(torch.bfloat16)
+    emb = emb_bf if torch_dtype == torch.bfloat16 else emb_bf.to(torch_dtype)
     hc = int(config.hc_count)
-    hidden = emb_bf.repeat(1, 1, hc)
+    hidden = emb.repeat(1, 1, hc)
     input_ids_t = torch.tensor([token_ids], dtype=torch.long)
 
     out = {
         "token_ids": token_ids,
+        "dtype": dtype,
         "initial_embedding_bf16_f32": emb_bf[0].float().numpy(),
+        "initial_embedding_f32": emb[0].float().numpy(),
         "hidden_in": [], "hidden_out": [], "moe_in": [], "moe_out": [],
         "router_logits": [], "router_ids": [], "router_alpha": [], "router_probs": [],
         "layer_load_ms": load_ms,
+        "layer_type": list(cfg_json["layer_types"]),
     }
     for li, layer in enumerate(layers):
         cap = {}
@@ -296,12 +309,23 @@ def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = No
         out["router_alpha"].append(router_alpha)
         out["router_probs"].append(probs)
         if verbose:
-            print(f"[official-A] layer {li}: {dt} ms, moe_in_sha={_sha(moe_in.astype('<f4').tobytes())[:12]}, "
+            print(f"[official-{dtype}] layer {li}: {dt} ms, moe_in_sha={_sha(moe_in.astype('<f4').tobytes())[:12]}, "
                   f"hidden_out_sha={_sha(hidden_out.astype('<f4').tobytes())[:12]}, "
                   f"experts_loaded={layer.mlp.experts.loads}", flush=True)
         out[f"layer{li}_ms"] = dt
         layer.mlp.experts.cache.clear()
+    torch.set_default_dtype(old_default_dtype)
     return out
+
+
+def run_official_bf16_chain(token_ids: list[int], *, num_tokens: int | None = None,
+                            verbose: bool = True) -> dict:
+    return run_official_chain(token_ids, dtype="bfloat16", num_tokens=num_tokens, verbose=verbose)
+
+
+def run_official_fp16_chain(token_ids: list[int], *, num_tokens: int | None = None,
+                            verbose: bool = True) -> dict:
+    return run_official_chain(token_ids, dtype="float16", num_tokens=num_tokens, verbose=verbose)
 
 
 if __name__ == "__main__":

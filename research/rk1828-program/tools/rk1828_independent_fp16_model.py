@@ -180,17 +180,33 @@ def ple_forward_fp16(hidden_states: torch.Tensor, ple_emb: torch.Tensor, ple_w: 
 
 
 def non_moe_step_fp16(hidden: torch.Tensor, layer_idx: int, lw: dict, config: dict,
-                      ple_emb: torch.Tensor | None, capture: dict | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+                      ple_emb: torch.Tensor | None, capture: dict | None = None,
+                      timings: dict | None = None) -> tuple[torch.Tensor, torch.Tensor]:
     """Run PLE/attention/GDN/hyper through MLP hyper input; return (hidden_after_attn, moe_in)."""
+    t_phase = time.perf_counter()
     if layer_idx == 1 and ple_emb is not None:
         ple_out = ple_forward_fp16(hidden, ple_emb, lw["ple"], config)
         hidden = (hidden + ple_out).to(torch.float16)
+    if timings is not None:
+        timings["cpu_ple_forward"] = (time.perf_counter() - t_phase) * 1000.0
+    t_phase = time.perf_counter()
     mixed_attn, hyper_attn, inject_attn = RP.gated_residual(
         hidden, lw["attn_hyper_connection"], config, use_combine=True)
+    if timings is not None:
+        timings["cpu_hyper_attn_mix"] = (time.perf_counter() - t_phase) * 1000.0
+    t_phase = time.perf_counter()
     attn_out = RP.gated_delta_net(mixed_attn, lw["linear_attn"], config)
+    if timings is not None:
+        timings["cpu_gdn_linear_attention"] = (time.perf_counter() - t_phase) * 1000.0
+    t_phase = time.perf_counter()
     hidden_after_attn = (hyper_attn + (attn_out.unsqueeze(-2) * inject_attn.unsqueeze(-1)).flatten(-2)).to(torch.float16)
+    if timings is not None:
+        timings["cpu_attn_inject_residual"] = (time.perf_counter() - t_phase) * 1000.0
+    t_phase = time.perf_counter()
     moe_in_3d, hyper_mlp, inject_mlp = RP.gated_residual(
         hidden_after_attn, lw["mlp_hyper_connection"], config, use_combine=True)
+    if timings is not None:
+        timings["cpu_hyper_mlp_mix"] = (time.perf_counter() - t_phase) * 1000.0
     if capture is not None:
         capture["mixed_attn"] = mixed_attn.detach().clone()
         capture["attn_out"] = attn_out.detach().clone()
@@ -215,7 +231,9 @@ def cpu_router_fp16(moe_in: torch.Tensor, router_w_fp16: torch.Tensor) -> dict:
 
 def cpu_shared_gate_moe_fp16(moe_in: torch.Tensor, shared_w: dict, gate_w_fp16: torch.Tensor,
                              router_w_fp16: torch.Tensor, *, routed_slot_F: np.ndarray | None = None,
-                             routed_combine: np.ndarray | None = None) -> dict:
+                             routed_combine: np.ndarray | None = None,
+                             precomputed_router: dict | None = None,
+                             timings: dict | None = None) -> dict:
     """Compute router/shared/gate in FP32 from FP16 weights and X (FP16 storage).
 
     If routed_slot_F is None, computes CPU routed experts too (path B); otherwise uses
@@ -223,15 +241,24 @@ def cpu_shared_gate_moe_fp16(moe_in: torch.Tensor, shared_w: dict, gate_w_fp16: 
     """
     X = moe_in[0]
     T = int(X.shape[0])
+    t_phase = time.perf_counter()
     x32 = np.ascontiguousarray(X.float().numpy())
-    llm = cpu_router_fp16(moe_in, router_w_fp16)
+    if precomputed_router is None:
+        llm = cpu_router_fp16(moe_in, router_w_fp16)
+    else:
+        llm = precomputed_router
     ids = np.ascontiguousarray(llm["ids"], dtype=np.int32)
     alpha = np.ascontiguousarray(llm["alpha"], dtype=np.float32)
+    t_comb = time.perf_counter()
     if routed_combine is None:
         if routed_slot_F is None:
             raise ValueError("need routed_slot_F or routed_combine")
         routed_combine = MD.combine_fp32(routed_slot_F, alpha)
+    if timings is not None:
+        timings["cpu_routed_combine"] = (time.perf_counter() - t_comb) * 1000.0 + (
+            (t_comb - t_phase) * 1000.0 if precomputed_router is None else 0.0)
     # Shared expert FP32 math on exact FP16-converted weights (or provided dequant W4 weights).
+    t_phase = time.perf_counter()
     wg = np.ascontiguousarray(shared_w["wg_fp32"], dtype=np.float32)
     wu = np.ascontiguousarray(shared_w["wu_fp32"], dtype=np.float32)
     wd = np.ascontiguousarray(shared_w["wd_fp32"], dtype=np.float32)
@@ -239,17 +266,26 @@ def cpu_shared_gate_moe_fp16(moe_in: torch.Tensor, shared_w: dict, gate_w_fp16: 
     u = (x32 @ wu).astype(np.float32)
     z = (RP_silu(g) * u).astype(np.float32)
     shared_F = (z @ wd).astype(np.float32)
+    if timings is not None:
+        timings["cpu_shared_ffn"] = (time.perf_counter() - t_phase) * 1000.0
+    t_phase = time.perf_counter()
     gate_w = np.ascontiguousarray(gate_w_fp16.float().numpy(), dtype=np.float32)
     gate_logit = (x32 @ gate_w.T).astype(np.float32)
     gate_sig = (1.0 / (1.0 + np.exp(-np.clip(gate_logit, -80, 80)))).astype(np.float32)
+    if timings is not None:
+        timings["cpu_shared_gate"] = (time.perf_counter() - t_phase) * 1000.0
+    t_phase = time.perf_counter()
     gated = (gate_sig * shared_F).astype(np.float32)
     moe_out_f32 = (routed_combine + gated).astype(np.float32)
+    moe_out = torch.from_numpy(moe_out_f32).to(torch.float16).reshape(1, T, HIDDEN)
+    if timings is not None:
+        timings["cpu_moe_gate_add"] = (time.perf_counter() - t_phase) * 1000.0
     return {
         "ids": ids, "alpha": alpha, "logits": llm["logits"], "probs": llm["probs"],
         "routed_Y": routed_combine.astype(np.float32), "shared_F": shared_F,
         "gate_logit": gate_logit, "gate_sig": gate_sig, "gated": gated,
         "moe_out_f32": moe_out_f32,
-        "moe_out": torch.from_numpy(moe_out_f32).to(torch.float16).reshape(1, T, HIDDEN),
+        "moe_out": moe_out,
     }
 
 
