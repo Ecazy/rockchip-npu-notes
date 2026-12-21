@@ -222,7 +222,11 @@ def setup_layer_variants(raw: RD.RawNpuDevice, allocator: Allocator, layer: int,
             "wg_fp32": deq["wg_fp32"], "wu_fp32": deq["wu_fp32"], "wd_fp32": deq["wd_fp32"],
         }
         if not include_shared:
-            shared_info[v] = {"blobs": blobs, "offsets": offsets, "block": None, "deq": deq}
+            shared_info[v] = {
+                "blobs": blobs, "offsets": offsets, "block": None, "deq": deq,
+                "base": None, "addrs": None, "bytes": sum(len(blobs[n]) for n in W4_MATRIX_ORDER),
+                "sha256": _sha(b"".join(blobs[n] for n in W4_MATRIX_ORDER)),
+            }
             continue
         total = sum(len(blobs[n]) for n in W4_MATRIX_ORDER)
         block = allocator.alloc(total, 0, zero=False, name=f"L{layer}_{v}_shared_weights",
